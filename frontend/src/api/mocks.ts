@@ -11,6 +11,7 @@ import type {
   NoteRequest,
   Package,
   ProgressRequest,
+  ProgressState,
   ProgressResponse,
 } from './types';
 
@@ -40,12 +41,15 @@ let currentPackage: Package | null = null;
 const savedNotes = new Map<string, LessonNote>();
 const wrongTries = new Map<string, number>();
 const solved = new Set<string>();
+// Gerçek sunucudaki kural: herhangi bir soruda ipucuna rağmen ikinci yanlış = stuck; stuck, done'dan önce gelir.
+const stuck = new Set<string>();
 
 export function resetMocks(): void {
   currentPackage = null;
   savedNotes.clear();
   wrongTries.clear();
   solved.clear();
+  stuck.clear();
 }
 
 async function load<T>(name: FixtureName): Promise<T> {
@@ -85,8 +89,7 @@ async function answer(req: ProgressRequest): Promise<ProgressResponse> {
   const key = `${req.student_id}:${req.question_id}`;
   if (req.choice_index === question.answer_index) {
     solved.add(key);
-    const done = pkg.questions.every((item) => solved.has(`${req.student_id}:${item.id}`));
-    return { correct: true, hint: null, steps: null, state: done ? 'done' : 'in_progress' };
+    return { correct: true, hint: null, steps: null, state: progressState(pkg, req.student_id) };
   }
   const tries = (wrongTries.get(key) ?? 0) + 1;
   wrongTries.set(key, tries);
@@ -94,7 +97,14 @@ async function answer(req: ProgressRequest): Promise<ProgressResponse> {
     return { correct: false, hint: question.hint, steps: null, state: 'in_progress' };
   }
   solved.add(key);
-  return { correct: false, hint: null, steps: question.steps, state: 'in_progress' };
+  stuck.add(key);
+  return { correct: false, hint: null, steps: question.steps, state: 'stuck' };
+}
+
+function progressState(pkg: Package, studentId: string): ProgressState {
+  const keys = pkg.questions.map((item) => `${studentId}:${item.id}`);
+  if (keys.some((key) => stuck.has(key))) return 'stuck';
+  return keys.every((key) => solved.has(key)) ? 'done' : 'in_progress';
 }
 
 // Paket üretildiyse "Bugün" ekranı onu görsün: gerçek sunucu da missed yanıtına paketi koyar.
