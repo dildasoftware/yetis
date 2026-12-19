@@ -169,6 +169,7 @@ Vite takma adı: `@contracts` → `../docs/contracts`. Mock dosya adları T-04 t
 | `class_6a.json` | GET /classes/6A | 30 öğrenci + program |
 | `missed_2026-12-14.json` | GET /missed | MON-2-6A, 4 devamsız, Elif `over_threshold: true` |
 | `note_request.json`, `note_response.json` | POST /notes | "3 ile bölünebilme, rakamları toplama yöntemi, market fişi örneği." |
+| — | DELETE /notes?slot_id=…&date=… | Ders ve tarihe ait notu siler. Not zaten yoksa da 204 döner. Arayüz boş notla paket hazırlarken silmenin tamamlanmasını bekler. |
 | `package_review_v1.json` | POST /packages/generate | Demo paketi: REVIEW, VISUAL FAIL ("kırmızıyla gösterilen rakamları") ve ANSWER FAIL (Q1 anahtarı 214) |
 | `package_pass_v2.json` | PUT /packages/{id} | İki düzeltmeden sonra: PASS, `version: 2` |
 | `package_approved.json` | POST /approve | `status: approved` |

@@ -1,0 +1,133 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-5);
+  border-radius: var(--radius-xl);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  inline-size: 16rem;
+  block-size: 16rem;
+  right: -6rem;
+  top: -7rem;
+  border-radius: 50%;
+  background: var(--primary-tint);
+}
+.date,
+.title,
+.lead {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+}
+.date {
+  font-weight: 800;
+  color: var(--sun);
+}
+.title {
+  font-size: clamp(2rem, 5vw, var(--text-3xl));
+  line-height: 1.05;
+}
+.lead {
+  max-width: 40rem;
+  font-size: var(--text-lg);
+}
+
+.summary {
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--sun);
+  color: var(--on-sun);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-xl);
+}
+
+.sectionTitle {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-xl);
+}
+
+.todoNone {
+  margin: 0;
+  color: var(--muted);
+}
+.todoList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.todo {
+  --tone: var(--primary);
+  --tone-soft: var(--primary-soft);
+  block-size: 100%;
+  min-height: var(--tap);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  border-top: 6px solid var(--tone);
+  color: var(--ink);
+  text-decoration: none;
+}
+.todo:hover {
+  background: var(--tone-soft);
+}
+.todo[data-tone='review'] {
+  --tone: var(--stuck);
+  --tone-soft: var(--stuck-soft);
+}
+.todo[data-tone='guidance'] {
+  --tone: var(--guidance);
+  --tone-soft: var(--guidance-soft);
+}
+.todoNumber {
+  flex: none;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tone);
+  color: var(--on-primary);
+  font-weight: 800;
+}
+.todoText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.todoText span {
+  color: var(--muted);
+}
+
+.lessons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .todoList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
