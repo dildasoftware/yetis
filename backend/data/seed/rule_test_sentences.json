@@ -158,5 +158,165 @@
     "text": "Basit bir devrede pil, ampul ve anahtar vardır.",
     "expected": "PASS",
     "why": "Devre elemanları cümlede tek tek veriliyor."
+  },
+  {
+    "id": "R21",
+    "check": "ACCESS",
+    "subject": "MATH",
+    "text": "Ek örnekler için uygulamayı indirin ve telefonu açın.",
+    "expected": "FAIL",
+    "why": "Öğrenciden harici uygulama indirmesi isteniyor."
+  },
+  {
+    "id": "R22",
+    "check": "ACCESS",
+    "subject": "MATH",
+    "text": "Çalışma kâğıdını kırtasiyeden çıktı alın.",
+    "expected": "FAIL",
+    "why": "Görev yazıcıya veya kırtasiyeye erişim gerektiriyor."
+  },
+  {
+    "id": "R23",
+    "check": "ACCESS",
+    "subject": "MATH",
+    "text": "Bu soruyu çözmeden önce ailenize sorun.",
+    "expected": "FAIL",
+    "why": "Soru evde yetişkin desteği gerektiriyor."
+  },
+  {
+    "id": "R24",
+    "check": "ACCESS",
+    "subject": "SCI",
+    "text": "Kabloyu soyun ve pilin uçlarına dokundurun.",
+    "expected": "FAIL",
+    "why": "Evde güvenlik riski taşıyan elektrik devresi müdahalesi istiyor."
+  },
+  {
+    "id": "R25",
+    "check": "ACCESS",
+    "subject": "SCI",
+    "text": "İletkenlik testi için kabloyu prize takın.",
+    "expected": "FAIL",
+    "why": "Prizle temas gerektiren tehlikeli bir işlem istiyor."
+  },
+  {
+    "id": "R26",
+    "check": "ACCESS",
+    "subject": "MATH",
+    "text": "Kırtasiyeden 4 defter satın aldı ve her biri için 25 TL ödedi.",
+    "expected": "PASS",
+    "why": "Satın alma geçmiş zamanda bir problem öyküsü olarak anlatılıyor; öğrenciden alışveriş istenmiyor."
+  },
+  {
+    "id": "R27",
+    "check": "ACCESS",
+    "subject": "MATH",
+    "text": "Okul kütüphanesinin aylık internet paketi 450 GB kotaya sahiptir.",
+    "expected": "PASS",
+    "why": "İnternet sözcüğü problem verisi olarak geçiyor; internet erişimi gerekmiyor."
+  },
+  {
+    "id": "R28",
+    "check": "ACCESS",
+    "subject": "MATH",
+    "text": "Çıktı sayısı 18 olan bir deneyde her grupta 3 sonuç vardır.",
+    "expected": "PASS",
+    "why": "Çıktı sözcüğü olasılık terimi olarak kullanılıyor; yazıcı gerekmiyor."
+  },
+  {
+    "id": "R29",
+    "check": "ACCESS",
+    "subject": "SCI",
+    "text": "Bir öğrenci eski kabloyu kesmeden önce öğretmeniyle konuştu.",
+    "expected": "PASS",
+    "why": "Geçmiş zamanlı bir anlatım; öğrenciden kablo kesmesi istenmiyor."
+  },
+  {
+    "id": "R30",
+    "check": "ACCESS",
+    "subject": "SCI",
+    "text": "Evdeki pilin ucu kapalıyken ampulün yanmadığı gözlemlendi.",
+    "expected": "PASS",
+    "why": "Gözlem geçmiş zamanda aktarılıyor; evde deney yapılması istenmiyor."
+  },
+  {
+    "id": "R31",
+    "check": "VISUAL",
+    "subject": "MATH",
+    "text": "Yeşille işaretlenen sayılardan hangisi 9 ile tam bölünür?",
+    "expected": "FAIL",
+    "why": "Seçilecek sayılar yalnızca yeşil renkle belirtiliyor."
+  },
+  {
+    "id": "R32",
+    "check": "VISUAL",
+    "subject": "MATH",
+    "text": "Sarı ile gösterilen bölgenin alanını hesaplayın.",
+    "expected": "FAIL",
+    "why": "Alanı sorulan bölge yalnızca sarı renge dayanıyor."
+  },
+  {
+    "id": "R33",
+    "check": "VISUAL",
+    "subject": "MATH",
+    "text": "Çizimdeki üçgenin verilmeyen açısını bulun.",
+    "expected": "FAIL",
+    "why": "Üçgenin açı bilgileri metinde yok; çizimi görmek gerekiyor."
+  },
+  {
+    "id": "R34",
+    "check": "VISUAL",
+    "subject": "SCI",
+    "text": "Şemadaki hangi madde elektriği iletir?",
+    "expected": "FAIL",
+    "why": "Maddeler yalnızca şemada yer alıyor."
+  },
+  {
+    "id": "R35",
+    "check": "VISUAL",
+    "subject": "SCI",
+    "text": "Görseldeki kaplardan hangisinde buz suyun üzerinde yüzer?",
+    "expected": "FAIL",
+    "why": "Kapların içeriği metinde açıklanmadığı için görsele bakmak gerekiyor."
+  },
+  {
+    "id": "R36",
+    "check": "VISUAL",
+    "subject": "MATH",
+    "text": "Sarı kapaklı 5 kitap ile mavi kapaklı 7 kitap aynı rafa dizildi; toplam kaç kitap vardır?",
+    "expected": "PASS",
+    "why": "Renkler yalnızca betimleme; toplam için gereken sayılar metinde veriliyor."
+  },
+  {
+    "id": "R37",
+    "check": "VISUAL",
+    "subject": "MATH",
+    "text": "Turuncu bisikletle 18 km, beyaz bisikletle 12 km yol gidildi; toplam mesafe kaç kilometredir?",
+    "expected": "PASS",
+    "why": "Renk bilgi taşımıyor; mesafeler metinde açıkça yazılı."
+  },
+  {
+    "id": "R38",
+    "check": "VISUAL",
+    "subject": "MATH",
+    "text": "Mor çantada 360 TL vardı, 4 eşit parçaya bölününce her pay kaç TL olur?",
+    "expected": "PASS",
+    "why": "Çantanın rengi çözümü etkilemiyor; para miktarı metinde veriliyor."
+  },
+  {
+    "id": "R39",
+    "check": "VISUAL",
+    "subject": "SCI",
+    "text": "Siyah plastik kaşık yalıtkan, gümüş kaşık ise iletken bir maddedir.",
+    "expected": "PASS",
+    "why": "Renk anlatım detayı; iletkenlik bilgisi metinde açıkça belirtiliyor."
+  },
+  {
+    "id": "R40",
+    "check": "VISUAL",
+    "subject": "SCI",
+    "text": "Pembe silginin kütlesi 15 gram, hacmi 10 santimetreküp olarak verilmiştir.",
+    "expected": "PASS",
+    "why": "Renk çözüm için gerekli değil; kütle ve hacim metinde yer alıyor."
   }
 ]
