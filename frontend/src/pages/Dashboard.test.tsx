@@ -2,6 +2,8 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
+import { getDashboard } from '../api/client';
+import { DEMO_CLASS_ID, DEMO_DATE, formatLongDate } from '../lib/demo';
 import { strings } from '../lib/strings';
 import Dashboard from './Dashboard';
 
@@ -10,8 +12,9 @@ vi.mock('../api/client', async (importOriginal) => {
   const { mockRequest } = await import('../api/mocks');
   return {
     ...original,
-    getDashboard: (classId: string, date: string) =>
+    getDashboard: vi.fn((classId: string, date: string) =>
       mockRequest('GET', `/dashboard?class_id=${classId}&date=${date}`),
+    ),
     getClass: (classId: string) => mockRequest('GET', `/classes/${classId}`),
   };
 });
@@ -29,6 +32,12 @@ async function renderBoard() {
 }
 
 describe('Dashboard', () => {
+  it('queries and displays the same lesson date as the teacher screen', async () => {
+    await renderBoard();
+    expect(getDashboard).toHaveBeenCalledWith(DEMO_CLASS_ID, DEMO_DATE);
+    expect(screen.getByText(d.date(formatLongDate(DEMO_DATE)))).toBeVisible();
+  });
+
   it('shows one done, one stuck and one not started', async () => {
     const counts = await renderBoard();
     for (const [label, value] of [
