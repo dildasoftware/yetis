@@ -1,0 +1,268 @@
+import json
+from pathlib import Path
+from typing import TypeVar
+
+from fastapi.testclient import TestClient
+from pydantic import BaseModel
+
+from app.db import get_conn
+from app.main import create_app
+from app.routers.packages import get_ai_provider
+
+T = TypeVar("T", bound=BaseModel)
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _load_contract(name: str) -> dict:
+    return json.loads((REPO_ROOT / "docs/contracts" / name).read_text(encoding="utf-8"))
+
+
+class _FakeFlowProvider:
+    def __init__(
+        self,
+        *,
+        match_payload: dict | None = None,
+        generated_payload: dict | None = None,
+        topic_payload: dict | None = None,
+        solve_payload: dict | None = None,
+    ) -> None:
+        self.match_payload = match_payload or {
+            "outcome_id": "MAT.6.1.2",
+            "confidence": "high",
+            "evidence_quote": "3 ile bölünebilme",
+        }
+        v1 = _load_contract("package_review_v1.json")
+        self.generated_payload = generated_payload or {
+            "summary": v1["summary"],
+            "questions": v1["questions"],
+        }
+        self.topic_payload = topic_payload or {
+            "status": "PASS",
+            "evidence": "",
+            "reason": "Uyumlu.",
+        }
+        self.solve_payload = solve_payload or {
+            "answer_index": 2,
+            "reason": "126 sayısı 3 ile tam bölünür.",
+        }
+        self.calls: list[str] = []
+
+    async def complete_json(
+        self,
+        task: str,
+        prompt_name: str,
+        variables: dict[str, str],
+        schema: type[T],
+    ) -> T:
+        del prompt_name, variables
+        self.calls.append(task)
+        if task == "match_outcome":
+            return schema.model_validate(self.match_payload)
+        if task == "generate_package":
+            return schema.model_validate(self.generated_payload)
+        if task == "topic_check":
+            return schema.model_validate(self.topic_payload)
+        return schema.model_validate(self.solve_payload)
+
+
+def _client_with(provider: _FakeFlowProvider) -> TestClient:
+    app = create_app()
+    app.dependency_overrides[get_ai_provider] = lambda: provider
+    return TestClient(app)
+
+
+def test_generate_reuse_regenerate_and_missed_ref():
+    fake = _FakeFlowProvider()
+    with _client_with(fake) as client:
+        gen_res = client.post(
+            "/api/v1/packages/generate",
+            json={"slot_id": "MON-2-6A", "date": "2026-12-14"},
+        )
+        assert gen_res.status_code == 200
+        pkg = gen_res.json()
+        assert pkg["id"] == "PKG-2026-12-14-MON-2-6A"
+        assert pkg["status"] == "review"
+        assert pkg["version"] == 1
+        assert pkg["quality"]["verdict"] == "REVIEW"
+        assert len(pkg["content_link_ids"]) <= 2
+
+        missed = client.get("/api/v1/missed", params={"class_id": "6A", "date": "2026-12-14"})
+        assert missed.json()["slots"][0]["package"] == {
+            "id": pkg["id"],
+            "status": "review",
+            "verdict": "REVIEW",
+        }
+
+        calls_after_first = len(fake.calls)
+        again = client.post(
+            "/api/v1/packages/generate",
+            json={"slot_id": "MON-2-6A", "date": "2026-12-14"},
+        )
+        assert again.status_code == 200
+        assert again.json()["id"] == pkg["id"]
+        assert len(fake.calls) == calls_after_first
+
+        regen = client.post(
+            "/api/v1/packages/generate?regenerate=true",
+            json={"slot_id": "MON-2-6A", "date": "2026-12-14"},
+        )
+        assert regen.status_code == 200
+        assert regen.json()["version"] == 2
+        assert len(fake.calls) > calls_after_first
+
+
+def test_update_and_approve_flow_with_conflict_rules():
+    fake = _FakeFlowProvider()
+    v2 = _load_contract("package_pass_v2.json")
+
+    with _client_with(fake) as client:
+        created = client.post(
+            "/api/v1/packages/generate",
+            json={"slot_id": "MON-2-6A", "date": "2026-12-14"},
+        ).json()
+        pkg_id = created["id"]
+
+        # REVIEW paket uyarı onayı olmadan 409 döner
+        unack = client.post(
+            f"/api/v1/packages/{pkg_id}/approve", json={"acknowledged_warnings": False}
+        )
+        assert unack.status_code == 409
+        assert unack.json()["error"]["code"] == "CONFLICT"
+
+        # Tam Package gövdesiyle PUT yalnız summary ve questions alanlarını günceller
+        payload = {**created, "summary": v2["summary"], "questions": v2["questions"]}
+        updated = client.put(f"/api/v1/packages/{pkg_id}", json=payload)
+        assert updated.status_code == 200
+        up_json = updated.json()
+        assert up_json["version"] == 2
+        assert up_json["quality"]["verdict"] == "PASS"
+
+        # PASS paket acknowledged_warnings=false ile onaylanır
+        approved = client.post(
+            f"/api/v1/packages/{pkg_id}/approve",
+            json={"acknowledged_warnings": False},
+        )
+        assert approved.status_code == 200
+        assert approved.json()["status"] == "approved"
+
+        # Onaylı paket düzenlenemez (409)
+        edit_after = client.put(f"/api/v1/packages/{pkg_id}", json=payload)
+        assert edit_after.status_code == 409
+        assert edit_after.json()["error"]["code"] == "CONFLICT"
+
+
+def test_review_approve_with_ack_succeeds():
+    fake = _FakeFlowProvider()
+    with _client_with(fake) as client:
+        pkg_id = client.post(
+            "/api/v1/packages/generate",
+            json={"slot_id": "MON-2-6A", "date": "2026-12-14"},
+        ).json()["id"]
+
+        approved = client.post(
+            f"/api/v1/packages/{pkg_id}/approve",
+            json={"acknowledged_warnings": True},
+        )
+        assert approved.status_code == 200
+        assert approved.json()["status"] == "approved"
+
+
+def test_reject_verdict_stays_review_and_cannot_be_approved():
+    rej = _load_contract("package_reject.json")
+    fake = _FakeFlowProvider(
+        generated_payload={"summary": rej["summary"], "questions": rej["questions"]},
+        topic_payload={
+            "status": "FAIL",
+            "evidence": "Dikdörtgenin çevresi",
+            "reason": "Yanlış konu.",
+        },
+    )
+    with _client_with(fake) as client:
+        created = client.post(
+            "/api/v1/packages/generate",
+            json={"slot_id": "MON-2-6A", "date": "2026-12-14"},
+        ).json()
+        assert created["status"] == "review"
+        assert created["quality"]["verdict"] == "REJECT"
+
+        blocked = client.post(
+            f"/api/v1/packages/{created['id']}/approve",
+            json={"acknowledged_warnings": True},
+        )
+        assert blocked.status_code == 409
+        assert blocked.json()["error"]["code"] == "CONFLICT"
+
+        rejected = client.post(
+            f"/api/v1/packages/{created['id']}/reject",
+            json={"reason": "Kazanımla uyuşmuyor."},
+        )
+        assert rejected.status_code == 200
+        assert rejected.json()["status"] == "rejected"
+
+        conn = get_conn()
+        try:
+            row = conn.execute(
+                "SELECT reject_reason FROM packages WHERE id = ?", (created["id"],)
+            ).fetchone()
+            assert row["reject_reason"] == "Kazanımla uyuşmuyor."
+        finally:
+            conn.close()
+
+
+def test_unmatched_note_returns_422_and_missing_note_uses_weekly_plan():
+    no_match = _FakeFlowProvider(
+        match_payload={"outcome_id": None, "confidence": "low", "evidence_quote": ""}
+    )
+    with _client_with(no_match) as client:
+        bad = client.post(
+            "/api/v1/packages/generate",
+            json={"slot_id": "MON-2-6A", "date": "2026-12-14"},
+        )
+        assert bad.status_code == 422
+        assert bad.json()["error"]["code"] == "VALIDATION_ERROR"
+
+        # Not silindiğinde haftalık plandan tahmini kazanım kullanılır
+        conn = get_conn()
+        try:
+            conn.execute(
+                "DELETE FROM notes WHERE slot_id = ? AND date = ?",
+                ("MON-2-6A", "2026-12-14"),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+        estimated = client.post(
+            "/api/v1/packages/generate",
+            json={"slot_id": "MON-2-6A", "date": "2026-12-14"},
+        )
+        assert estimated.status_code == 200
+        assert estimated.json()["match"]["is_estimated"] is True
+
+
+def test_missing_package_returns_404():
+    fake = _FakeFlowProvider()
+    v2 = _load_contract("package_pass_v2.json")
+    with _client_with(fake) as client:
+        assert client.get("/api/v1/packages/PKG-NONE").status_code == 404
+        assert (
+            client.put(
+                "/api/v1/packages/PKG-NONE",
+                json={"summary": v2["summary"], "questions": v2["questions"]},
+            ).status_code
+            == 404
+        )
+        assert (
+            client.post(
+                "/api/v1/packages/PKG-NONE/approve",
+                json={"acknowledged_warnings": False},
+            ).status_code
+            == 404
+        )
+        assert (
+            client.post(
+                "/api/v1/packages/PKG-NONE/reject",
+                json={"reason": "Yok."},
+            ).status_code
+            == 404
+        )
