@@ -1,5 +1,7 @@
+import { useOutletContext } from 'react-router-dom';
 import { useState } from 'react';
-import { getClass, getDashboard } from '../api/client';
+import { ParentMessagePreview } from '../components/ParentMessagePreview';
+import { getParentMessage, getClass, getDashboard } from '../api/client';
 import type {
   DashboardResponse,
   DashboardRow,
@@ -32,7 +34,7 @@ function topStuck(rows: DashboardRow[]) {
   return best;
 }
 
-function Counts({ counts }: { counts: DashboardResponse['counts'] }) {
+function Counts({ counts, guidance }: { counts: DashboardResponse['counts']; guidance: number }) {
   return (
     <ul className={styles.counts} aria-label={d.countsLabel}>
       {COUNT_ORDER.map((state) => (
@@ -42,6 +44,11 @@ function Counts({ counts }: { counts: DashboardResponse['counts'] }) {
           <span className={styles.countLabel}>{strings.status.progress[state]}</span>
         </li>
       ))}
+      <li className={styles.count} data-state="guidance">
+        <span className={styles.guidanceMark} aria-hidden="true" />
+        <span className={styles.countNumber}>{guidance}</span>
+        <span className={styles.countLabel}>{strings.status.progress.guidance}</span>
+      </li>
     </ul>
   );
 }
@@ -175,10 +182,57 @@ function TopStuck({ rows }: { rows: DashboardRow[] }) {
   );
 }
 
+function Catchup({ data, students }: { data: DashboardResponse; students: Student[] }) {
+  const flags = useOutletContext<Record<string, boolean>>();
+  if (!flags?.ladder || !data.school_catchup?.length) return null;
+  return (
+    <section className={styles.card}>
+      <h2 className={styles.cardTitle}>{d.schoolCatchup}</h2>
+      <ul>
+        {data.school_catchup.map((item) => {
+          const row = data.rows.find(
+            (r) => r.student_id === item.student_id && r.package_id === item.package_id,
+          );
+          const name =
+            students.find((s) => s.id === item.student_id)?.display_name ?? d.unknownStudent;
+          return (
+            <li key={item.student_id + '/' + item.package_id}>
+              <strong>
+                {name} · {d.levels[item.level]}
+              </strong>
+              {row && (
+                <div>
+                  {strings.subjects[row.subject]} · {row.topic}
+                </div>
+              )}
+              <p>
+                {d.reasons[item.reason]} {item.reason === 'stuck' && row?.stuck_on_text.join(' · ')}
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+function FamilyPreview({ row }: { row: DashboardRow }) {
+  const { state } = useApi(
+    () => getParentMessage(row.package_id, row.student_id),
+    [row.package_id, row.student_id],
+  );
+  return state.status === 'ready' ? (
+    <section className={styles.family}>
+      <h2>{strings.design.parent}</h2>
+      <ParentMessagePreview message={state.data} />
+    </section>
+  ) : null;
+}
 function Board({ data, students }: { data: DashboardResponse; students: Student[] }) {
   return (
     <>
-      <Counts counts={data.counts} />
+      <Counts counts={data.counts} guidance={data.guidance_alerts.length} />
+      <Catchup data={data} students={students} />
       <div className={styles.layout}>
         <section className={styles.card} aria-labelledby="rows-title">
           <h2 id="rows-title" className={styles.cardTitle}>
@@ -187,6 +241,7 @@ function Board({ data, students }: { data: DashboardResponse; students: Student[
           {data.rows.length === 0 ? <EmptyState title={d.empty} /> : <Rows rows={data.rows} />}
         </section>
         <div className={styles.side}>
+          {data.rows[0] && <FamilyPreview row={data.rows[0]} />}
           <Guidance alerts={data.guidance_alerts} students={students} />
           <TopStuck rows={data.rows} />
         </div>

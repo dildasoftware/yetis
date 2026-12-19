@@ -201,3 +201,50 @@
     justify-content: flex-end;
   }
 }
+
+@media (min-width: 1024px) {
+  .withNav {
+    grid-template-columns: clamp(12.5rem, 17vw, 15.6rem) minmax(0, 1fr);
+    grid-template-areas: 'side top' 'side main';
+  }
+  .withNav .side {
+    margin: 0;
+    top: 0;
+    height: 100vh;
+    border-radius: 0;
+    padding: 1.2rem;
+  }
+  .withNav .topbar {
+    justify-content: end;
+    grid-template-columns: 1fr auto;
+  }
+  .withNav .brand {
+    display: none;
+  }
+  .sideBrand {
+    color: white;
+    text-decoration: none;
+    font-size: 1.55rem;
+    font-weight: 800;
+  }
+  .side .nav {
+    margin-top: 1.6rem;
+  }
+  .side .school {
+    margin-top: auto;
+  }
+  .side {
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 1023px) {
+  .sideBrand {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .withNav .topbar {
+    grid-template-areas: 'roles tools';
+  }
+}
