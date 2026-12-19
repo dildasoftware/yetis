@@ -50,6 +50,11 @@ async function packageState(): Promise<Package> {
   return currentPackage;
 }
 
+// Öğretmen henüz üretmediyse paketi açan (ör. öğrenci) onaylı demo paketini görür.
+async function viewPackage(): Promise<Package> {
+  return currentPackage ?? load<Package>('approved');
+}
+
 async function setPackage(name: FixtureName): Promise<Package> {
   currentPackage = await load<Package>(name);
   return currentPackage;
@@ -92,7 +97,7 @@ const routes: Route[] = [
   ['POST', /^\/packages\/[^/]+\/approve$/, () => setPackage('approved')],
   ['POST', /^\/packages\/[^/]+\/reject$/, () => rejectPackage()],
   ['GET', /^\/packages\/[^/]+\/parent-message\?/, () => load('parentMessage')],
-  ['GET', /^\/packages\/[^/?]+$/, () => packageState()],
+  ['GET', /^\/packages\/[^/?]+$/, () => viewPackage()],
   ['GET', /^\/students\/[^/]+\/packages$/, () => load('studentPackages')],
   ['POST', /^\/progress$/, (body) => answer(body as ProgressRequest)],
   ['GET', /^\/dashboard\?/, () => load('dashboard')],

@@ -1,6 +1,185 @@
-import { PagePlaceholder } from '../components/PagePlaceholder';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { getContentLinks, getPackage, getStudentPackages, postProgress } from '../api/client';
+import type { Package, StudentPackageCard } from '../api/types';
+import { Mascot } from '../components/Mascot';
+import { QuestionCard } from '../components/QuestionCard';
+import { ErrorState, LoadingState } from '../components/StateViews';
+import { StepProgress } from '../components/StepProgress';
+import { useApi } from '../hooks/useApi';
 import { strings } from '../lib/strings';
+import styles from './StudentPackage.module.css';
+
+const s = strings.pages.studentPackage;
+const STEP = { missed: 0, learn: 1, practice: 2, done: 3 } as const;
+
+/** Adım değişince odak başlığa gelir; ekran okuyucu yeni adımı duyurur. */
+function StepHeading({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  useEffect(() => ref.current?.focus(), []);
+  return (
+    <h1 ref={ref} tabIndex={-1} className={styles.title}>
+      {children}
+    </h1>
+  );
+}
+
+function splitSentences(text: string) {
+  return text
+    .split(/(?<=[.!?])\s+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+function MissedStep(props: { pkg: Package; card?: StudentPackageCard; onNext: () => void }) {
+  const { pkg, card, onNext } = props;
+  const subject = strings.subjects[pkg.subject];
+  return (
+    <section className={styles.panel}>
+      <Mascot size={110} />
+      <StepHeading>{s.missedTitle(subject)}</StepHeading>
+      <p className={styles.lead}>{s.missedLead}</p>
+      <div className={styles.topic}>
+        <p className={styles.topicLabel}>{s.missedTopic}</p>
+        <p className={styles.topicText}>{card?.topic ?? pkg.match.outcome_id}</p>
+        {pkg.match.is_estimated ? <span className={styles.estimated}>{s.estimated}</span> : null}
+      </div>
+      <button type="button" className={styles.primary} onClick={onNext}>
+        {s.startLearning}
+      </button>
+    </section>
+  );
+}
+
+function LearnStep({ summary, onNext }: { summary: string; onNext: () => void }) {
+  const sentences = splitSentences(summary);
+  const [shown, setShown] = useState(1);
+  const last = shown >= sentences.length;
+  return (
+    <section className={styles.panel}>
+      <StepHeading>{s.learnTitle}</StepHeading>
+      <ol className={styles.sentences} aria-live="polite">
+        {sentences.slice(0, shown).map((sentence, index) => (
+          <li key={index} className={styles.sentence}>
+            <span className={styles.sentenceNumber} aria-hidden="true">
+              {index + 1}
+            </span>
+            <span>{sentence}</span>
+          </li>
+        ))}
+      </ol>
+      <p className={styles.muted}>{s.learnStep(shown, sentences.length)}</p>
+      {last ? (
+        <button type="button" className={styles.primary} onClick={onNext}>
+          {s.startQuestions}
+        </button>
+      ) : (
+        <button type="button" className={styles.secondary} onClick={() => setShown((n) => n + 1)}>
+          {s.nextSentence}
+        </button>
+      )}
+    </section>
+  );
+}
+
+function PracticeStep(props: { pkg: Package; studentId: string; onDone: () => void }) {
+  const { pkg, studentId, onDone } = props;
+  const [index, setIndex] = useState(0);
+  const question = pkg.questions[index];
+  const total = pkg.questions.length;
+  const answer = (choiceIndex: number) =>
+    postProgress({
+      student_id: studentId,
+      package_id: pkg.id,
+      question_id: question.id,
+      choice_index: choiceIndex,
+      channel: 'app',
+    });
+  return (
+    <section className={styles.practice}>
+      <StepHeading>{s.tryTitle}</StepHeading>
+      <QuestionCard
+        key={question.id}
+        question={question}
+        number={index + 1}
+        total={total}
+        onAnswer={answer}
+        onNext={() => (index + 1 < total ? setIndex(index + 1) : onDone())}
+      />
+    </section>
+  );
+}
+
+function MoreLinks({ outcomeId }: { outcomeId: string }) {
+  const { state } = useApi(() => getContentLinks(outcomeId), [outcomeId]);
+  // T-34 kartları doldurana kadar katalog boşsa bölüm hiç görünmez.
+  if (state.status !== 'ready' || state.data.length === 0) return null;
+  return (
+    <section className={styles.more} aria-labelledby="more-title">
+      <h2 id="more-title">{s.moreTitle}</h2>
+      <ul>
+        {state.data.map((link) => (
+          <li key={link.id}>
+            <a href={link.url} target="_blank" rel="noopener noreferrer">
+              {link.provider} · {link.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function DoneStep({ pkg, studentId }: { pkg: Package; studentId: string }) {
+  return (
+    <section className={`${styles.panel} ${styles.done}`}>
+      <Mascot size={130} mood="cheer" />
+      <StepHeading>{s.doneTitle}</StepHeading>
+      <p className={styles.lead}>{s.doneLead(strings.subjects[pkg.subject])}</p>
+      {pkg.match.outcome_id ? <MoreLinks outcomeId={pkg.match.outcome_id} /> : null}
+      <Link className={styles.primary} to={`/student/${encodeURIComponent(studentId)}`}>
+        {s.backToList}
+      </Link>
+    </section>
+  );
+}
+
+function PackageFlow({
+  pkg,
+  card,
+  studentId,
+}: {
+  pkg: Package;
+  card?: StudentPackageCard;
+  studentId: string;
+}) {
+  const [step, setStep] = useState<number>(STEP.missed);
+  return (
+    <div className={styles.page}>
+      <StepProgress current={step} />
+      {step === STEP.missed ? (
+        <MissedStep pkg={pkg} card={card} onNext={() => setStep(STEP.learn)} />
+      ) : null}
+      {step === STEP.learn ? (
+        <LearnStep summary={pkg.summary} onNext={() => setStep(STEP.practice)} />
+      ) : null}
+      {step === STEP.practice ? (
+        <PracticeStep pkg={pkg} studentId={studentId} onDone={() => setStep(STEP.done)} />
+      ) : null}
+      {step === STEP.done ? <DoneStep pkg={pkg} studentId={studentId} /> : null}
+    </div>
+  );
+}
+
+async function loadPackage(studentId: string, packageId: string) {
+  const [pkg, cards] = await Promise.all([getPackage(packageId), getStudentPackages(studentId)]);
+  return { pkg, card: cards.find((item) => item.package_id === packageId) };
+}
 
 export default function StudentPackage() {
-  return <PagePlaceholder title={strings.pages.studentPackage.title} />;
+  const { id = '', pid = '' } = useParams();
+  const { state, retry } = useApi(() => loadPackage(id, pid), [id, pid]);
+  if (state.status === 'loading') return <LoadingState />;
+  if (state.status === 'error') return <ErrorState error={state.error} onRetry={retry} />;
+  return <PackageFlow pkg={state.data.pkg} card={state.data.card} studentId={id} />;
 }
