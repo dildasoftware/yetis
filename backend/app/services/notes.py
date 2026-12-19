@@ -15,8 +15,13 @@ def seed_notes_if_empty() -> None:
 
     conn = get_conn()
     try:
+        # Son not silinse de uygulama yeniden başladığında demo notunu geri yükleme.
+        marked = conn.execute("INSERT OR IGNORE INTO seed_history (name) VALUES ('lesson_notes')")
+        if marked.rowcount == 0:
+            return
         count_row = conn.execute("SELECT COUNT(*) AS cnt FROM notes").fetchone()
         if count_row is not None and int(count_row["cnt"]) > 0:
+            conn.commit()
             return
         now = datetime.now(UTC).isoformat()
         for note in initial_notes:
@@ -27,6 +32,15 @@ def seed_notes_if_empty() -> None:
                 """,
                 (note.slot_id, note.date, note.text, note.author_id, now),
             )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def delete_note(slot_id: str, on_date: str) -> None:
+    conn = get_conn()
+    try:
+        conn.execute("DELETE FROM notes WHERE slot_id = ? AND date = ?", (slot_id, on_date))
         conn.commit()
     finally:
         conn.close()

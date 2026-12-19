@@ -3,6 +3,7 @@ import sqlite3
 from app.config import get_settings
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS seed_history (name TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS notes (
     slot_id TEXT, date TEXT, text TEXT, author_id TEXT, created_at TEXT,
     PRIMARY KEY (slot_id, date)

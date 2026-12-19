@@ -1,0 +1,21 @@
+/* A4 baskı: kâğıt herkese aynı, siyah-beyaz okunur. Yalnız yazdırma sayfası içe aktarır. */
+@page {
+  size: A4;
+  margin: 15mm;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 11.5pt;
+  }
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+}
