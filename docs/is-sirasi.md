@@ -34,9 +34,11 @@ graph LR
   T08 --> T09
   T09 --> T10[T-10 Paket üretimi]
   T11 --> T12[T-12 Kurallar]
+  T02 --> T12
   T10 --> T13[T-13 Kalite kapısı]
   T12 --> T13
   T13 --> T14[T-14 Paket API + SQLite]
+  T07 --> T14
   T14 --> T15[T-15 İlerleme/pano/veli API]
   T03 --> T16[T-16 Bugün ekranı]
   T04 --> T16
