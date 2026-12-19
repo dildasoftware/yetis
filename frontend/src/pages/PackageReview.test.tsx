@@ -8,12 +8,19 @@ import { strings } from '../lib/strings';
 import PackageReview from './PackageReview';
 
 // Ekran sahte API ile uçtan uca sınanır: üret → REVIEW, PUT → PASS v2, onay → approved.
+// Bir testte paketin denetim biçimini değiştirmek için.
+const override = vi.hoisted(() => ({ mode: null as string | null }));
+
 vi.mock('../api/client', async (importOriginal) => {
   const original = await importOriginal<typeof import('../api/client')>();
   const { mockRequest: call } = await import('../api/mocks');
   return {
     ...original,
-    getPackage: (id: string) => call('GET', `/packages/${id}`),
+    getPackage: async (id: string) => {
+      const pkg = (await call('GET', `/packages/${id}`)) as Package;
+      if (override.mode && pkg.quality) pkg.quality.mode = override.mode as never;
+      return pkg;
+    },
     updatePackage: (id: string, pkg: Package) => call('PUT', `/packages/${id}`, pkg),
     approvePackage: (id: string, body: unknown) => call('POST', `/packages/${id}/approve`, body),
     rejectPackage: (id: string, reason: string) =>
@@ -40,7 +47,10 @@ async function renderReview() {
 }
 
 describe('PackageReview', () => {
-  beforeEach(() => resetMocks());
+  beforeEach(() => {
+    resetMocks();
+    override.mode = null;
+  });
 
   it('marks both findings inside the text with the check name', async () => {
     const { container } = await renderReview();
@@ -49,6 +59,12 @@ describe('PackageReview', () => {
     expect(marks[0]).toHaveTextContent(r.findingMark(r.checkNames.VISUAL));
     expect(marks[0]).toHaveTextContent('kırmızıyla gösterilen rakamları');
     expect(marks[1]).toHaveTextContent('214');
+  });
+
+  it('labels a rules-only check so the badge is never empty', async () => {
+    override.mode = 'RULES';
+    await renderReview();
+    expect(screen.getByText(r.checkedMode.RULES)).toBeVisible();
   });
 
   it('keeps approve disabled until the warnings are acknowledged', async () => {

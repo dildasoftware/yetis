@@ -93,7 +93,11 @@ export const strings = {
       empty: 'İncelenecek paket yok.',
       verdictLabel: 'Kalite kapısının kararı',
       version: (n: number) => `Sürüm ${n}`,
-      checkedMode: { LIVE: 'Yapay zekâ ile denetlendi', DEMO: 'Demo kaydıyla denetlendi' },
+      checkedMode: {
+        LIVE: 'Yapay zekâ ile denetlendi',
+        DEMO: 'Demo kaydıyla denetlendi',
+        RULES: 'Yalnız kurallarla denetlendi',
+      },
       outcomeTitle: 'Kazanım',
       outcomeNone: 'Kazanım bulunamadı',
       evidenceLabel: 'Öğretmen notundan alıntı',
