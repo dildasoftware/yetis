@@ -7,7 +7,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import get_settings
 from app.db import init_db
 from app.errors import register_error_handlers
-from app.routers import health
+from app.routers import attendance, health, notes
+from app.services.notes import seed_notes_if_empty
 
 API_PREFIX = "/api/v1"
 
@@ -15,6 +16,7 @@ API_PREFIX = "/api/v1"
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     init_db()
+    seed_notes_if_empty()
     yield
 
 
@@ -28,6 +30,8 @@ def create_app() -> FastAPI:
     )
     register_error_handlers(app)
     app.include_router(health.router, prefix=API_PREFIX)
+    app.include_router(attendance.router, prefix=API_PREFIX)
+    app.include_router(notes.router, prefix=API_PREFIX)
     return app
 
 
