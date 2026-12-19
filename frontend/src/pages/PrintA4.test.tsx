@@ -5,8 +5,7 @@ import { mockRequest, resetMocks } from '../api/mocks';
 import { strings } from '../lib/strings';
 import PrintA4 from './PrintA4';
 import { getContentLinks } from '../api/client';
-import type { ContentLink } from '../api/types';
-import catalog from '../../../backend/data/seed/content_catalog.json';
+import { simulation } from '../test/simulation';
 
 vi.mock('../api/client', async (importOriginal) => {
   const original = await importOriginal<typeof import('../api/client')>();
@@ -40,10 +39,9 @@ describe('PrintA4', () => {
   });
 
   it('prints the simulation name, internet requirement and attribution without a frame', async () => {
-    const sim = catalog.find((link) => link.kind === 'simulation_embed') as ContentLink;
-    vi.mocked(getContentLinks).mockResolvedValueOnce([sim]);
+    vi.mocked(getContentLinks).mockResolvedValueOnce([simulation]);
     renderPrint();
-    expect(await screen.findByText(new RegExp(sim.title))).toHaveTextContent(p.needsInternet);
+    expect(await screen.findByText(new RegExp(simulation.title))).toHaveTextContent(p.needsInternet);
     expect(screen.getByText(new RegExp('University of Colorado Boulder'))).toBeVisible();
     expect(document.querySelector('iframe')).toBeNull();
   });
