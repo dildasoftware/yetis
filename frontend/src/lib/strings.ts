@@ -4,6 +4,15 @@
 // Kısa, etken cümleler kur. Düğmelerde ve başlıklarda cümle düzeninde büyük harf kullan.
 
 export const strings = {
+  design: {
+    week: 'Bu hafta 6/A',
+    days: ['Pzt', 'Sal', 'Çar', 'Per', 'Cum'],
+    board: 'Kim yetişti? panosunu aç',
+    empty: 'Ders yok',
+    greeting: 'Günaydın.',
+    maskot: 'Kutu',
+    parent: 'Veli ne görüyor?',
+  },
   app: {
     name: 'Yetiş',
     tagline: 'Kaçırılan ders boş kalmaz.',

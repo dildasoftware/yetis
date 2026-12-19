@@ -1,3 +1,4 @@
+import { WeekSchedule } from '../components/WeekSchedule';
 import { getMissed } from '../api/client';
 import type { MissedResponse, MissedSlot } from '../api/types';
 import { LessonSlotRow } from '../components/LessonSlotRow';
@@ -96,16 +97,18 @@ function TodayContent({ data }: { data: MissedResponse }) {
   }
   return (
     <>
-      <p className={styles.summary}>{t.summary(countStudents(data.slots), data.slots.length)}</p>
       <Todos todos={deriveTodos(data.slots)} />
-      <section className={styles.lessons} aria-labelledby="lessons-title">
-        <h2 id="lessons-title" className={styles.sectionTitle}>
-          {t.lessonsTitle}
-        </h2>
-        {data.slots.map((slot) => (
-          <LessonSlotRow key={slot.slot_id} slot={slot} date={data.date} />
-        ))}
-      </section>
+      <div className={styles.lessonLayout}>
+        <section className={styles.lessons} aria-labelledby="lessons-title">
+          <h2 id="lessons-title" className={styles.sectionTitle}>
+            {t.lessonsTitle}
+          </h2>
+          {data.slots.map((slot) => (
+            <LessonSlotRow key={slot.slot_id} slot={slot} date={data.date} />
+          ))}
+        </section>
+        <WeekSchedule />
+      </div>
     </>
   );
 }
@@ -116,7 +119,19 @@ export default function TeacherToday() {
     <div className={styles.page}>
       <header className={styles.hero}>
         <p className={styles.date}>{formatLongDate(DEMO_DATE)}</p>
-        <h1 className={styles.title}>{t.title}</h1>
+        <h1 className={styles.title}>
+          {state.status === 'ready' && state.data.slots.length ? (
+            <>
+              <span className="visually-hidden">{t.title}</span>
+              <span>
+                {strings.design.greeting}{' '}
+                {t.summary(countStudents(state.data.slots), state.data.slots.length)}
+              </span>
+            </>
+          ) : (
+            t.title
+          )}
+        </h1>
         <p className={styles.lead}>{t.lead}</p>
       </header>
       {state.status === 'loading' ? <LoadingState /> : null}

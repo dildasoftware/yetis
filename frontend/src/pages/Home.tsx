@@ -15,8 +15,9 @@ export default function Home() {
         </h1>
         <p className={styles.lead}>{home.lead}</p>
       </section>
-      <section className={styles.mascotCard} aria-hidden="true">
-        <Mascot size={180} />
+      <section className={styles.mascotCard}>
+        <Mascot size={148} />
+        <h2>{strings.design.maskot}</h2>
       </section>
       <nav className={styles.roles} aria-label={home.chooseRole}>
         <h2 className={styles.rolesTitle}>{home.chooseRole}</h2>

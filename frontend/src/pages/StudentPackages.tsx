@@ -1,3 +1,4 @@
+import { Mascot } from '../components/Mascot';
 import { Link, useParams } from 'react-router-dom';
 import { getStudentPackages } from '../api/client';
 import type { ProgressState, StudentPackageCard } from '../api/types';
@@ -50,6 +51,9 @@ export default function StudentPackages() {
   return (
     <div className={styles.page}>
       <header className={styles.hero}>
+        <div className={styles.guide}>
+          <Mascot size={74} />
+        </div>
         <h1 className={styles.title}>{s.title}</h1>
         <p className={styles.lead}>{s.lead}</p>
       </header>
