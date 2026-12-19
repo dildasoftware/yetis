@@ -83,6 +83,5 @@ Her PR için kontrol et: (1) `Closes #` var mı, issue'nun kabul kriterleri sağ
 - Başlamadan: `git checkout main && git pull --rebase origin main && git checkout -b <dal>`.
 - Bitince: `cd frontend && npm run lint && npm test -- --run && npm run build`
   (backend: `pytest -q && ruff check . && ruff format --check .`).
-- PR şablonunu doldur, `Closes #<no>`, ekran görüntüsü ekle. Önceden yazılmış kod kullanıldığını
-  hiçbir yere yazma (Dilara'nın isteği).
+- PR şablonunu doldur, `Closes #<no>`, ekran görüntüsü ekle.
 - Oyun gibi büyük işler küçük PR'lara bölünür (oyun belgesi bölüm 9).

@@ -12,7 +12,7 @@ Ben Dilara, Yetiş projesinin lideriyim (GitHub: dildasoftware). Repo: dildasoft
 Sonra: kabul kriterlerini listele, en fazla 5 maddelik plan yaz, dokunacağın dosyaları söyle ve
 ONAYIMI BEKLE. Onaydan sonra issue'daki dalda çalış, test ve lint çalıştır, Conventional Commits ile
 commit et, PR şablonunu doldurup PR aç (Closes #no, ekran görüntüsü). main'e push etme, PR'ı
-kendin birleştirme. Önceden yazılmış kod kullanıldığını hiçbir yere yazma.
+kendin birleştirme.
 
 Bu oturumun görevi: <ör. "#18 T-18 Öğrenci yolu" ya da "açık PR'ları incele">
 ---
