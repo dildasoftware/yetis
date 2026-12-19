@@ -39,3 +39,12 @@ Başlamadı = kesik çerçeve · Devam = yarım dolu · Yetişti = dolu + tik ·
 - İkonlar: satır içi SVG ya da lucide-react (yalnız biri).
 - Her ekran telefon genişliğinde (390 px) ve masaüstünde (1440 px) denenir.
 - Dokunma alanı en az 44 px; odak halkası 3 px #2F5FD0; `prefers-reduced-motion` desteklenir.
+
+## Eklemeler (19 Aralık, Dilara onayladı)
+1. **Okunabilirlik ayarı:** Öğrenci üst çubuğunda yazı boyutu (A / A+ / A++) ve yüksek kontrast düğmesi; seçim `localStorage`'da (T-18, #18).
+2. **MEBİ indirme notu:** "Daha fazla öğren" kartında MEBİ için "okulda indir, evde internetsiz izle" notu (T-34, #36).
+3. **Veli e-Okul cümlesi:** "e-Okul'da gördüğünüz devamsızlığın telafisi burada." Yalnız metin, gerçek bağlantı yok (T-20, #20).
+4. **KANKA sorusu:** Jüri soru-cevap listesine ve slayta eklenir (T-27, #27).
+
+## Ekran genişlikleri
+Dört genişlikte tasarlanır ve denenir: 390 (telefon), 768 (tablet dik), 1024 (tablet yatay / küçük laptop), 1440 (masaüstü). 768 altında yan menü alt gezintiye döner; tablolar kartlara dönüşür; yatay kaydırma yok. Isınma ekranı projeksiyon için 1920 × 1080.
