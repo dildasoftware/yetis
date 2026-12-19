@@ -4,7 +4,7 @@ from datetime import date, timedelta
 from app import seed
 from app.config import get_settings
 from app.db import get_conn
-from app.errors import NotFoundError
+from app.errors import NotFoundError, ValidationFailedError
 from app.schemas.api import (
     AbsentStudent,
     ClassResponse,
@@ -12,7 +12,11 @@ from app.schemas.api import (
     MissedSlot,
     PackageRef,
 )
+from app.schemas.common import Day
 from app.schemas.package import LessonNote
+from app.schemas.school import Attendance, LessonSlot, Student
+
+_WEEKDAY_TO_DAY: dict[int, Day] = {0: "MON", 1: "TUE", 2: "WED", 3: "THU", 4: "FRI"}
 
 
 class AttendanceSource:
@@ -196,3 +200,105 @@ def get_missed(
         )
 
     return MissedResponse(class_id=class_id, date=on_iso, slots=missed_slots)
+
+
+def _require_slot(slot_id: str) -> LessonSlot:
+    for slot in seed.load_timetable():
+        if slot.slot_id == slot_id:
+            return slot
+    raise NotFoundError("Ders saati bulunamadı.", {"slot_id": slot_id})
+
+
+def _require_student(student_id: str) -> Student:
+    school_class = seed.load_class()
+    if school_class is not None:
+        for student in school_class.students:
+            if student.id == student_id:
+                return student
+    raise NotFoundError("Öğrenci bulunamadı.", {"student_id": student_id})
+
+
+def record_absence(on_date: str, slot_id: str, absent_student_ids: list[str]) -> Attendance:
+    """Öğretmenin girdiği manuel ders saati yoklamasını `attendance_manual` tablosuna yazar."""
+    _require_slot(slot_id)
+    unique_ids = list(dict.fromkeys(absent_student_ids))
+    for sid in unique_ids:
+        _require_student(sid)
+
+    conn = get_conn()
+    try:
+        for sid in unique_ids:
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO attendance_manual (date, slot_id, student_id, source)
+                VALUES (?, ?, ?, 'manual')
+                """,
+                (on_date, slot_id, sid),
+            )
+        conn.commit()
+    finally:
+        conn.close()
+
+    return Attendance(
+        date=on_date,
+        slot_id=slot_id,
+        absent_student_ids=unique_ids,
+        source="manual",
+    )
+
+
+def expand_range(
+    student_id: str,
+    from_date: date,
+    to_date: date,
+    timetable: list[LessonSlot] | None = None,
+) -> list[Attendance]:
+    """Tarih aralığını Pzt–Cum ve sınıf programındaki ders saatlerine açar."""
+    _require_student(student_id)
+    if from_date > to_date:
+        raise ValidationFailedError("Başlangıç tarihi bitiş tarihinden sonra olamaz.")
+
+    active_timetable = timetable if timetable is not None else seed.load_timetable()
+    slots_by_day: dict[Day, list[LessonSlot]] = {}
+    for slot in active_timetable:
+        slots_by_day.setdefault(slot.day, []).append(slot)
+
+    seed_keys = {
+        (record.date, record.slot_id)
+        for record in seed.load_attendance()
+        if student_id in record.absent_student_ids
+    }
+
+    created: list[Attendance] = []
+    conn = get_conn()
+    try:
+        cursor = from_date
+        while cursor <= to_date:
+            day_code = _WEEKDAY_TO_DAY.get(cursor.weekday())
+            if day_code is not None:
+                date_iso = cursor.isoformat()
+                for slot in slots_by_day.get(day_code, []):
+                    if (date_iso, slot.slot_id) in seed_keys:
+                        continue
+                    cur = conn.execute(
+                        """
+                        INSERT OR IGNORE INTO attendance_manual (date, slot_id, student_id, source)
+                        VALUES (?, ?, ?, 'manual')
+                        """,
+                        (date_iso, slot.slot_id, student_id),
+                    )
+                    if cur.rowcount > 0:
+                        created.append(
+                            Attendance(
+                                date=date_iso,
+                                slot_id=slot.slot_id,
+                                absent_student_ids=[student_id],
+                                source="manual",
+                            )
+                        )
+            cursor += timedelta(days=1)
+        conn.commit()
+    finally:
+        conn.close()
+
+    return created
