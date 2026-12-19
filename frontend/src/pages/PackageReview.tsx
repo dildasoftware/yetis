@@ -13,6 +13,7 @@ import { CheckList } from '../components/CheckList';
 import { HighlightedText } from '../components/HighlightedText';
 import { QuestionEditor } from '../components/QuestionEditor';
 import { ErrorState, LoadingState } from '../components/StateViews';
+import { SmsApproval } from '../components/SmsApproval';
 import { StatusBadge } from '../components/StatusBadge';
 import { useApi } from '../hooks/useApi';
 import { DEMO_STUDENT_ID } from '../lib/demo';
@@ -468,7 +469,11 @@ function ReviewBody({ initial }: { initial: Package }) {
             </h2>
             <Delivery pkg={pkg} />
           </section>
-          <ParentPreview packageId={pkg.id} />
+          {pkg.status === 'approved' ? (
+            <SmsApproval pkg={pkg} />
+          ) : (
+            <ParentPreview packageId={pkg.id} />
+          )}
         </aside>
       </div>
     </div>

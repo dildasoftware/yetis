@@ -1,0 +1,104 @@
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Request, Response
+from pydantic import BaseModel, ConfigDict, Field, SecretStr
+
+from app.config import get_settings
+from app.errors import AppError
+from app.services.school_auth import (
+    SESSION_SECONDS,
+    AuthProvider,
+    auth_provider,
+    can_enroll,
+    enroll,
+)
+from app.services.school_sms import SmsSender, dispatch, sms_sender
+
+router = APIRouter(tags=["school"])
+COOKIE = "yetis_school"
+SESSION_PATH = "/api/v1"
+LOOPBACK = {"localhost", "127.0.0.1", "::1"}
+Auth = Annotated[AuthProvider, Depends(auth_provider)]
+
+
+class Credentials(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    pin: SecretStr = Field(min_length=6, max_length=128)
+
+
+class Recipient(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    student_id: str = Field(min_length=1, max_length=80)
+
+
+def _same_origin(request: Request) -> None:
+    origin = request.headers.get("origin")
+    if origin and origin != str(request.base_url).rstrip("/"):
+        # Local Vite uses a same-origin API proxy, which may rewrite Host.
+        if not (_local(request) and origin in get_settings().CORS_ORIGINS):
+            raise AppError("AUTH_REQUIRED", "İstek kaynağı doğrulanamadı.", 403)
+
+
+def _local(request: Request) -> bool:
+    return bool(
+        request.client and request.client.host in LOOPBACK and request.url.hostname in LOOPBACK
+    )
+
+
+@router.get("/auth/session")
+def session(request: Request, response: Response, auth: Auth):
+    response.headers["Cache-Control"] = "no-store"
+    return {
+        "role": auth.verify(request.cookies.get(COOKIE, "")),
+        "setup": _local(request) and can_enroll(),
+    }
+
+
+@router.post("/auth/setup", status_code=204)
+def setup(request: Request, body: Credentials):
+    _same_origin(request)
+    if not _local(request) or not can_enroll():
+        raise AppError("AUTH_REQUIRED", "PIN kurulumu yalnız yerel demo için kullanılabilir.", 403)
+    if not body.pin.get_secret_value().strip():
+        raise AppError("VALIDATION_ERROR", "Boş PIN kullanılamaz.", 422)
+    enroll(body.pin)
+
+
+@router.post("/auth/login")
+def login(request: Request, response: Response, body: Credentials, auth: Auth):
+    _same_origin(request)
+    if request.url.scheme != "https" and not _local(request):
+        raise AppError("AUTH_REQUIRED", "Öğretmen girişi için güvenli bağlantı gerekir.", 403)
+    token = auth.login(body.pin)
+    response.set_cookie(
+        COOKIE,
+        token,
+        max_age=SESSION_SECONDS,
+        httponly=True,
+        secure=request.url.scheme == "https",
+        samesite="strict",
+        path=SESSION_PATH,
+    )
+    response.headers["Cache-Control"] = "no-store"
+    return {"role": "teacher"}
+
+
+@router.post("/auth/logout", status_code=204)
+def logout(request: Request, response: Response, auth: Auth):
+    _same_origin(request)
+    auth.revoke(request.cookies.get(COOKIE, ""))
+    response.delete_cookie(COOKIE, path=SESSION_PATH)
+
+
+@router.post("/packages/{package_id}/sms")
+def send_sms(
+    package_id: str,
+    body: Recipient,
+    request: Request,
+    auth: Auth,
+    sender: Annotated[SmsSender, Depends(sms_sender)],
+):
+    _same_origin(request)
+    if auth.verify(request.cookies.get(COOKIE, "")) != "teacher":
+        raise AppError("AUTH_REQUIRED", "Öğretmen girişi gerekiyor.", 401)
+    return dispatch(package_id, body.student_id, sender)

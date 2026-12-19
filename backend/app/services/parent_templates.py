@@ -2,12 +2,12 @@ from app.schemas.common import Subject
 
 # Kaynak: docs/parent-templates.md (T-29, F26).
 SHORT_TEMPLATE = (
-    "Sayın veli, {ad} bu ay {gün} gün derslere katılamadı. "
+    "Sayın veli, çocuğunuz bu ay {gün} gün derslere katılamadı. "
     "Kaçırdığı konular: {konu} ({ders}). "
     "Telafiye uygulamadan ulaşabilir, basılı paketi okuldan alabilirsiniz."
 )
 GUIDANCE_TEMPLATE = (
-    "Sayın veli, {ad} bu ay {gün} gün derslere katılamadı. "
+    "Sayın veli, çocuğunuz bu ay {gün} gün derslere katılamadı. "
     "Kaçırdığı konular: {konu} ({ders}). "
     "Telafiyi birlikte planlamak için okulun rehberlik servisiyle yüz yüze görüşebilirsiniz."
 )
@@ -71,7 +71,6 @@ def _format_topic_part(items: list[tuple[str, Subject]], limit: int) -> tuple[st
 
 
 def render_f26_message(
-    student_name: str,
     monthly_days: int,
     topics: list[tuple[str, Subject]],
     *,
@@ -79,15 +78,14 @@ def render_f26_message(
 ) -> str:
     """F26 veli mesajı gövdesini üretir; en fazla 3 konu ve 300 karakter sınırını korur."""
     template = GUIDANCE_TEMPLATE if is_guidance else SHORT_TEMPLATE
-    name = student_name.strip()
     unique_topics = _dedupe_topics(topics)
     if not unique_topics:
-        text = template.format(ad=name, gün=monthly_days, konu="—", ders="—")
+        text = template.format(gün=monthly_days, konu="—", ders="—")
         return _truncate(text, MAX_PARENT_MESSAGE_CHARS)
 
     for limit in range(min(MAX_TOPICS_SHOWN, len(unique_topics)), 0, -1):
         topic_str, subject_str = _format_topic_part(unique_topics, limit)
-        candidate = template.format(ad=name, gün=monthly_days, konu=topic_str, ders=subject_str)
+        candidate = template.format(gün=monthly_days, konu=topic_str, ders=subject_str)
         if len(candidate) <= MAX_PARENT_MESSAGE_CHARS:
             return candidate
 
@@ -95,25 +93,10 @@ def render_f26_message(
     extra = len(unique_topics) - 1
     suffix = f" ve {extra} konu daha" if extra > 0 else ""
     subject_str = SUBJECT_LABELS[first_subject]
-    fixed = len(template.format(ad=name, gün=monthly_days, konu=suffix, ders=subject_str))
+    fixed = len(template.format(gün=monthly_days, konu=suffix, ders=subject_str))
     room = MAX_PARENT_MESSAGE_CHARS - fixed
-    if room > len(ELLIPSIS):
-        return template.format(
-            ad=name,
-            gün=monthly_days,
-            konu=_truncate(first_topic, room) + suffix,
-            ders=subject_str,
-        )
-
-    short_topic = _truncate(first_topic, len(ELLIPSIS) + 1)
-    name_fixed = len(
-        template.format(ad="", gün=monthly_days, konu=short_topic + suffix, ders=subject_str)
-    )
-    name_room = max(MAX_PARENT_MESSAGE_CHARS - name_fixed, 0)
-    short_name = _truncate(name, name_room)
     return template.format(
-        ad=short_name,
         gün=monthly_days,
-        konu=short_topic + suffix,
+        konu=_truncate(first_topic, max(room, 0)) + suffix,
         ders=subject_str,
     )

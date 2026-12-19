@@ -91,10 +91,7 @@ describe('/parent', () => {
     renderParentPage('/parent');
     expect(await screen.findByRole('combobox')).toHaveValue(packageId);
     expect(await screen.findByText(messageFixture.text)).toBeVisible();
-    expect(screen.getByRole('link', { name: strings.journey.sms })).toHaveAttribute(
-      'href',
-      'sms:?body=' + encodeURIComponent(messageFixture.text),
-    );
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
   it('opens the sample message from the parent menu in mock mode', async () => {

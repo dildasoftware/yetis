@@ -118,3 +118,13 @@ export const getWarmup = (id: string, subject: string, date: string) =>
   );
 
 export const getEvalSummary = () => request<EvalSummary>('GET', '/eval/summary');
+
+export type SchoolSession = { role: 'teacher' | null; setup: boolean };
+export type Delivery = { status: 'recorded' | 'pending' | 'sent'; text: string };
+export const getSchoolSession = () => request<SchoolSession>('GET', '/auth/session');
+export const enrollTeacher = (pin: string) => request<void>('POST', '/auth/setup', { pin });
+export const loginTeacher = (pin: string) =>
+  request<{ role: 'teacher' }>('POST', '/auth/login', { pin });
+export const logoutTeacher = () => request<void>('POST', '/auth/logout');
+export const recordSms = (packageId: string, studentId: string) =>
+  request<Delivery>('POST', '/packages/' + q(packageId) + '/sms', { student_id: studentId });
