@@ -1,0 +1,51 @@
+[
+  {
+    "grade": 6,
+    "subject": "MATH",
+    "week": "2026-W50",
+    "topic": "Bir Doğal Sayının Çarpanları ve Katları",
+    "outcome_ids": ["MAT.6.1.1"]
+  },
+  {
+    "grade": 6,
+    "subject": "MATH",
+    "week": "2026-W51",
+    "topic": "Bölünebilme Kriterleri",
+    "outcome_ids": ["MAT.6.1.2"]
+  },
+  {
+    "grade": 6,
+    "subject": "MATH",
+    "week": "2026-W52",
+    "topic": "Asal Sayılar ve Asal Çarpanlar",
+    "outcome_ids": ["MAT.6.1.3"]
+  },
+  {
+    "grade": 6,
+    "subject": "MATH",
+    "week": "2026-W53",
+    "topic": "Ortak Kat ve Ortak Bölen",
+    "outcome_ids": ["MAT.6.1.4"]
+  },
+  {
+    "grade": 6,
+    "subject": "MATH",
+    "week": "2027-W01",
+    "topic": "Ondalık Gösterimleri Çözümleme",
+    "outcome_ids": ["MAT.6.1.5"]
+  },
+  {
+    "grade": 6,
+    "subject": "MATH",
+    "week": "2027-W02",
+    "topic": "Kesir ve Bölme İlişkisi",
+    "outcome_ids": ["MAT.6.1.6"]
+  },
+  {
+    "grade": 6,
+    "subject": "SCI",
+    "week": "2026-W51",
+    "topic": "Elektriğin İletimi ve Direnç",
+    "outcome_ids": ["FB.6.6.1"]
+  }
+]

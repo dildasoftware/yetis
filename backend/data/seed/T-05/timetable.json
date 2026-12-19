@@ -1,0 +1,77 @@
+{
+  "class_id": "6A",
+  "slots": [
+    {
+      "slot_id": "MON-2-6A",
+      "day": "MON",
+      "period": 2,
+      "subject": "MATH",
+      "grade": 6,
+      "teacher_id": "TCH-MATH-1"
+    },
+    {
+      "slot_id": "MON-4-6A",
+      "day": "MON",
+      "period": 4,
+      "subject": "SCI",
+      "grade": 6,
+      "teacher_id": "TCH-SCI-1"
+    },
+    {
+      "slot_id": "TUE-1-6A",
+      "day": "TUE",
+      "period": 1,
+      "subject": "MATH",
+      "grade": 6,
+      "teacher_id": "TCH-MATH-1"
+    },
+    {
+      "slot_id": "TUE-3-6A",
+      "day": "TUE",
+      "period": 3,
+      "subject": "SCI",
+      "grade": 6,
+      "teacher_id": "TCH-SCI-1"
+    },
+    {
+      "slot_id": "WED-2-6A",
+      "day": "WED",
+      "period": 2,
+      "subject": "MATH",
+      "grade": 6,
+      "teacher_id": "TCH-MATH-1"
+    },
+    {
+      "slot_id": "WED-3-6A",
+      "day": "WED",
+      "period": 3,
+      "subject": "SCI",
+      "grade": 6,
+      "teacher_id": "TCH-SCI-1"
+    },
+    {
+      "slot_id": "THU-3-6A",
+      "day": "THU",
+      "period": 3,
+      "subject": "MATH",
+      "grade": 6,
+      "teacher_id": "TCH-MATH-1"
+    },
+    {
+      "slot_id": "THU-5-6A",
+      "day": "THU",
+      "period": 5,
+      "subject": "SCI",
+      "grade": 6,
+      "teacher_id": "TCH-SCI-1"
+    },
+    {
+      "slot_id": "FRI-2-6A",
+      "day": "FRI",
+      "period": 2,
+      "subject": "MATH",
+      "grade": 6,
+      "teacher_id": "TCH-MATH-1"
+    }
+  ]
+}
