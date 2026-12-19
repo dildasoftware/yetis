@@ -59,31 +59,49 @@ def test_approved_note_to_private_idempotent_sms(school, monkeypatch):
     assert school.post(url + "/sms", json={**STUDENT, "text": "override"}).status_code == 422
     msg = school.get(url + "/parent-message", params=STUDENT).raise_for_status().json()["text"]
     result = school.post(url + "/sms", json=STUDENT).raise_for_status().json()
-    assert result == {"status": "recorded", "text": msg}
+    assert result["status"] == "simulated" and result["text"] == msg
+    assert result["created"] > 0 and not result["duplicate"]
     assert len(msg) <= 300 and "Ahmet" not in msg
     assert all(word not in msg.casefold() for word in FORBIDDEN_WORDS)
-    assert school.post(url + "/sms", json=STUDENT).json() == result
+    assert school.post(url + "/sms", json=STUDENT).json() == {**result, "duplicate": True}
     assert school.post(url + "/sms", json={"student_id": "S6A-02"}).status_code == 429
     with closing(get_conn()) as db:
         rows = db.execute("SELECT status,text FROM sms_outbox").fetchall()
-    assert [dict(row) for row in rows] == [result]
+    assert [dict(row) for row in rows] == [{"status": "simulated", "text": msg}]
+    assert school.get(BASE + "/sms/outbox").json() == [
+        {k: v for k, v in result.items() if k != "duplicate"}
+    ]
     school.post(BASE + "/auth/logout").raise_for_status()
     assert school.post(url + "/sms", json=STUDENT).status_code == 401
+    assert school.get(BASE + "/sms/outbox").status_code == 401
 
 
-def test_http_stub_records_no_success(school, monkeypatch):
-    import json
+@pytest.mark.parametrize("unsafe_text", ["a" * 301, "Sayın veli, neden?"])
+def test_rejects_invalid_server_message_before_recording(school, monkeypatch, unsafe_text):
+    from types import SimpleNamespace
 
-    monkeypatch.setenv("SMS_PROVIDER", "http")
-    monkeypatch.setenv(
-        "SMS_RECIPIENTS", json.dumps({STUDENT["student_id"]: secrets.token_urlsafe()})
-    )
+    from app.services import distribution
+
     enter(school, monkeypatch)
     url = lesson(school)
     school.post(url + "/approve", json={"acknowledged_warnings": False}).raise_for_status()
-    assert school.post(url + "/sms", json=STUDENT).status_code == 503
-    with closing(get_conn()) as db:
-        assert db.execute("SELECT count(*) FROM sms_outbox").fetchone()[0] == 0
+    monkeypatch.setattr(
+        distribution, "parent_message", lambda *_: SimpleNamespace(text=unsafe_text)
+    )
+    assert school.post(url + "/sms", json=STUDENT).status_code == 422
+    assert school.get(BASE + "/sms/outbox").json() == []
+
+
+def test_previous_local_receipt_is_kept_on_repeat(school, monkeypatch):
+    enter(school, monkeypatch)
+    url = lesson(school)
+    school.post(url + "/approve", json={"acknowledged_warnings": False}).raise_for_status()
+    original = school.post(url + "/sms", json=STUDENT).raise_for_status().json()
+    with closing(get_conn()) as db, db:
+        db.execute("UPDATE sms_outbox SET status='recorded'")
+    repeated = school.post(url + "/sms", json=STUDENT).raise_for_status().json()
+    assert repeated == {**original, "duplicate": True}
+    assert len(school.get(BASE + "/sms/outbox").json()) == 1
 
 
 def test_only_loopback_can_enroll(school, isolated_settings):

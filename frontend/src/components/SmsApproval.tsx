@@ -6,6 +6,7 @@ import {
   loginTeacher,
   logoutTeacher,
   recordSms,
+  getSmsHistory,
   getMissed,
   getParentMessage,
   type Delivery,
@@ -17,13 +18,41 @@ import { useApi } from '../hooks/useApi';
 import { ErrorState, LoadingState } from './StateViews';
 import styles from '../pages/PackageReview.module.css';
 
+import phone from './ParentMessagePreview.module.css';
 const s = strings.journey;
+const clock = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'short', timeStyle: 'short' });
+function History({ revision }: { revision: number }) {
+  const { state, retry } = useApi(getSmsHistory, [revision]);
+  return (
+    <section>
+      <h3>{s.history}</h3>
+      {state.status === 'loading' && <LoadingState />}
+      {state.status === 'error' && <ErrorState error={state.error} onRetry={retry} />}
+      {state.status === 'ready' &&
+        (state.data.length ? (
+          <ol className={phone.history}>
+            {state.data.map((item) => (
+              <li key={item.package_id + ':' + item.student_id}>
+                <strong>
+                  {clock.format(item.created * 1000)} · {item.student_id}
+                </strong>
+                <p>{item.text}</p>
+                <small>{s.simulated}</small>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p>{s.noHistory}</p>
+        ))}
+    </section>
+  );
+}
 function failure(error: unknown) {
   return error instanceof ApiError ? error.message : strings.errors.NETWORK_ERROR.title;
 }
-function Receipt({ pkg, id }: { pkg: Package; id: string }) {
+function Receipt({ pkg, id, onRecord }: { pkg: Package; id: string; onRecord: () => void }) {
   const { state, retry } = useApi(() => getParentMessage(pkg.id, id), [pkg.id, id]);
-  const [receipt, setReceipt] = useState<Delivery | null>(null);
+  const [receipt, setReceipt] = useState<(Delivery & { duplicate: boolean }) | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   if (state.status === 'loading') return <LoadingState />;
@@ -33,6 +62,7 @@ function Receipt({ pkg, id }: { pkg: Package; id: string }) {
     setError('');
     try {
       setReceipt(await recordSms(pkg.id, id));
+      onRecord();
     } catch (e) {
       setError(failure(e));
     } finally {
@@ -40,20 +70,35 @@ function Receipt({ pkg, id }: { pkg: Package; id: string }) {
     }
   }
   return (
-    <div>
-      <p className={styles.sms}>{receipt?.text ?? state.data.text}</p>
-      {receipt ? (
-        <p role="status">{s[receipt.status]}</p>
-      ) : (
-        <button type="button" className={styles.primary} disabled={busy} onClick={submit}>
-          {s.record}
-        </button>
+    <div className={phone.actions}>
+      <div className={phone.preview}>
+        <div className={phone.phone}>
+          <header className={phone.sender}>
+            <strong>{s.sender}</strong>
+            {receipt && (
+              <time dateTime={new Date(receipt.created * 1000).toISOString()}>
+                {clock.format(receipt.created * 1000)}
+              </time>
+            )}
+          </header>
+          <p className={phone.bubble}>{receipt?.text ?? state.data.text}</p>
+        </div>
+      </div>
+      {receipt && (
+        <p className={phone.receipt} role="status">
+          {s.simulated}
+          {receipt.duplicate && ' · ' + s.duplicate}
+        </p>
       )}
+      {!receipt && <small>{s.previewNote}</small>}
+      <button type="button" className={styles.primary} disabled={busy} onClick={submit}>
+        {s.record}
+      </button>
       {error && <p role="alert">{error}</p>}
     </div>
   );
 }
-function Recipients({ pkg }: { pkg: Package }) {
+function Recipients({ pkg, onRecord }: { pkg: Package; onRecord: () => void }) {
   const { state, retry } = useApi(() => getMissed(DEMO_CLASS_ID, pkg.date), [pkg.date]);
   const [choice, setChoice] = useState('');
   if (state.status === 'loading') return <LoadingState />;
@@ -64,7 +109,7 @@ function Recipients({ pkg }: { pkg: Package }) {
   const id = choice || students[0].id;
   return (
     <>
-      <label>
+      <label className={styles.field}>
         {s.recipient}{' '}
         <select value={id} onChange={(e) => setChoice(e.target.value)}>
           {students.map((student) => (
@@ -74,11 +119,12 @@ function Recipients({ pkg }: { pkg: Package }) {
           ))}
         </select>
       </label>
-      <Receipt key={pkg.id + id} pkg={pkg} id={id} />
+      <Receipt key={pkg.id + id} pkg={pkg} id={id} onRecord={onRecord} />
     </>
   );
 }
 export function SmsApproval({ pkg }: { pkg: Package }) {
+  const [revision, setRevision] = useState(0);
   const { state, retry } = useApi(getSchoolSession, []);
   const [pin, setPin] = useState('');
   const [busy, setBusy] = useState(false);
@@ -106,15 +152,21 @@ export function SmsApproval({ pkg }: { pkg: Package }) {
   return (
     <section className={styles.card}>
       <h2>{s.sms}</h2>
-      {session.role === 'teacher' && <Recipients pkg={pkg} />}
+      {session.role === 'teacher' && (
+        <>
+          <Recipients pkg={pkg} onRecord={() => setRevision((n) => n + 1)} />
+          <History revision={revision} />
+        </>
+      )}
       <form
+        className={phone.actions}
         onSubmit={(e) => {
           e.preventDefault();
           void submit();
         }}
       >
         {session.role !== 'teacher' && (
-          <label>
+          <label className={styles.field}>
             {s.pin}{' '}
             <input
               type="password"
@@ -127,7 +179,7 @@ export function SmsApproval({ pkg }: { pkg: Package }) {
             />
           </label>
         )}
-        <button type="submit" disabled={busy}>
+        <button type="submit" className={styles.secondary} disabled={busy}>
           {session.role === 'teacher' ? s.signOut : session.setup ? s.setupPin : s.login}
         </button>
       </form>

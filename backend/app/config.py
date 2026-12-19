@@ -44,10 +44,6 @@ class Settings(BaseSettings):
 
     AUTH_PROVIDER: Literal["demo"] = "demo"
     DEMO_TEACHER_PIN: SecretStr = SecretStr("")
-    SMS_PROVIDER: Literal["mock", "http"] = "mock"
-    SMS_API_KEY: SecretStr = SecretStr("")
-    SMS_SENDER_ID: SecretStr = SecretStr("")
-    SMS_RECIPIENTS: SecretStr = SecretStr("")
     SMS_RATE_PER_MIN: int = Field(default=5, ge=1, le=100)
 
     LIVE_PIN: SecretStr = SecretStr("")

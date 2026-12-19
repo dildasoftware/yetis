@@ -12,7 +12,7 @@ from app.services.school_auth import (
     can_enroll,
     enroll,
 )
-from app.services.school_sms import SmsSender, dispatch, sms_sender
+from app.services.school_sms import Delivery, SmsSender, dispatch, history, sms_sender
 
 router = APIRouter(tags=["school"])
 COOKIE = "yetis_school"
@@ -102,3 +102,11 @@ def send_sms(
     if auth.verify(request.cookies.get(COOKIE, "")) != "teacher":
         raise AppError("AUTH_REQUIRED", "Öğretmen girişi gerekiyor.", 401)
     return dispatch(package_id, body.student_id, sender)
+
+
+@router.get("/sms/outbox", response_model=list[Delivery])
+def sms_history(request: Request, response: Response, auth: Auth):
+    if auth.verify(request.cookies.get(COOKIE, "")) != "teacher":
+        raise AppError("AUTH_REQUIRED", "Öğretmen girişi gerekiyor.", 401)
+    response.headers["Cache-Control"] = "no-store"
+    return history()
