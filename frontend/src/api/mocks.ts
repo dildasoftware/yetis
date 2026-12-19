@@ -4,7 +4,7 @@
 // sunucu kurallarının kopyasıdır; gerçekte kararı sunucu verir.
 import type { Method } from './client';
 import { ApiError } from './errors';
-import type { Package, ProgressRequest, ProgressResponse } from './types';
+import type { MissedResponse, Package, ProgressRequest, ProgressResponse } from './types';
 
 type Loader = () => Promise<unknown>;
 
@@ -80,12 +80,24 @@ async function answer(req: ProgressRequest): Promise<ProgressResponse> {
   return { correct: false, hint: null, steps: question.steps, state: 'in_progress' };
 }
 
+// Paket üretildiyse "Bugün" ekranı onu görsün: gerçek sunucu da missed yanıtına paketi koyar.
+async function missed(): Promise<MissedResponse> {
+  const data = await load<MissedResponse>('missed');
+  if (!currentPackage) return data;
+  const { id, status, slot_id } = currentPackage;
+  const verdict = currentPackage.quality?.verdict ?? null;
+  const slots = data.slots.map((slot) =>
+    slot.slot_id === slot_id ? { ...slot, package: { id, status, verdict } } : slot,
+  );
+  return { ...data, slots };
+}
+
 type Route = [Method, RegExp, (body: unknown) => Promise<unknown>];
 
 const routes: Route[] = [
   ['GET', /^\/health$/, () => load('health')],
   ['GET', /^\/classes\/[^/]+$/, () => load('class6a')],
-  ['GET', /^\/missed\?/, () => load('missed')],
+  ['GET', /^\/missed\?/, () => missed()],
   ['POST', /^\/notes$/, async (body) => ({ ...(await load<object>('note')), ...(body as object) })],
   ['POST', /^\/packages\/generate/, () => packageState()],
   ['PUT', /^\/packages\/[^/?]+$/, () => setPackage('passV2')],

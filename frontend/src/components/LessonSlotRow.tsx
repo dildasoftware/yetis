@@ -1,0 +1,207 @@
+import { useEffect, useId, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ApiError, generatePackage, postNote } from '../api/client';
+import type { AbsentStudent, MissedSlot, PackageRef } from '../api/types';
+import { strings } from '../lib/strings';
+import { ErrorState } from './StateViews';
+import { StatusBadge } from './StatusBadge';
+import styles from './LessonSlotRow.module.css';
+
+// Not uzunluğu sınırları belgedeki LessonNote şemasından (5–280 karakter).
+const NOTE_MIN = 5;
+const NOTE_MAX = 280;
+// Sunucu tek istekte eşleştirir, üretir ve denetler; arayüz aşamaları bu aralıkla ilerletir.
+// Yüzde göstermiyoruz: aşama adı yalnız "şu an ne oluyor olabilir" bilgisidir.
+const STAGE_STEP_MS = 2500;
+
+const t = strings.pages.teacherToday;
+
+type NoteCheck = 'empty' | 'tooShort' | 'ok';
+
+/** Boş not geçerlidir (haftalık plan konusu kullanılır); 1–4 karakter geçersizdir. */
+function checkNote(text: string): NoteCheck {
+  const length = text.trim().length;
+  if (length === 0) return 'empty';
+  return length < NOTE_MIN ? 'tooShort' : 'ok';
+}
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .map((part) => part.charAt(0))
+    .join('')
+    .slice(0, 2);
+}
+
+function AbsentList({ students }: { students: AbsentStudent[] }) {
+  return (
+    <ul className={styles.people} aria-label={t.absentLabel}>
+      {students.map((student) => (
+        <li key={student.id} className={styles.person}>
+          <span className={styles.avatar} aria-hidden="true">
+            {initials(student.display_name)}
+          </span>
+          <span>{student.display_name}</span>
+          {student.over_threshold ? <StatusBadge kind="guidance" size="sm" /> : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function PackageState({ pkg }: { pkg: PackageRef }) {
+  return (
+    <div className={styles.packageRow}>
+      <span className="visually-hidden">{t.packageLabel}</span>
+      {pkg.verdict ? (
+        <StatusBadge kind={pkg.verdict} />
+      ) : (
+        <span className={styles.plainStatus}>{strings.status.packageStatus[pkg.status]}</span>
+      )}
+      <Link className={styles.primary} to={`/teacher/package/${encodeURIComponent(pkg.id)}`}>
+        {t.openPackage}
+      </Link>
+    </div>
+  );
+}
+
+function Stages({ active }: { active: number }) {
+  return (
+    <ol className={styles.stages} aria-label={t.stagesLabel}>
+      {t.stages.map((name, index) => {
+        const state = index < active ? 'done' : index === active ? 'active' : 'pending';
+        const label =
+          state === 'done' ? t.stageDone : state === 'active' ? t.stageActive : t.stagePending;
+        return (
+          <li key={name} className={styles.stage} data-state={state}>
+            <span className={styles.stageMark} aria-hidden="true">
+              {state === 'done' ? '✓' : index + 1}
+            </span>
+            <span>{name}</span>
+            <span className={styles.stageState}>{label}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function useStage(running: boolean) {
+  const [stage, setStage] = useState(0);
+  useEffect(() => {
+    if (!running) return;
+    const last = t.stages.length - 1;
+    const timer = setInterval(() => setStage((n) => Math.min(n + 1, last)), STAGE_STEP_MS);
+    return () => {
+      clearInterval(timer);
+      setStage(0);
+    };
+  }, [running]);
+  return stage;
+}
+
+interface NoteFormProps {
+  slot: MissedSlot;
+  date: string;
+}
+
+function NoteForm({ slot, date }: NoteFormProps) {
+  const navigate = useNavigate();
+  const ids = useId();
+  const [text, setText] = useState(slot.note?.text ?? '');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<ApiError | null>(null);
+  const stage = useStage(busy);
+  const check = checkNote(text);
+  const helpId = `${ids}-help`;
+
+  async function prepare() {
+    setBusy(true);
+    setError(null);
+    try {
+      if (check === 'ok') await postNote({ slot_id: slot.slot_id, date, text: text.trim() });
+      const pkg = await generatePackage({ slot_id: slot.slot_id, date });
+      navigate(`/teacher/package/${encodeURIComponent(pkg.id)}`);
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught : new ApiError('UNKNOWN', String(caught)));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form
+      className={styles.form}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void prepare();
+      }}
+    >
+      <label className={styles.label} htmlFor={`${ids}-note`}>
+        {t.noteLabel}
+      </label>
+      <textarea
+        id={`${ids}-note`}
+        className={styles.note}
+        value={text}
+        maxLength={NOTE_MAX}
+        rows={3}
+        placeholder={t.notePlaceholder}
+        aria-describedby={helpId}
+        aria-invalid={check === 'tooShort'}
+        disabled={busy}
+        onChange={(event) => setText(event.target.value)}
+      />
+      <p id={helpId} className={styles.help}>
+        <span className={styles.count}>{t.noteCount(text.length, NOTE_MAX)}</span>
+        {check === 'tooShort' ? (
+          <span className={styles.reason}>{t.noteTooShort(NOTE_MIN)}</span>
+        ) : check === 'empty' ? (
+          <span>{t.noteEmptyHint}</span>
+        ) : null}
+        <span>{t.notePrivacy}</span>
+      </p>
+      <button
+        type="submit"
+        className={styles.primary}
+        disabled={busy || check === 'tooShort'}
+        aria-describedby={helpId}
+      >
+        {busy ? t.preparing : t.prepare}
+      </button>
+      <div aria-live="polite">{busy ? <Stages active={stage} /> : null}</div>
+      {error ? <ErrorState error={error} onRetry={() => void prepare()} /> : null}
+    </form>
+  );
+}
+
+interface LessonSlotRowProps {
+  slot: MissedSlot;
+  date: string;
+}
+
+/** Bir ders saati: gelemeyenler, not alanı ve paket hazırlama ya da hazır paketin durumu. */
+export function LessonSlotRow({ slot, date }: LessonSlotRowProps) {
+  const headingId = useId();
+  return (
+    <article
+      id={`slot-${slot.slot_id}`}
+      className={styles.row}
+      data-subject={slot.subject}
+      aria-labelledby={headingId}
+    >
+      <header className={styles.head}>
+        <span className={styles.period} aria-hidden="true">
+          {slot.period}
+        </span>
+        <div>
+          <h3 id={headingId} className={styles.subject}>
+            {strings.subjects[slot.subject]} · {t.period(slot.period)}
+          </h3>
+          <p className={styles.meta}>{t.absentCount(slot.absent_students.length)}</p>
+        </div>
+      </header>
+      <AbsentList students={slot.absent_students} />
+      {slot.package ? <PackageState pkg={slot.package} /> : <NoteForm slot={slot} date={date} />}
+    </article>
+  );
+}
