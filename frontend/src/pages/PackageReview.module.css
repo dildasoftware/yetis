@@ -389,6 +389,7 @@
 }
 .field textarea,
 .field input,
+.field select,
 .choiceRow input[type='text'] {
   inline-size: 100%;
   padding: var(--space-2) var(--space-3);

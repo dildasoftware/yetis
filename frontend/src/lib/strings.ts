@@ -39,6 +39,7 @@ export const strings = {
     recipient: 'Öğrenci seç',
     record: 'Veliye gönder',
     sender: 'OKUL',
+    previewNote: 'Yerel simülasyon. Telefona SMS gitmez.',
     history: 'Gönderim geçmişi',
     noHistory: 'Henüz gönderim yok.',
     simulated: 'Gönderildi (demo) · Simülasyon',

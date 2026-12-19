@@ -30,7 +30,7 @@ function History({ revision }: { revision: number }) {
       {state.status === 'error' && <ErrorState error={state.error} onRetry={retry} />}
       {state.status === 'ready' &&
         (state.data.length ? (
-          <ol>
+          <ol className={phone.history}>
             {state.data.map((item) => (
               <li key={item.package_id + ':' + item.student_id}>
                 <strong>
@@ -70,24 +70,27 @@ function Receipt({ pkg, id, onRecord }: { pkg: Package; id: string; onRecord: ()
     }
   }
   return (
-    <div>
+    <div className={phone.actions}>
       <div className={phone.preview}>
         <div className={phone.phone}>
-          <strong>{s.sender}</strong>
-          {receipt && (
-            <time dateTime={new Date(receipt.created * 1000).toISOString()}>
-              {clock.format(receipt.created * 1000)}
-            </time>
-          )}
+          <header className={phone.sender}>
+            <strong>{s.sender}</strong>
+            {receipt && (
+              <time dateTime={new Date(receipt.created * 1000).toISOString()}>
+                {clock.format(receipt.created * 1000)}
+              </time>
+            )}
+          </header>
           <p className={phone.bubble}>{receipt?.text ?? state.data.text}</p>
         </div>
       </div>
       {receipt && (
-        <p role="status">
+        <p className={phone.receipt} role="status">
           {s.simulated}
           {receipt.duplicate && ' · ' + s.duplicate}
         </p>
       )}
+      {!receipt && <small>{s.previewNote}</small>}
       <button type="button" className={styles.primary} disabled={busy} onClick={submit}>
         {s.record}
       </button>
@@ -106,7 +109,7 @@ function Recipients({ pkg, onRecord }: { pkg: Package; onRecord: () => void }) {
   const id = choice || students[0].id;
   return (
     <>
-      <label>
+      <label className={styles.field}>
         {s.recipient}{' '}
         <select value={id} onChange={(e) => setChoice(e.target.value)}>
           {students.map((student) => (
@@ -156,13 +159,14 @@ export function SmsApproval({ pkg }: { pkg: Package }) {
         </>
       )}
       <form
+        className={phone.actions}
         onSubmit={(e) => {
           e.preventDefault();
           void submit();
         }}
       >
         {session.role !== 'teacher' && (
-          <label>
+          <label className={styles.field}>
             {s.pin}{' '}
             <input
               type="password"
@@ -175,7 +179,7 @@ export function SmsApproval({ pkg }: { pkg: Package }) {
             />
           </label>
         )}
-        <button type="submit" disabled={busy}>
+        <button type="submit" className={styles.secondary} disabled={busy}>
           {session.role === 'teacher' ? s.signOut : session.setup ? s.setupPin : s.login}
         </button>
       </form>
