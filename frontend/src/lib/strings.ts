@@ -60,6 +60,15 @@ export const strings = {
     schoolLine: 'Demo Ortaokulu · 6/A',
     skipToContent: 'İçeriğe geç',
   },
+  livePin: {
+    title: 'Ayarlar',
+    label: 'Canlı üretim PIN’i',
+    save: 'Bu sekmede kaydet',
+    clear: 'PIN’i sil',
+    saved: 'PIN bu sekmede kayıtlı.',
+    empty: 'Bu sekmede kayıtlı PIN yok.',
+    error: 'Tarayıcı oturum deposuna erişilemedi.',
+  },
   mode: {
     live: 'Canlı',
     demo: 'Demo modu',
