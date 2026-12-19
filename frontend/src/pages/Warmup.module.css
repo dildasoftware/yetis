@@ -1,0 +1,70 @@
+.stage {
+  padding: clamp(1rem, 3vw, 3rem);
+  background: var(--surface);
+  border-radius: var(--radius-xl);
+  overflow: auto;
+  color: var(--ink);
+  font-size: clamp(1.1rem, 2vw, 2rem);
+  overflow-wrap: anywhere;
+}
+.stage:fullscreen {
+  border-radius: 0;
+  font-size: clamp(1.3rem, 2.4vw, 3rem);
+}
+.stage header,
+.stage footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--primary);
+}
+.stage h2 {
+  font-size: 1.35em;
+  line-height: 1.2;
+  margin: 1em 0;
+}
+.stage ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr));
+  gap: 0.65em;
+  padding: 0;
+  list-style-position: inside;
+}
+.stage li {
+  border-radius: var(--radius-md);
+  padding: 0.6em;
+  background: var(--paper);
+}
+.stage li::marker {
+  font-weight: bold;
+  color: var(--primary);
+}
+.stage li[data-correct='true'] {
+  background: var(--done-soft);
+  color: var(--done-ink);
+}
+.stage button,
+.stage a {
+  display: inline-block;
+  color: var(--on-primary);
+  font: inherit;
+  font-weight: bold;
+  border: none;
+  padding: 0.55em 0.8em;
+  background: var(--primary);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.stage div button {
+  background: var(--sun);
+  color: var(--ink);
+}
+.stage button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.stage footer {
+  margin-top: 1em;
+}

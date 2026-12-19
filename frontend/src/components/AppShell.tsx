@@ -3,7 +3,10 @@ import { DEMO_STUDENT_ID } from '../lib/demo';
 import { strings } from '../lib/strings';
 import styles from './AppShell.module.css';
 import { Logo } from './Logo';
-import { ModeBadge } from './ModeBadge';
+import { getHealth } from '../api/client';
+import { useApi } from '../hooks/useApi';
+import { DEMO_CLASS_ID } from '../lib/demo';
+import { ModeIndicator } from './ModeBadge';
 import { ReadingControls } from './ReadingControls';
 import { RoleSwitch, type Role } from './RoleSwitch';
 import { roleFromPath } from '../lib/roles';
@@ -49,10 +52,17 @@ function NavIcon({ name }: { name: NavItem['icon'] }) {
   );
 }
 
-function RoleNav({ role }: { role: Role }) {
+function RoleNav({ role, warmup }: { role: Role; warmup?: boolean }) {
+  const items: NavItem[] = [...NAV[role]];
+  if (warmup)
+    items.splice(2, 0, {
+      to: '/teacher/warmup/' + DEMO_CLASS_ID + '/MATH',
+      label: strings.nav.warmup,
+      icon: 'lessons',
+    });
   return (
     <nav aria-label={strings.nav.label} className={styles.nav}>
-      {NAV[role].map((item) => (
+      {items.map((item) => (
         <NavLink
           key={item.to}
           to={item.to}
@@ -69,6 +79,8 @@ function RoleNav({ role }: { role: Role }) {
 
 /** Üst çubuk + (öğretmen için) yan menü; 768 px altında yan menü alt gezintiye döner. */
 export function AppShell() {
+  const { state } = useApi(getHealth, []);
+  const flags = state.status === 'ready' ? state.data.features : {};
   const role = roleFromPath(useLocation().pathname);
   const hasSideNav = role === 'teacher';
   return (
@@ -85,7 +97,7 @@ export function AppShell() {
         </div>
         <div className={styles.tools}>
           {role === 'student' ? <ReadingControls /> : null}
-          <ModeBadge />
+          <ModeIndicator state={state} />
         </div>
       </header>
       {hasSideNav && role ? (
@@ -93,12 +105,12 @@ export function AppShell() {
           <Link className={styles.sideBrand} to="/">
             <Logo withName name={strings.app.name} />
           </Link>
-          <RoleNav role={role} />
+          <RoleNav role={role} warmup={flags.warmup} />
           <p className={styles.school}>{strings.app.schoolLine}</p>
         </aside>
       ) : null}
       <main id="main" className={styles.main} tabIndex={-1}>
-        <Outlet />
+        <Outlet context={flags} />
       </main>
     </div>
   );

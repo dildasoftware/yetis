@@ -1,6 +1,8 @@
 import { ApiError, NETWORK_ERROR } from './errors';
 import { mockRequest } from './mocks';
 import type {
+  Attendance,
+  Question,
   ApproveRequest,
   ClassResponse,
   ContentLink,
@@ -104,5 +106,15 @@ export const getDashboard = (classId: string, date: string) =>
 
 export const getContentLinks = (outcomeId: string) =>
   request<ContentLink[]>('GET', `/content-links?outcome_id=${q(outcomeId)}`);
+
+export const postAttendance = (date: string, slot_id: string, absent_student_ids: string[]) =>
+  request<Attendance>('POST', '/attendance', { date, slot_id, absent_student_ids });
+export const postRange = (student_id: string, from_date: string, to_date: string) =>
+  request<Attendance[]>('POST', '/attendance/range', { student_id, from_date, to_date });
+export const getWarmup = (id: string, subject: string, date: string) =>
+  request<Question[]>(
+    'GET',
+    '/warmup?class_id=' + q(id) + '&subject=' + q(subject) + '&date=' + q(date),
+  );
 
 export const getEvalSummary = () => request<EvalSummary>('GET', '/eval/summary');
