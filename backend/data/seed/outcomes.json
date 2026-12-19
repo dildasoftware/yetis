@@ -107,5 +107,236 @@
     "verified_by": "Batuhan",
     "verified_on": "2026-12-19",
     "is_demo": false
+  },
+  {
+    "id": "FB.6.5.1",
+    "grade": 6,
+    "subject": "SCI",
+    "theme": "Maddenin Ayırt Edici Özellikleri",
+    "order": 1,
+    "text": "Isı etkisiyle maddelerin genleşip büzüleceğine yönelik bilimsel gözleme dayalı tahmin edebilme",
+    "components": [
+      "a) Ön bilgi ve deneyimiyle maddelerin genleşip büzüleceğine yönelik önerme oluşturur.",
+      "b) Gözleme dayalı olan ve olmayan günlük yaşam ile ilişkili önermeleri karşılaştırır.",
+      "c) Tahminlerini temellendirmek için gözlem verilerinden sonuç çıkarır.",
+      "ç) Günlük yaşam ile ilişkili gözlemlenmemiş duruma ilişkin tahminde bulunur.",
+      "d) Tahminlerin geçerliğini sorgular."
+    ],
+    "keywords": [
+      "genleşme",
+      "büzülme",
+      "ısı",
+      "sıcaklık",
+      "ayırt edici özellik"
+    ],
+    "prerequisite_ids": [],
+    "source_url": "https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/413",
+    "source_page": 2,
+    "verified_by": "Batuhan",
+    "verified_on": "2026-12-19",
+    "is_demo": false
+  },
+  {
+    "id": "FB.6.5.2",
+    "grade": 6,
+    "subject": "SCI",
+    "theme": "Maddenin Ayırt Edici Özellikleri",
+    "order": 2,
+    "text": "Maddelerin erime, donma ve kaynama noktasını gösteren deney yapabilme",
+    "components": [
+      "a) Maddelerin erime, donma ve kaynama noktasını gösteren deney tasarlar.",
+      "b) Deney ile ilgili ölçme ve veri analizi yapar."
+    ],
+    "keywords": [
+      "erime noktası",
+      "donma noktası",
+      "kaynama noktası",
+      "hâl değişimi",
+      "saf madde"
+    ],
+    "prerequisite_ids": [],
+    "source_url": "https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/413",
+    "source_page": 2,
+    "verified_by": "Batuhan",
+    "verified_on": "2026-12-19",
+    "is_demo": false
+  },
+  {
+    "id": "FB.6.5.3",
+    "grade": 6,
+    "subject": "SCI",
+    "theme": "Maddenin Ayırt Edici Özellikleri",
+    "order": 3,
+    "text": "Yoğunluğa ilişkin hesaplamalar yaparak bilimsel veriye dayalı tahmin edebilme",
+    "components": [
+      "a) Yoğunluğa ilişkin verilere veya ön bilgilerine dayalı önerme oluşturur.",
+      "b) Yoğunluğa ilişkin veriye dayalı ve dayalı olmayan önermeleri karşılaştırır.",
+      "c) Yoğunluğa ilişkin hesaplama ve tahmin yapar.",
+      "ç) Tahminlerin geçerliğini sorgular."
+    ],
+    "keywords": [
+      "yoğunluk",
+      "kütle",
+      "hacim",
+      "yoğunluk hesaplama",
+      "dereceli silindir"
+    ],
+    "prerequisite_ids": [],
+    "source_url": "https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/413",
+    "source_page": 2,
+    "verified_by": "Batuhan",
+    "verified_on": "2026-12-19",
+    "is_demo": false
+  },
+  {
+    "id": "FB.6.5.4",
+    "grade": 6,
+    "subject": "SCI",
+    "theme": "Maddenin Ayırt Edici Özellikleri",
+    "order": 4,
+    "text": "Deneyler sonucunda çeşitli maddelerin yoğunluklarına ilişkin tümdengelimsel akıl yürütebilme",
+    "components": [
+      "a) Çeşitli maddelerin yoğunluklarına ilişkin hipotezler kurarak test eder.",
+      "b) Geçerli hipotezleri yeni durumları açıklamak için kullanır."
+    ],
+    "keywords": [
+      "yoğunluk",
+      "yüzme",
+      "batma",
+      "askıda kalma",
+      "hipotez"
+    ],
+    "prerequisite_ids": [],
+    "source_url": "https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/413",
+    "source_page": 2,
+    "verified_by": "Batuhan",
+    "verified_on": "2026-12-19",
+    "is_demo": false
+  },
+  {
+    "id": "FB.6.5.5",
+    "grade": 6,
+    "subject": "SCI",
+    "theme": "Maddenin Ayırt Edici Özellikleri",
+    "order": 5,
+    "text": "Suyun katı ve sıvı hâllerine ait yoğunlukları karşılaştırarak bu durumun canlılar için önemi hakkında bilimsel çıkarımlar yapabilme",
+    "components": [
+      "a) Suyun katı ve sıvı hâlleri ile ilgili nitelikleri tanımlar.",
+      "b) Suyun katı ve sıvı hâllerine ait yoğunlukları ile ilgili veri toplar ve kaydeder.",
+      "c) Suyun katı ve sıvı hâllerine ait yoğunluk farkının canlılar için önemli olduğunu yorumlar ve değerlendirir."
+    ],
+    "keywords": [
+      "su",
+      "buz",
+      "yoğunluk farkı",
+      "donma",
+      "canlı yaşamı"
+    ],
+    "prerequisite_ids": [],
+    "source_url": "https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/413",
+    "source_page": 2,
+    "verified_by": "Batuhan",
+    "verified_on": "2026-12-19",
+    "is_demo": false
+  },
+  {
+    "id": "FB.6.5.6",
+    "grade": 6,
+    "subject": "SCI",
+    "theme": "Maddenin Ayırt Edici Özellikleri",
+    "order": 6,
+    "text": "Yoğunluk ile ilgili bilimsel model oluşturabilme",
+    "components": [
+      "a) Yoğunluk ile ilgili model önerir.",
+      "b) Yeni kanıtlarla modeli yeniler."
+    ],
+    "keywords": [
+      "yoğunluk",
+      "bilimsel model",
+      "tasarım",
+      "taka",
+      "yüzme"
+    ],
+    "prerequisite_ids": [],
+    "source_url": "https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/413",
+    "source_page": 2,
+    "verified_by": "Batuhan",
+    "verified_on": "2026-12-19",
+    "is_demo": false
+  },
+  {
+    "id": "FB.6.6.1",
+    "grade": 6,
+    "subject": "SCI",
+    "theme": "Elektriğin İletimi ve Direnç",
+    "order": 1,
+    "text": "Maddelerin elektriği iletme durumlarını gösteren deney yapabilme",
+    "components": [
+      "a) Maddelerin iletme durumlarını test etmek için elektrik devresi tasarlar.",
+      "b) Deney ile ilgili ölçme ve veri analizi yapar."
+    ],
+    "keywords": [
+      "iletken maddeler",
+      "yalıtkan maddeler",
+      "elektrik devresi",
+      "elektriği iletme",
+      "basit devre deneyi"
+    ],
+    "prerequisite_ids": [],
+    "source_url": "https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/414",
+    "source_page": 1,
+    "verified_by": "Batuhan",
+    "verified_on": "2026-12-19",
+    "is_demo": false
+  },
+  {
+    "id": "FB.6.6.2",
+    "grade": 6,
+    "subject": "SCI",
+    "theme": "Elektriğin İletimi ve Direnç",
+    "order": 2,
+    "text": "Elektrik devresindeki ampulün parlaklığının bağlı olduğu değişkenleri belirlemeye yönelik deney yapabilme",
+    "components": [
+      "a) Elektrik devresindeki ampulün parlaklığının bağlı olduğu değişkenleri belirleyebilecek bir deney tasarlar.",
+      "b) Deney ile ilgili ölçme ve veri analizi yapar."
+    ],
+    "keywords": [
+      "ampul parlaklığı",
+      "elektriksel direnç",
+      "kesit alanı",
+      "uzunluk",
+      "iletkenin cinsi"
+    ],
+    "prerequisite_ids": [],
+    "source_url": "https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/414",
+    "source_page": 1,
+    "verified_by": "Batuhan",
+    "verified_on": "2026-12-19",
+    "is_demo": false
+  },
+  {
+    "id": "FB.6.6.3",
+    "grade": 6,
+    "subject": "SCI",
+    "theme": "Elektriğin İletimi ve Direnç",
+    "order": 3,
+    "text": "Ayarlanabilir direncin ampulün parlaklığına etkilerine yönelik bilimsel çıkarım yapabilme",
+    "components": [
+      "a) Reosta kullanarak elektriksel dirence ait nitelikleri tanımlar.",
+      "b) Direncin değişkenliğini dikkate alarak toplar ve kaydeder.",
+      "c) Ampulün parlaklığı üzerinde elektriksel direncin etkili olduğunu yorumlar ve değerlendirir."
+    ],
+    "keywords": [
+      "reosta",
+      "ayarlanabilir direnç",
+      "elektriksel direnç",
+      "ampul parlaklığı"
+    ],
+    "prerequisite_ids": [],
+    "source_url": "https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/414",
+    "source_page": 1,
+    "verified_by": "Batuhan",
+    "verified_on": "2026-12-19",
+    "is_demo": false
   }
 ]

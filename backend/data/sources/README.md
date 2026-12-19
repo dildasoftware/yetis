@@ -14,9 +14,12 @@ Resmî Türkiye Yüzyılı Maarif Modeli programı PDF'leri yerel geliştirme s�
 
 - Ünite 2–7 resmî adres aralığı: `https://tymm.meb.gov.tr/ortaokul-matematik-dersi/unite/457` – `https://tymm.meb.gov.tr/ortaokul-matematik-dersi/unite/462` (`MAT.6.1.5` – `MAT.6.6.1`)
 
-### 6. Sınıf Fen Bilimleri — Ünite 5–6 *(Henüz eklenmedi)*
+### 6. Sınıf Fen Bilimleri — Ünite 5 ve Ünite 6 *(Aktif — `outcomes.json` içinde)*
 
-> **Not:** 6. Sınıf Fen Bilimleri (Ünite 5–6) resmî MEB PDF'i bu aşamada henüz eklenmemiştir. `AGENTS.md` kural 10 gereği resmî PDF doğrulaması yapılmadan `FB.6.*` kazanımları uydurulmamış ve `backend/data/seed/outcomes.json` dosyasına eklenmemiştir. PDF indirildiğinde kaynak URL, sayfa ve SHA-256 özeti bu tabloya eklenecek, ardından `extract_outcomes.py` ile taslak çıkarılıp manuel doğrulama sonrası `outcomes.json` güncellenecektir.
+| Ders | Ünite | Kapsanan Kodlar | Resmî Kaynak URL | Sayfa | SHA-256 (Yerel PDF) |
+| --- | --- | --- | --- | --- | --- |
+| Fen Bilimleri (6. Sınıf) | Maddenin Ayırt Edici Özellikleri (5. Ünite) | `FB.6.5.1` – `FB.6.5.6` | https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/413 | 2 | *(Yerelde indirilen PDF ile doldurulur)* |
+| Fen Bilimleri (6. Sınıf) | Elektriğin İletimi ve Direnç (6. Ünite) | `FB.6.6.1` – `FB.6.6.3` | https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/414 | 1 | *(Yerelde indirilen PDF ile doldurulur)* |
 
 ## Kullanım
 
