@@ -1,6 +1,6 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { getContentLinks, getPackage } from '../api/client';
-import type { Package } from '../api/types';
+import type { ContentLink, Package } from '../api/types';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
 import { useApi } from '../hooks/useApi';
 import { strings } from '../lib/strings';
@@ -22,7 +22,8 @@ const formatDate = (iso: string) => DATE.format(new Date(`${iso}T12:00:00Z`));
 async function loadPrint(packageId: string) {
   const pkg = await getPackage(packageId);
   const outcome = pkg.match.outcome_id;
-  const links = outcome ? await getContentLinks(outcome).catch(() => []) : [];
+  const links =
+    pkg.status === 'approved' && outcome ? await getContentLinks(outcome).catch(() => []) : [];
   return { pkg, links };
 }
 
@@ -41,13 +42,7 @@ function Toolbar() {
   );
 }
 
-function FirstPage({
-  pkg,
-  links,
-}: {
-  pkg: Package;
-  links: { id: string; title: string; provider: string }[];
-}) {
+function FirstPage({ pkg, links }: { pkg: Package; links: ContentLink[] }) {
   return (
     <section className={styles.sheet}>
       <header className={styles.head}>
@@ -85,9 +80,13 @@ function FirstPage({
         <>
           <h2 className={styles.section}>{p.moreTitle}</h2>
           <ul className={styles.links}>
-            {links.map((link) => (
+            {links.slice(0, 2).map((link) => (
               <li key={link.id}>
-                {link.provider} · {link.title} ({p.needsInternet})
+                {link.provider} · {link.title}
+                {link.needs_internet && ' (' + p.needsInternet + ')'}
+                {link.kind === 'simulation_embed' && link.attribution && (
+                  <small> · {link.attribution}</small>
+                )}
               </li>
             ))}
           </ul>

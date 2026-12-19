@@ -1,14 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import {
-  ApiError,
-  getContentLinks,
-  getPackage,
-  getStudentPackages,
-  postProgress,
-} from '../api/client';
+import { Link, useOutletContext, useParams } from 'react-router-dom';
+import { ApiError, getPackage, getStudentPackages, postProgress } from '../api/client';
 import type { Package, StudentPackageCard } from '../api/types';
 import { Mascot } from '../components/Mascot';
+import { LearnMoreSection } from '../components/LearnMoreSection';
 import { QuestionCard } from '../components/QuestionCard';
 import { ErrorState, LoadingState } from '../components/StateViews';
 import { StepProgress } from '../components/StepProgress';
@@ -116,33 +111,12 @@ function PracticeStep(props: { pkg: Package; studentId: string; onDone: () => vo
   );
 }
 
-function MoreLinks({ outcomeId }: { outcomeId: string }) {
-  const { state } = useApi(() => getContentLinks(outcomeId), [outcomeId]);
-  // T-34 kartları doldurana kadar katalog boşsa bölüm hiç görünmez.
-  if (state.status !== 'ready' || state.data.length === 0) return null;
-  return (
-    <section className={styles.more} aria-labelledby="more-title">
-      <h2 id="more-title">{s.moreTitle}</h2>
-      <ul>
-        {state.data.map((link) => (
-          <li key={link.id}>
-            <a href={link.url} target="_blank" rel="noopener noreferrer">
-              {link.provider} · {link.title}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 function DoneStep({ pkg, studentId }: { pkg: Package; studentId: string }) {
   return (
     <section className={`${styles.panel} ${styles.done}`}>
       <Mascot size={130} mood="cheer" />
       <StepHeading>{s.doneTitle}</StepHeading>
       <p className={styles.lead}>{s.doneLead(strings.subjects[pkg.subject])}</p>
-      {pkg.match.outcome_id ? <MoreLinks outcomeId={pkg.match.outcome_id} /> : null}
       <Link className={styles.primary} to={`/student/${encodeURIComponent(studentId)}`}>
         {s.backToList}
       </Link>
@@ -159,6 +133,7 @@ function PackageFlow({
   card?: StudentPackageCard;
   studentId: string;
 }) {
+  const features = useOutletContext<Record<string, boolean>>();
   const [step, setStep] = useState<number>(STEP.missed);
   return (
     <div className={styles.page}>
@@ -173,6 +148,9 @@ function PackageFlow({
         <PracticeStep pkg={pkg} studentId={studentId} onDone={() => setStep(STEP.done)} />
       ) : null}
       {step === STEP.done ? <DoneStep pkg={pkg} studentId={studentId} /> : null}
+      {features?.content_links && pkg.match.outcome_id && (
+        <LearnMoreSection outcomeId={pkg.match.outcome_id} visible={step !== STEP.practice} />
+      )}
     </div>
   );
 }

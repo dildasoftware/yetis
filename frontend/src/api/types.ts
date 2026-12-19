@@ -105,6 +105,7 @@ export interface ContentLink {
   attribution: string | null;
   verified_by: string | null;
   verified_on: string | null;
+  notes?: string | null;
 }
 
 export interface LessonNote {

@@ -1,0 +1,54 @@
+.section,
+.card {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.section h2,
+.card h3,
+.card p {
+  margin: 0;
+}
+.card {
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+.head span,
+.provider {
+  border-radius: var(--radius-pill);
+  padding: var(--space-1) var(--space-3);
+  background: var(--primary-soft);
+}
+.provider {
+  background: var(--ink);
+  color: var(--surface);
+}
+.frame {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.credit {
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.action {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  justify-self: start;
+  color: var(--primary);
+  font-weight: 800;
+}
