@@ -271,7 +271,7 @@ export const strings = {
       characterCountLabel: 'Mesaj uzunluğu',
       characterCount: (length: number, max: number) => `${length} / ${max}`,
       tooLong: (max: number) => `Mesaj ${max} karakteri aşıyor.`,
-      schoolNote: "e-Okul'da gördüğünüz devamsızlığın telafisi burada.",
+      schoolNote: "e-Okul'dan da bakabilirsiniz.",
     },
     eval: {
       title: 'Ölçüm sonuçları',
