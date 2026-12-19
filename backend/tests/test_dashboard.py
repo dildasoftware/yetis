@@ -1,0 +1,78 @@
+import json
+
+from tests.test_progress import ANSWERS, PKG_ID, REPO_ROOT, save_contract_package
+
+DASHBOARD_URL = "/api/v1/dashboard"
+DEMO_DAY = {"class_id": "6A", "date": "2026-12-14"}
+
+
+def _answer(client, student: str, qid: str, correct: bool, channel: str) -> dict:
+    choice = ANSWERS[qid] if correct else (ANSWERS[qid] + 1) % 4
+    res = client.post(
+        "/api/v1/progress",
+        json={
+            "student_id": student,
+            "package_id": PKG_ID,
+            "question_id": qid,
+            "choice_index": choice,
+            "channel": channel,
+        },
+    )
+    assert res.status_code == 200
+    return res.json()
+
+
+def _play_demo(client) -> None:
+    """Demo senaryosu adım 6: Zeynep telefonda bitirir, Ahmet okulda iki soruda takılır."""
+    for qid in ANSWERS:
+        _answer(client, "S6A-02", qid, True, "app")
+    _answer(client, "S6A-01", "Q1", True, "school_device")
+    for qid in ("Q2", "Q3"):
+        hint = _answer(client, "S6A-01", qid, False, "school_device")
+        assert hint["hint"]
+        steps = _answer(client, "S6A-01", qid, False, "school_device")
+        assert steps["steps"]
+
+
+def test_demo_scenario_steps_6_to_8(client):
+    save_contract_package()
+    _play_demo(client)
+    body = client.get(DASHBOARD_URL, params=DEMO_DAY).json()
+
+    states = {row["display_name"]: row["state"] for row in body["rows"]}
+    assert states == {"Ahmet Y.": "stuck", "Zeynep K.": "done", "Mert A.": "not_started"}
+    assert body["counts"] == {"not_started": 1, "in_progress": 0, "done": 1, "stuck": 1}
+
+    ahmet = next(row for row in body["rows"] if row["student_id"] == "S6A-01")
+    assert ahmet["stuck_on"] == ["Q2", "Q3"]
+    assert ahmet["stuck_on_text"][1] == "Hangi sayı 9 ile tam bölünür?"
+    assert ahmet["channel"] == "school_device"
+
+    assert [a["student_id"] for a in body["guidance_alerts"]] == ["S6A-04"]
+    assert body["guidance_alerts"][0]["absent_days"] == 5
+
+
+def test_dashboard_matches_contract_shape(client):
+    save_contract_package()
+    body = client.get(DASHBOARD_URL, params=DEMO_DAY).json()
+    expected = json.loads(
+        (REPO_ROOT / "docs/contracts/dashboard_2026-12-15.json").read_text("utf-8")
+    )
+    assert set(body) == set(expected)
+    assert set(body["counts"]) == set(expected["counts"])
+    assert set(body["rows"][0]) == set(expected["rows"][0])
+    assert set(body["guidance_alerts"][0]) == set(expected["guidance_alerts"][0])
+    assert "school_catchup" not in body
+
+
+def test_slot_without_approved_package_has_no_rows(client):
+    save_contract_package(status="review")
+    body = client.get(DASHBOARD_URL, params=DEMO_DAY).json()
+    assert body["rows"] == []
+    assert body["counts"] == {"not_started": 0, "in_progress": 0, "done": 0, "stuck": 0}
+    assert [a["student_id"] for a in body["guidance_alerts"]] == ["S6A-04"]
+
+
+def test_unknown_class_is_404(client):
+    res = client.get(DASHBOARD_URL, params={"class_id": "7B", "date": "2026-12-14"})
+    assert res.status_code == 404
