@@ -1,0 +1,54 @@
+:root {
+  --ink: #1F2328;
+  --marker: #F5C518;
+  --paper: #F6F7F5;
+  --line: #DADFDC;
+  --muted: #5B636C;
+  --done: #1A7F4B;
+  --progress: #2F5FD0;
+  --stuck: #B4530A;
+  --guidance: #6E3FA3;
+
+  --surface: #FFFFFF;
+  --font-sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --focus-ring-width: 3px;
+  --focus-ring-color: #2F5FD0;
+  --touch-target-min: 44px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background-color: var(--paper);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background-color: var(--paper);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
