@@ -4,6 +4,14 @@
 // Kısa, etken cümleler kur. Düğmelerde ve başlıklarda cümle düzeninde büyük harf kullan.
 
 export const strings = {
+  resources: {
+    offlineSimulation: 'Bu simülasyon için internet gerekir.',
+    offlineVideo: 'Bu videoyu izlemek için internet gerekir.',
+    openSimulation: 'Tam ekranda aç',
+    openResource: 'Kaynağı aç',
+    internet: 'İnternet gerekir',
+    login: 'Giriş gerekir',
+  },
   journey: {
     title: 'Yetiş Yolculuğu',
     familyLogin: 'Mesajı görüntülemek için okulun paylaştığı ders bağlantısını açın.',

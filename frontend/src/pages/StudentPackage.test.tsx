@@ -106,7 +106,7 @@ describe('student path', () => {
       await user.click(screen.getByRole('button', { name: last ? s.finish : s.nextQuestion }));
     }
     expect(await screen.findByRole('heading', { name: s.doneTitle })).toBeVisible();
-    expect(getContentLinks).toHaveBeenCalledWith('MAT.6.1.2');
+    expect(getContentLinks).not.toHaveBeenCalled();
     expect(screen.queryByText(s.moreTitle)).toBeNull();
   });
 });
