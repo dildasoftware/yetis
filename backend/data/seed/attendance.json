@@ -46,5 +46,11 @@
     "slot_id": "MON-2-6A",
     "absent_student_ids": ["S6A-01", "S6A-02", "S6A-03", "S6A-04"],
     "source": "seed"
+  },
+  {
+    "date": "2026-12-16",
+    "slot_id": "WED-3-6A",
+    "absent_student_ids": ["S6A-05"],
+    "source": "seed"
   }
 ]
