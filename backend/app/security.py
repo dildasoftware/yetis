@@ -104,10 +104,13 @@ def require_live_pin(
         return False
 
     configured = settings.LIVE_PIN.get_secret_value().strip()
-    if configured:
-        if not x_live_pin or not secrets.compare_digest(x_live_pin.strip(), configured):
-            logger.info("live_pin_missing_or_invalid")
-            return False
+    if (
+        not configured
+        or not x_live_pin
+        or not secrets.compare_digest(x_live_pin.strip().encode(), configured.encode())
+    ):
+        logger.info("live_pin_missing_or_invalid")
+        return False
 
     _rate_limiter.check_and_consume(settings.LIVE_RATE_PER_MIN)
     return True

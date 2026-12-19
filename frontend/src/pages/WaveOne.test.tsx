@@ -82,8 +82,9 @@ it('submits only new absences and keeps the unsaved lesson note', async () => {
   await screen.findByText(t.markAttendance);
   const note = screen.getAllByRole('textbox')[0];
   await user.type(note, 'XYZ');
-  const details = document.querySelector('details')!;
-  await user.click(details.querySelector('summary')!);
+  const lesson = screen.getByText(new RegExp(t.period(2)), { selector: 'summary' });
+  const details = lesson.closest('details')!;
+  await user.click(lesson);
   const box = within(details)
     .getAllByRole('checkbox')
     .find((x) => !x.hasAttribute('disabled')) as HTMLInputElement;

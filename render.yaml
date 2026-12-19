@@ -5,8 +5,24 @@ services:
     plan: free
     branch: main
     dockerfilePath: ./Dockerfile
+    dockerCommand: >-
+      sh -ec 'if [ "$DEMO_MODE" = 1 ] && [ ! -e "$DB_PATH" ]; then
+      python -m eval.prepare_classroom "$DB_PATH"; fi;
+      exec uvicorn app.main:app --host 0.0.0.0 --port "${PORT:-8000}"'
     healthCheckPath: /api/v1/health
     autoDeployTrigger: "off"
     envVars:
       - key: DEMO_MODE
+        value: "1"
+      - key: DB_PATH
+        value: /srv/backend/yetis.sqlite3
+      - key: FEATURE_JOURNEY
+        value: "1"
+      - key: FEATURE_WARMUP
+        value: "1"
+      - key: FEATURE_PARENT_ABSENCE_COUNT
+        value: "1"
+      - key: FEATURE_LADDER
+        value: "1"
+      - key: FEATURE_MANUAL_ATTENDANCE
         value: "1"

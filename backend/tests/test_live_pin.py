@@ -65,6 +65,17 @@ def test_missing_pin_uses_demo_fixture_without_calling_live_api(monkeypatch):
     assert http_calls == 0
 
 
+@pytest.mark.parametrize("setting", ["", "   "])
+def test_empty_server_pin_disables_live_requests(monkeypatch, setting):
+    from app.security import require_live_pin
+
+    _configure_live(monkeypatch)
+    monkeypatch.setenv("LIVE_PIN", setting)
+    get_settings.cache_clear()
+    assert not require_live_pin(None)
+    assert not require_live_pin(SECRET_PIN)
+
+
 def test_wrong_pin_blocks_live_call_and_never_leaks_pin(monkeypatch, caplog):
     _configure_live(monkeypatch)
     http_calls = 0
