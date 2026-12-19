@@ -1,0 +1,230 @@
+from datetime import UTC, datetime
+
+from app import seed
+from app.ai import AIProvider
+from app.db import get_conn
+from app.errors import ConflictError, NotFoundError, ValidationFailedError
+from app.schemas.common import Subject
+from app.schemas.package import Package, PackageDraft, Question
+from app.schemas.school import LessonSlot
+from app.services.generator import generate_package
+from app.services.matching import match_from_weekly_plan, match_outcome
+from app.services.quality.gate import run_gate
+
+MAX_CONTENT_LINKS = 2
+
+
+def _find_slot(slot_id: str) -> LessonSlot:
+    for slot in seed.load_timetable():
+        if slot.slot_id == slot_id:
+            return slot
+    raise NotFoundError("Ders saati bulunamadı.", {"slot_id": slot_id})
+
+
+def _load_note_text(slot_id: str, on_date: str) -> str | None:
+    conn = get_conn()
+    try:
+        row = conn.execute(
+            "SELECT text FROM notes WHERE slot_id = ? AND date = ?",
+            (slot_id, on_date),
+        ).fetchone()
+        return str(row["text"]) if row is not None else None
+    finally:
+        conn.close()
+
+
+def _weekly_topic(grade: int, subject: Subject) -> str:
+    for plan in seed.load_weekly_plan():
+        if plan.grade == grade and plan.subject == subject:
+            return plan.topic
+    return ""
+
+
+def _select_content_link_ids(outcome_id: str) -> list[str]:
+    return [link.id for link in seed.load_catalog() if outcome_id in link.outcome_ids][
+        :MAX_CONTENT_LINKS
+    ]
+
+
+def _load_package(package_id: str) -> Package | None:
+    conn = get_conn()
+    try:
+        row = conn.execute("SELECT body FROM packages WHERE id = ?", (package_id,)).fetchone()
+        if row is None or not row["body"]:
+            return None
+        return Package.model_validate_json(str(row["body"]))
+    finally:
+        conn.close()
+
+
+def _save_package(
+    pkg: Package,
+    *,
+    approved_at: str | None = None,
+    acknowledged_warnings: bool = False,
+    reject_reason: str | None = None,
+) -> None:
+    conn = get_conn()
+    try:
+        conn.execute(
+            """
+            INSERT OR REPLACE INTO packages (
+                id, slot_id, date, status, version, body,
+                approved_at, acknowledged_warnings, reject_reason
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                pkg.id,
+                pkg.slot_id,
+                pkg.date,
+                pkg.status,
+                pkg.version,
+                pkg.model_dump_json(),
+                approved_at,
+                int(acknowledged_warnings),
+                reject_reason,
+            ),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+async def generate_for_slot(
+    slot_id: str,
+    on_date: str,
+    *,
+    regenerate: bool = False,
+    provider: AIProvider | None = None,
+) -> Package:
+    """Ders saati için paket üretir ve denetler; kayıt varsa ve regenerate değilse onu döner."""
+    slot = _find_slot(slot_id)
+    package_id = f"PKG-{on_date}-{slot_id}"
+    existing = _load_package(package_id)
+    if existing is not None and not regenerate:
+        return existing
+
+    outcomes = seed.load_outcomes()
+    note_text = _load_note_text(slot_id, on_date)
+    if note_text is not None:
+        match = await match_outcome(
+            note_text, slot.grade, slot.subject, outcomes, provider=provider
+        )
+    else:
+        match = match_from_weekly_plan(seed.load_weekly_plan(), slot.grade, slot.subject)
+
+    if match.outcome_id is None:
+        raise ValidationFailedError("Not hiçbir kazanıma uymadı; notu açıklaştırın.")
+
+    outcome = next((item for item in outcomes if item.id == match.outcome_id), None)
+    if outcome is None:
+        raise ValidationFailedError("Not hiçbir kazanıma uymadı; notu açıklaştırın.")
+
+    gen_note = note_text or _weekly_topic(slot.grade, slot.subject) or outcome.text
+    draft = await generate_package(outcome, gen_note, slot.grade, slot.subject, provider=provider)
+    draft = draft.model_copy(
+        update={
+            "slot_id": slot_id,
+            "date": on_date,
+            "match": match,
+            "content_link_ids": _select_content_link_ids(outcome.id),
+        }
+    )
+
+    quality = await run_gate(draft, outcome, slot.subject, provider=provider)
+    version = (existing.version + 1) if existing is not None else 1
+    pkg = Package(
+        id=package_id,
+        status="review",
+        version=version,
+        quality=quality,
+        **draft.model_dump(),
+    )
+    _save_package(pkg)
+    return pkg
+
+
+def get(package_id: str) -> Package:
+    pkg = _load_package(package_id)
+    if pkg is None:
+        raise NotFoundError("Paket bulunamadı.", {"id": package_id})
+    return pkg
+
+
+async def update(
+    package_id: str,
+    summary: str,
+    questions: list[Question],
+    *,
+    provider: AIProvider | None = None,
+) -> Package:
+    """Paketin yalnız özet ve sorularını günceller; kalite kapısını yeniden çalıştırır."""
+    pkg = get(package_id)
+    if pkg.status == "approved":
+        raise ConflictError("Onaylanmış paket düzenlenemez.", {"id": package_id})
+
+    draft = PackageDraft(
+        slot_id=pkg.slot_id,
+        date=pkg.date,
+        subject=pkg.subject,
+        grade=pkg.grade,
+        match=pkg.match,
+        reading_level=pkg.reading_level,
+        summary=summary.strip(),
+        questions=questions,
+        content_link_ids=pkg.content_link_ids,
+    )
+    outcome = next(
+        (item for item in seed.load_outcomes() if item.id == pkg.match.outcome_id),
+        None,
+    )
+    quality = await run_gate(draft, outcome, pkg.subject, provider=provider)
+    updated = pkg.model_copy(
+        update={
+            "summary": draft.summary,
+            "questions": draft.questions,
+            "quality": quality,
+            "version": pkg.version + 1,
+            "status": "review",
+        }
+    )
+    _save_package(updated)
+    return updated
+
+
+def approve(package_id: str, acknowledged_warnings: bool = False) -> Package:
+    """Kalite kararına göre paketi onaylar; REJECT veya onaysız REVIEW paketlerde 409 döner."""
+    pkg = get(package_id)
+    if pkg.quality is None:
+        raise ConflictError("Kalite raporu olmayan paket onaylanamaz.", {"id": package_id})
+    if pkg.quality.verdict == "REJECT":
+        raise ConflictError(
+            "Reddedilen paket onaylanamaz; önce düzeltin veya yeniden üretin.",
+            {"id": package_id},
+        )
+    if pkg.quality.verdict == "REVIEW" and not acknowledged_warnings:
+        raise ConflictError(
+            "Uyarılar onaylanmadan inceleme paketleri yayınlanamaz.",
+            {"id": package_id},
+        )
+
+    approved = pkg.model_copy(update={"status": "approved"})
+    _save_package(
+        approved,
+        approved_at=datetime.now(UTC).isoformat(),
+        acknowledged_warnings=acknowledged_warnings,
+    )
+    return approved
+
+
+def reject(package_id: str, reason: str) -> Package:
+    """Paketi öğretmen gerekçesiyle reddedilmiş olarak işaretler."""
+    pkg = get(package_id)
+    cleaned = reason.strip()
+    if not cleaned:
+        raise ValidationFailedError("Red gerekçesi boş olamaz.")
+
+    rejected = pkg.model_copy(update={"status": "rejected"})
+    _save_package(rejected, reject_reason=cleaned)
+    return rejected

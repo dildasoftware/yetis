@@ -4,6 +4,8 @@
 export type Subject = 'MATH' | 'SCI';
 export type Day = 'MON' | 'TUE' | 'WED' | 'THU' | 'FRI';
 export type Mode = 'LIVE' | 'DEMO';
+/** Kalite raporunun denetim biçimi; RULES: yapay zekâ kontrolleri çalışmadı, yalnız kurallar. */
+export type QualityMode = Mode | 'RULES';
 export type PackageStatus = 'draft' | 'review' | 'approved' | 'rejected';
 export type ProgressState = 'not_started' | 'in_progress' | 'done' | 'stuck';
 export type Channel = 'app' | 'school_device' | 'paper';
@@ -148,7 +150,7 @@ export interface CheckResult {
 
 export interface QualityReport {
   verdict: Verdict;
-  mode: Mode;
+  mode: QualityMode;
   checks: CheckResult[];
   checked_at: string;
 }

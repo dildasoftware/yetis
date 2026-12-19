@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import get_settings
 from app.db import init_db
 from app.errors import register_error_handlers
-from app.routers import attendance, health, notes
+from app.routers import attendance, health, notes, packages
 from app.services.notes import seed_notes_if_empty
 
 API_PREFIX = "/api/v1"
@@ -32,6 +32,7 @@ def create_app() -> FastAPI:
     app.include_router(health.router, prefix=API_PREFIX)
     app.include_router(attendance.router, prefix=API_PREFIX)
     app.include_router(notes.router, prefix=API_PREFIX)
+    app.include_router(packages.router, prefix=API_PREFIX)
     return app
 
 
