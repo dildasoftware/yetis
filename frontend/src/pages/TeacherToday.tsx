@@ -1,3 +1,4 @@
+import { LivePinField } from '../components/LivePinField';
 import { getMissed } from '../api/client';
 import type { MissedResponse, MissedSlot } from '../api/types';
 import { LessonSlotRow } from '../components/LessonSlotRow';
@@ -119,6 +120,7 @@ export default function TeacherToday() {
         <h1 className={styles.title}>{t.title}</h1>
         <p className={styles.lead}>{t.lead}</p>
       </header>
+      <LivePinField />
       {state.status === 'loading' ? <LoadingState /> : null}
       {state.status === 'error' ? <ErrorState error={state.error} onRetry={retry} /> : null}
       {state.status === 'ready' ? <TodayContent data={state.data} /> : null}

@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: yetis
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: DEMO_MODE
+        value: "1"

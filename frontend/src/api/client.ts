@@ -1,3 +1,4 @@
+import { readLivePin } from '../lib/livePin';
 import { ApiError, NETWORK_ERROR } from './errors';
 import { mockRequest } from './mocks';
 import type {
@@ -43,11 +44,21 @@ export async function toApiError(response: Response): Promise<ApiError> {
 
 export async function request<T>(method: Method, path: string, body?: unknown): Promise<T> {
   if (USE_MOCKS) return mockRequest<T>(method, path, body);
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const protectedRequest =
+    (method === 'POST' && path.split('?')[0] === '/packages/generate') ||
+    (method === 'PUT' && /^\/packages\/[^/?]+$/.test(path));
+  if (protectedRequest) {
+    const pin = readLivePin();
+    if (pin) headers['X-Live-Pin'] = pin;
+  }
   let response: Response;
   try {
     response = await fetch(`${API_BASE}${path}`, {
       method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      headers,
+      redirect: headers['X-Live-Pin'] ? 'error' : 'follow',
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
