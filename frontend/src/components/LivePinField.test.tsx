@@ -13,7 +13,9 @@ afterEach(() => {
 });
 it('keeps a PIN for this tab and sends it only to protected operations until cleared', async () => {
   const user = userEvent.setup();
-  const fetchMock = vi.fn(async (_url: string, _init: RequestInit) => Response.json({}));
+  const fetchMock = vi
+    .fn<(url: string, init: RequestInit) => Promise<Response>>()
+    .mockImplementation(async () => Response.json({}));
   vi.stubGlobal('fetch', fetchMock);
   const pin = crypto.randomUUID();
   const t = strings.livePin;
