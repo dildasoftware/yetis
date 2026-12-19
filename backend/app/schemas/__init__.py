@@ -13,6 +13,7 @@ from app.schemas.api import (
     PackageRef,
     RejectRequest,
 )
+from app.schemas.common import QualityMode
 from app.schemas.curriculum import ContentLink, Outcome
 from app.schemas.package import (
     CheckResult,
@@ -73,6 +74,7 @@ __all__ = [
     "Progress",
     "ProgressRequest",
     "ProgressResponse",
+    "QualityMode",
     "QualityReport",
     "Question",
     "RejectRequest",

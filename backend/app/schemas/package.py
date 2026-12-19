@@ -6,8 +6,8 @@ from pydantic import BaseModel, Field
 from app.schemas.common import (
     CheckId,
     CheckStatus,
-    Mode,
     PackageStatus,
+    QualityMode,
     Subject,
     Verdict,
 )
@@ -55,7 +55,7 @@ class CheckResult(BaseModel):
 
 class QualityReport(BaseModel):
     verdict: Verdict
-    mode: Mode
+    mode: QualityMode
     checks: list[CheckResult]
     checked_at: datetime
 
