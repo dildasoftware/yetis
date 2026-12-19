@@ -24,6 +24,13 @@ class Settings(BaseSettings):
     LADDER_NOT_STARTED_DAYS: int = 2
     RETURN_PLAN_PACKAGES: int = 5
 
+    MAX_SUMMARY_WORDS: int = 180
+    MAX_AVG_SENTENCE_WORDS: int = 14
+    MAX_SENTENCE_WORDS: int = 25
+    VERY_SIMPLE_MAX_SUMMARY_WORDS: int = 120
+    VERY_SIMPLE_MAX_AVG_SENTENCE_WORDS: int = 10
+    VERY_SIMPLE_MAX_SENTENCE_WORDS: int = 20
+
     FEATURE_TTS: bool = False
     FEATURE_CONTENT_LINKS: bool = False
     FEATURE_LADDER: bool = False
