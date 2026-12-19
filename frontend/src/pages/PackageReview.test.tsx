@@ -61,6 +61,12 @@ describe('PackageReview', () => {
     expect(marks[1]).toHaveTextContent('214');
   });
 
+  it('shows a Turkish tag on each mark instead of the raw check code', async () => {
+    const { container } = await renderReview();
+    const tags = [...container.querySelectorAll('mark .markTag')].map((t) => t.textContent);
+    expect(tags).toEqual([r.checkTags.VISUAL, r.checkTags.ANSWER]);
+  });
+
   it('labels a rules-only check so the badge is never empty', async () => {
     override.mode = 'RULES';
     await renderReview();
