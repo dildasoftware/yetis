@@ -8,6 +8,8 @@ vi.mock('./api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./api/client')>()),
   getPackage: async (id: string) =>
     (await import('./api/mocks')).mockRequest('GET', `/packages/${id}`),
+  getStudentPackages: async (id: string) =>
+    (await import('./api/mocks')).mockRequest('GET', `/students/${id}/packages`),
   getHealth: vi
     .fn()
     .mockResolvedValue({ status: 'ok', mode: 'DEMO', ai_ready: false, features: {} }),
@@ -21,7 +23,10 @@ const cases: [string, string][] = [
   ['/teacher/dashboard', pages.dashboard.title],
   ['/teacher/warmup/6A/MATH', pages.warmup.title],
   ['/student/S6A-01', pages.studentPackages.title],
-  ['/student/S6A-01/package/PKG-1', pages.studentPackage.title],
+  [
+    '/student/S6A-01/package/PKG-2026-12-14-MON-2-6A',
+    pages.studentPackage.missedTitle(strings.subjects.MATH),
+  ],
   ['/print/PKG-1', pages.printA4.title],
   ['/eval', pages.eval.title],
   ['/parent', pages.parentMessage.title],
