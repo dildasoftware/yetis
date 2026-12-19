@@ -4,7 +4,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import missed from '@contracts/missed_2026-12-14.json';
 import reviewPackage from '@contracts/package_review_v1.json';
-import { ApiError, generatePackage, getMissed, postNote } from '../api/client';
+import { ApiError, deleteNote, generatePackage, getMissed, postNote } from '../api/client';
 import type { MissedResponse, Package } from '../api/types';
 import { strings } from '../lib/strings';
 import TeacherToday from './TeacherToday';
@@ -13,6 +13,7 @@ vi.mock('../api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../api/client')>()),
   getMissed: vi.fn(),
   postNote: vi.fn(),
+  deleteNote: vi.fn(),
   generatePackage: vi.fn(),
 }));
 
@@ -33,6 +34,7 @@ function renderToday() {
 
 describe('TeacherToday', () => {
   beforeEach(() => {
+    vi.mocked(deleteNote).mockReset().mockResolvedValue(undefined);
     vi.mocked(getMissed).mockReset().mockResolvedValue(structuredClone(fixture));
     vi.mocked(postNote)
       .mockReset()
@@ -77,11 +79,46 @@ describe('TeacherToday', () => {
     expect(router.state.location.pathname).toBe(`/teacher/package/${reviewPackage.id}`);
   });
 
+  it('waits for the saved note to be cleared before generating a package', async () => {
+    const data = structuredClone(fixture);
+    const key = { slot_id: data.slots[0].slot_id, date: data.date };
+    data.slots[0].note = { ...key, author_id: 'T', text: 'Önceki ders notu' };
+    vi.mocked(getMissed).mockResolvedValue(data);
+    let finishDelete!: () => void;
+    vi.mocked(deleteNote).mockReturnValue(new Promise<void>((resolve) => (finishDelete = resolve)));
+    renderToday();
+    const note = await screen.findByDisplayValue('Önceki ders notu');
+    await userEvent.clear(note);
+    await userEvent.click(screen.getByRole('button', { name: t.prepare }));
+    expect(deleteNote).toHaveBeenCalledWith(key.slot_id, key.date);
+    expect(generatePackage).not.toHaveBeenCalled();
+    finishDelete();
+    expect(await screen.findByRole('heading', { name: 'review page' })).toBeInTheDocument();
+    expect(generatePackage).toHaveBeenCalledWith(key);
+  });
+
+  it('keeps the form open when clearing the note fails', async () => {
+    vi.mocked(generatePackage).mockRejectedValueOnce(new ApiError('AI_UNAVAILABLE', 'down', 503));
+    vi.mocked(deleteNote).mockRejectedValue(new ApiError('NETWORK_ERROR', 'offline'));
+    renderToday();
+    const note = await screen.findByLabelText(t.noteLabel);
+    await userEvent.type(note, 'Dersin ilk notu');
+    await userEvent.click(screen.getByRole('button', { name: t.prepare }));
+    await screen.findByText(strings.errors.AI_UNAVAILABLE.title);
+    vi.mocked(generatePackage).mockClear();
+    await userEvent.clear(note);
+    await userEvent.click(screen.getByRole('button', { name: t.prepare }));
+    expect(deleteNote).toHaveBeenCalledOnce();
+    expect(generatePackage).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: t.prepare })).toBeEnabled();
+  });
+
   it('shows the AI error in Turkish and does not switch to demo by itself', async () => {
     vi.mocked(generatePackage).mockRejectedValue(new ApiError('AI_UNAVAILABLE', 'down', 503));
     renderToday();
     await userEvent.click(await screen.findByRole('button', { name: t.prepare }));
     expect(await screen.findByText(strings.errors.AI_UNAVAILABLE.title)).toBeInTheDocument();
+    expect(deleteNote).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: t.prepare })).toBeEnabled();
   });
 
