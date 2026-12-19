@@ -1,0 +1,108 @@
+// VITE_USE_MOCKS=1 iken istemci sunucuya gitmez; docs/contracts/ örneklerinden döner.
+// Paket ve ilerleme için küçük bir bellek içi durum tutulur ki demo akışı (incele → düzelt →
+// onayla, yanlış → ipucu → adımlar) sunucusuz da baştan sona oynansın. Kurallar sozlesme-ek F'deki
+// sunucu kurallarının kopyasıdır; gerçekte kararı sunucu verir.
+import type { Method } from './client';
+import { ApiError } from './errors';
+import type { Package, ProgressRequest, ProgressResponse } from './types';
+
+type Loader = () => Promise<unknown>;
+
+const fixtures = {
+  health: () => import('@contracts/health_demo.json'),
+  class6a: () => import('@contracts/class_6a.json'),
+  missed: () => import('@contracts/missed_2026-12-14.json'),
+  note: () => import('@contracts/note_response.json'),
+  review: () => import('@contracts/package_review_v1.json'),
+  passV2: () => import('@contracts/package_pass_v2.json'),
+  approved: () => import('@contracts/package_approved.json'),
+  studentPackages: () => import('@contracts/student_packages_S6A-01.json'),
+  parentMessage: () => import('@contracts/parent_message.json'),
+  dashboard: () => import('@contracts/dashboard_2026-12-15.json'),
+  contentLinks: () => import('@contracts/content_links_MAT.6.1.2.json'),
+  evalSummary: () => import('@contracts/eval_summary_empty.json'),
+} satisfies Record<string, Loader>;
+
+type FixtureName = keyof typeof fixtures;
+
+const MOCK_DELAY_MS = 250;
+const WRONG_TRIES_FOR_STEPS = 2;
+
+let currentPackage: Package | null = null;
+const wrongTries = new Map<string, number>();
+const solved = new Set<string>();
+
+export function resetMocks(): void {
+  currentPackage = null;
+  wrongTries.clear();
+  solved.clear();
+}
+
+async function load<T>(name: FixtureName): Promise<T> {
+  const mod = (await fixtures[name]()) as { default: unknown };
+  return structuredClone(mod.default) as T;
+}
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function packageState(): Promise<Package> {
+  currentPackage ??= await load<Package>('review');
+  return currentPackage;
+}
+
+async function setPackage(name: FixtureName): Promise<Package> {
+  currentPackage = await load<Package>(name);
+  return currentPackage;
+}
+
+async function rejectPackage(): Promise<Package> {
+  const pkg = await packageState();
+  currentPackage = { ...pkg, status: 'rejected' };
+  return currentPackage;
+}
+
+async function answer(req: ProgressRequest): Promise<ProgressResponse> {
+  const pkg = await load<Package>('approved');
+  const question = pkg.questions.find((item) => item.id === req.question_id);
+  if (!question) throw new ApiError('NOT_FOUND', 'Question not found', 404);
+  const key = `${req.student_id}:${req.question_id}`;
+  if (req.choice_index === question.answer_index) {
+    solved.add(key);
+    const done = pkg.questions.every((item) => solved.has(`${req.student_id}:${item.id}`));
+    return { correct: true, hint: null, steps: null, state: done ? 'done' : 'in_progress' };
+  }
+  const tries = (wrongTries.get(key) ?? 0) + 1;
+  wrongTries.set(key, tries);
+  if (tries < WRONG_TRIES_FOR_STEPS) {
+    return { correct: false, hint: question.hint, steps: null, state: 'in_progress' };
+  }
+  solved.add(key);
+  return { correct: false, hint: null, steps: question.steps, state: 'in_progress' };
+}
+
+type Route = [Method, RegExp, (body: unknown) => Promise<unknown>];
+
+const routes: Route[] = [
+  ['GET', /^\/health$/, () => load('health')],
+  ['GET', /^\/classes\/[^/]+$/, () => load('class6a')],
+  ['GET', /^\/missed\?/, () => load('missed')],
+  ['POST', /^\/notes$/, async (body) => ({ ...(await load<object>('note')), ...(body as object) })],
+  ['POST', /^\/packages\/generate/, () => packageState()],
+  ['PUT', /^\/packages\/[^/?]+$/, () => setPackage('passV2')],
+  ['POST', /^\/packages\/[^/]+\/approve$/, () => setPackage('approved')],
+  ['POST', /^\/packages\/[^/]+\/reject$/, () => rejectPackage()],
+  ['GET', /^\/packages\/[^/]+\/parent-message\?/, () => load('parentMessage')],
+  ['GET', /^\/packages\/[^/?]+$/, () => packageState()],
+  ['GET', /^\/students\/[^/]+\/packages$/, () => load('studentPackages')],
+  ['POST', /^\/progress$/, (body) => answer(body as ProgressRequest)],
+  ['GET', /^\/dashboard\?/, () => load('dashboard')],
+  ['GET', /^\/content-links\?/, () => load('contentLinks')],
+  ['GET', /^\/eval\/summary$/, () => load('evalSummary')],
+];
+
+export async function mockRequest<T>(method: Method, path: string, body?: unknown): Promise<T> {
+  await wait(MOCK_DELAY_MS);
+  const route = routes.find(([m, pattern]) => m === method && pattern.test(path));
+  if (!route) throw new ApiError('NOT_FOUND', 'No mock for this request', 404);
+  return (await route[2](body)) as T;
+}

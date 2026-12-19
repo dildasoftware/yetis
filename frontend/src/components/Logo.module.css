@@ -1,0 +1,33 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.box {
+  fill: var(--primary);
+}
+.fill {
+  fill: var(--sun);
+}
+.outline,
+.outlineDashed {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.outlineDashed {
+  stroke-dasharray: 7 5;
+}
+.check {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-xl);
+  letter-spacing: -0.02em;
+}

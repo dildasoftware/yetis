@@ -1,0 +1,35 @@
+.switch {
+  display: inline-flex;
+  background: var(--surface);
+  border-radius: var(--radius-pill);
+  padding: 4px;
+  box-shadow: 0 1px 0 var(--line);
+  max-width: 100%;
+}
+.item {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.9rem;
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+.item:hover {
+  background: var(--primary-soft);
+}
+.active,
+.active:hover {
+  background: var(--ink);
+  color: var(--surface);
+}
+@media (min-width: 768px) {
+  .item {
+    min-height: var(--tap);
+    padding: 0 1.1rem;
+    font-size: var(--text-md);
+  }
+}
