@@ -64,18 +64,31 @@ def test_demo_flow_end_to_end_offline(client):
 
 
 def test_science_demo_flow_offline(client):
-    """DEMO_MODE=1 ile fen (FB.6.6.1) örnek demo paketi çevrimdışı PASS dönmeli."""
+    """DEMO_MODE=1 ile fen (FB.6.6.1) gerçek Gemini kayıtları çevrimdışı PASS ve onaylanır."""
+    started = time.monotonic()
     res = client.post(
         "/api/v1/packages/generate",
         json={"slot_id": "WED-3-6A", "date": "2026-12-16"},
     )
+    elapsed_s = time.monotonic() - started
+
     assert res.status_code == 200
+    assert elapsed_s < 2.0
     pkg = res.json()
     assert pkg["id"] == "PKG-2026-12-16-WED-3-6A"
+    assert pkg["status"] == "review"
     assert pkg["match"]["outcome_id"] == "FB.6.6.1"
     assert pkg["quality"]["mode"] == "DEMO"
     assert pkg["quality"]["verdict"] == "PASS"
     assert all(c["status"] == "PASS" for c in pkg["quality"]["checks"])
+    assert len(pkg["content_link_ids"]) >= 1
+
+    approve_res = client.post(
+        f"/api/v1/packages/{pkg['id']}/approve",
+        json={"acknowledged_warnings": False},
+    )
+    assert approve_res.status_code == 200
+    assert approve_res.json()["status"] == "approved"
 
 
 def test_fixtures_contain_no_pii_or_secrets():

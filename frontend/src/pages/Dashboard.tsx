@@ -11,7 +11,7 @@ import { StateMark } from '../components/StateMark';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
 import { StatusBadge } from '../components/StatusBadge';
 import { useApi } from '../hooks/useApi';
-import { DEMO_CLASS_ID, DEMO_DASHBOARD_DATE, formatLongDate } from '../lib/demo';
+import { DEMO_CLASS_ID, DEMO_DATE, formatLongDate } from '../lib/demo';
 import { strings } from '../lib/strings';
 import styles from './Dashboard.module.css';
 
@@ -197,18 +197,18 @@ function Board({ data, students }: { data: DashboardResponse; students: Student[
 
 async function loadBoard() {
   const [data, school] = await Promise.all([
-    getDashboard(DEMO_CLASS_ID, DEMO_DASHBOARD_DATE),
+    getDashboard(DEMO_CLASS_ID, DEMO_DATE),
     getClass(DEMO_CLASS_ID),
   ]);
   return { data, students: school.students };
 }
 
 export default function Dashboard() {
-  const { state, retry } = useApi(loadBoard, [DEMO_DASHBOARD_DATE]);
+  const { state, retry } = useApi(loadBoard, [DEMO_DATE]);
   return (
     <div className={styles.page}>
       <header className={styles.hero}>
-        <p className={styles.date}>{d.date(formatLongDate(DEMO_DASHBOARD_DATE))}</p>
+        <p className={styles.date}>{d.date(formatLongDate(DEMO_DATE))}</p>
         <h1 className={styles.title}>{d.title}</h1>
         <p className={styles.lead}>{d.lead}</p>
       </header>
