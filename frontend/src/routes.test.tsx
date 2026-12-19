@@ -6,6 +6,8 @@ import { routes } from './routes';
 
 vi.mock('./api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./api/client')>()),
+  getPackage: async (id: string) =>
+    (await import('./api/mocks')).mockRequest('GET', `/packages/${id}`),
   getHealth: vi
     .fn()
     .mockResolvedValue({ status: 'ok', mode: 'DEMO', ai_ready: false, features: {} }),
