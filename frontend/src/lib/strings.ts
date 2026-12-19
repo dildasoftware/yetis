@@ -116,6 +116,13 @@ export const strings = {
         LANGUAGE: 'Dil sade mi?',
         VISUAL: 'Renksiz anlaşılır mı?',
       },
+      checkTags: {
+        ANSWER: 'Cevap',
+        OUTCOME: 'Kazanım',
+        ACCESS: 'Erişim',
+        LANGUAGE: 'Dil',
+        VISUAL: 'Renk',
+      },
       checkStatus: { PASS: 'Geçti', FAIL: 'Bulgu var', UNKNOWN: 'Denetlenemedi' },
       findingMark: (check: string) => `${check} bulgusu`,
       showInText: 'Metinde göster',
