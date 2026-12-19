@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { getContentLinks, getPackage, getStudentPackages, postProgress } from '../api/client';
+import {
+  ApiError,
+  getContentLinks,
+  getPackage,
+  getStudentPackages,
+  postProgress,
+} from '../api/client';
 import type { Package, StudentPackageCard } from '../api/types';
 import { Mascot } from '../components/Mascot';
 import { QuestionCard } from '../components/QuestionCard';
@@ -172,8 +178,14 @@ function PackageFlow({
 }
 
 async function loadPackage(studentId: string, packageId: string) {
-  const [pkg, cards] = await Promise.all([getPackage(packageId), getStudentPackages(studentId)]);
-  return { pkg, card: cards.find((item) => item.package_id === packageId) };
+  const cards = await getStudentPackages(studentId);
+  const card = cards.find((item) => item.package_id === packageId);
+  if (!card) throw new ApiError('NOT_FOUND', 'Package not listed for student', 404);
+  const pkg = await getPackage(packageId);
+  if (pkg.id !== packageId || pkg.status !== 'approved') {
+    throw new ApiError('NOT_FOUND', 'Approved package not found', 404);
+  }
+  return { pkg, card };
 }
 
 export default function StudentPackage() {

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getContentLinks } from '../api/client';
-import { resetMocks } from '../api/mocks';
+import { mockRequest, resetMocks } from '../api/mocks';
 import { strings } from '../lib/strings';
 import StudentPackage from './StudentPackage';
 import StudentPackages from './StudentPackages';
@@ -53,6 +53,18 @@ async function choice(label: string) {
 
 describe('student path', () => {
   beforeEach(() => resetMocks());
+
+  it('hides a package under teacher review from the student list', async () => {
+    await mockRequest('POST', '/packages/generate', {});
+    renderAt('/student/S6A-01');
+    expect(await screen.findByText(strings.pages.studentPackages.empty)).toBeVisible();
+  });
+
+  it('does not open a package missing from the student list', async () => {
+    renderAt('/student/S6A-01/package/unknown');
+    expect(await screen.findByText(strings.errors.NOT_FOUND.title)).toBeVisible();
+    expect(screen.queryByRole('button', { name: s.startLearning })).toBeNull();
+  });
 
   it('lists the waiting lesson with its topic and a start link', async () => {
     renderAt('/student/S6A-01');

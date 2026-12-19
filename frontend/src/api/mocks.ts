@@ -98,7 +98,12 @@ const routes: Route[] = [
   ['POST', /^\/packages\/[^/]+\/reject$/, () => rejectPackage()],
   ['GET', /^\/packages\/[^/]+\/parent-message\?/, () => load('parentMessage')],
   ['GET', /^\/packages\/[^/?]+$/, () => viewPackage()],
-  ['GET', /^\/students\/[^/]+\/packages$/, () => load('studentPackages')],
+  [
+    'GET',
+    /^\/students\/[^/]+\/packages$/,
+    async () =>
+      currentPackage && currentPackage.status !== 'approved' ? [] : load('studentPackages'),
+  ],
   ['POST', /^\/progress$/, (body) => answer(body as ProgressRequest)],
   ['GET', /^\/dashboard\?/, () => load('dashboard')],
   ['GET', /^\/content-links\?/, () => load('contentLinks')],
