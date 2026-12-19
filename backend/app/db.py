@@ -1,0 +1,41 @@
+import sqlite3
+
+from app.config import get_settings
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS notes (
+    slot_id TEXT, date TEXT, text TEXT, author_id TEXT, created_at TEXT,
+    PRIMARY KEY (slot_id, date)
+);
+CREATE TABLE IF NOT EXISTS packages (
+    id TEXT PRIMARY KEY, slot_id TEXT, date TEXT, status TEXT, version INTEGER, body TEXT,
+    approved_at TEXT, acknowledged_warnings INTEGER DEFAULT 0, reject_reason TEXT
+);
+CREATE TABLE IF NOT EXISTS progress (
+    student_id TEXT, package_id TEXT, state TEXT, attempts TEXT, stuck_on TEXT, channel TEXT,
+    opened_at TEXT, updated_at TEXT,
+    PRIMARY KEY (student_id, package_id)
+);
+CREATE TABLE IF NOT EXISTS attendance_manual (
+    date TEXT, slot_id TEXT, student_id TEXT, source TEXT,
+    PRIMARY KEY (date, slot_id, student_id)
+);
+CREATE TABLE IF NOT EXISTS ai_cache (
+    key TEXT PRIMARY KEY, task TEXT, response TEXT, created_at TEXT
+);
+"""
+
+
+def get_conn() -> sqlite3.Connection:
+    conn = sqlite3.connect(get_settings().DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def init_db() -> None:
+    conn = get_conn()
+    try:
+        conn.executescript(SCHEMA)
+        conn.commit()
+    finally:
+        conn.close()
