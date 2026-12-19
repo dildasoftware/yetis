@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "CONFLICT",
+    "message": "Onaylanmış paket düzenlenemez.",
+    "details": {}
+  }
+}

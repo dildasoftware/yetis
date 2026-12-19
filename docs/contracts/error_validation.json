@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Ders notu 5 ile 280 karakter arasında olmalı.",
+    "details": {}
+  }
+}

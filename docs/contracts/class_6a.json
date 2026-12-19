@@ -1,0 +1,199 @@
+{
+  "id": "6A",
+  "grade": 6,
+  "school_name": "Demo Ortaokulu",
+  "students": [
+    {
+      "id": "S6A-01",
+      "display_name": "Ahmet Y.",
+      "class_id": "6A"
+    },
+    {
+      "id": "S6A-02",
+      "display_name": "Zeynep K.",
+      "class_id": "6A"
+    },
+    {
+      "id": "S6A-03",
+      "display_name": "Mert A.",
+      "class_id": "6A"
+    },
+    {
+      "id": "S6A-04",
+      "display_name": "Elif D.",
+      "class_id": "6A"
+    },
+    {
+      "id": "S6A-05",
+      "display_name": "Batuhan Y.",
+      "class_id": "6A"
+    },
+    {
+      "id": "S6A-06",
+      "display_name": "Ada E.",
+      "class_id": "6A"
+    },
+    {
+      "id": "S6A-07",
+      "display_name": "Alp U.",
+      "class_id": "6A"
+    },
+    {
+      "id": "S6A-08",
+      "display_name": "Asya T.",
+      "class_id": "6A"
+    },
+    {
+      "id": "S6A-09",
+      "display_name": "Baran S.",
+      "class_id": "6A"
+    },
+    {
+      "id": "S6A-10",
+      "display_name": "Beren C.",
+      "class_id": "6A"
+    },
+    {
+      "id": "S6A-11",
+      "display_name": "Cem O.",
+      "class_id": "6A"
+    },
+    {
+      "id": "S6A-12",
+      "display_name": "Defne N.",
+      "class_id": "6A"
+    },
+    {
+      "id": "S6A-13",
+      "display_name": "Deniz P.",
+      "class_id": "6A"
+    },
+    {
+      "id": "S6A-14",
+      "display_name": "Ece G.",
+      "class_id": "6A"
+    },
+    {
+      "id": "S6A-15",
+      "display_name": "Efe Ç.",
+      "class_id": "6A"
+    },
+    {
+      "id": "S6A-16",
+      "display_name": "Ekin L.",
+      "class_id": "6A"
+    },
+    {
+      "id": "S6A-17",
+      "display_name": "Emir R.",
+      "class_id": "6A"
+    },
+    {
+      "id": "S6A-18",
+      "display_name": "Gökçe V.",
+      "class_id": "6A"
+    },
+    {
+      "id": "S6A-19",
+      "display_name": "İdil H.",
+      "class_id": "6A"
+    },
+    {
+      "id": "S6A-20",
+      "display_name": "Işıl Z.",
+      "class_id": "6A"
+    },
+    {
+      "id": "S6A-21",
+      "display_name": "Kaan İ.",
+      "class_id": "6A"
+    },
+    {
+      "id": "S6A-22",
+      "display_name": "Lale M.",
+      "class_id": "6A"
+    },
+    {
+      "id": "S6A-23",
+      "display_name": "Mina Ş.",
+      "class_id": "6A"
+    },
+    {
+      "id": "S6A-24",
+      "display_name": "Nehir F.",
+      "class_id": "6A"
+    },
+    {
+      "id": "S6A-25",
+      "display_name": "Ozan B.",
+      "class_id": "6A"
+    },
+    {
+      "id": "S6A-26",
+      "display_name": "Selin A.",
+      "class_id": "6A"
+    },
+    {
+      "id": "S6A-27",
+      "display_name": "Toprak K.",
+      "class_id": "6A"
+    },
+    {
+      "id": "S6A-28",
+      "display_name": "Umut D.",
+      "class_id": "6A"
+    },
+    {
+      "id": "S6A-29",
+      "display_name": "Yağmur E.",
+      "class_id": "6A"
+    },
+    {
+      "id": "S6A-30",
+      "display_name": "Yasemin T.",
+      "class_id": "6A"
+    }
+  ],
+  "timetable": [
+    {
+      "slot_id": "MON-2-6A",
+      "day": "MON",
+      "period": 2,
+      "subject": "MATH",
+      "grade": 6,
+      "teacher_id": "TCH-MATH-1"
+    },
+    {
+      "slot_id": "TUE-3-6A",
+      "day": "TUE",
+      "period": 3,
+      "subject": "MATH",
+      "grade": 6,
+      "teacher_id": "TCH-MATH-1"
+    },
+    {
+      "slot_id": "WED-4-6A",
+      "day": "WED",
+      "period": 4,
+      "subject": "MATH",
+      "grade": 6,
+      "teacher_id": "TCH-MATH-1"
+    },
+    {
+      "slot_id": "THU-2-6A",
+      "day": "THU",
+      "period": 2,
+      "subject": "MATH",
+      "grade": 6,
+      "teacher_id": "TCH-MATH-1"
+    },
+    {
+      "slot_id": "FRI-3-6A",
+      "day": "FRI",
+      "period": 3,
+      "subject": "MATH",
+      "grade": 6,
+      "teacher_id": "TCH-MATH-1"
+    }
+  ]
+}

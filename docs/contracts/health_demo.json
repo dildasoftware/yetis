@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "mode": "DEMO",
+  "ai_ready": false,
+  "features": {
+    "tts": false,
+    "content_links": false,
+    "ladder": false,
+    "parent_absence_count": false,
+    "manual_attendance": false,
+    "warmup": false,
+    "return_plan": false,
+    "offline": false
+  }
+}

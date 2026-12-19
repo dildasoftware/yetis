@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "AI_UNAVAILABLE",
+    "message": "Yapay zekâya şu anda ulaşılamıyor. Tekrar deneyebilir veya demo moduna geçebilirsiniz.",
+    "details": {}
+  }
+}
