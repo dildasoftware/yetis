@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
 import Dashboard from './pages/Dashboard';
 import Eval from './pages/Eval';
+import Journey from './pages/Journey';
 import Home from './pages/Home';
 import NotFound from './pages/NotFound';
 import PackageReview from './pages/PackageReview';
@@ -24,6 +25,8 @@ export const routes: RouteObject[] = [
       { path: '/teacher/warmup/:class/:subject', element: <Warmup /> },
       { path: '/student/:id', element: <StudentPackages /> },
       { path: '/student/:id/package/:pid', element: <StudentPackage /> },
+      { path: '/student/:id/journey', element: <Journey /> },
+      { path: '/oyun', element: <Journey /> },
       { path: '/parent', element: <ParentMessage /> },
       { path: '/eval', element: <Eval /> },
       { path: '*', element: <NotFound /> },

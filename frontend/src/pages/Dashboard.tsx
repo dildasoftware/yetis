@@ -1,4 +1,4 @@
-import { useOutletContext } from 'react-router-dom';
+import { useSearchParams, useOutletContext } from 'react-router-dom';
 import { useState } from 'react';
 import { ParentMessagePreview } from '../components/ParentMessagePreview';
 import { getParentMessage, getClass, getDashboard } from '../api/client';
@@ -250,20 +250,39 @@ function Board({ data, students }: { data: DashboardResponse; students: Student[
   );
 }
 
-async function loadBoard() {
+async function loadBoard(date: string) {
   const [data, school] = await Promise.all([
-    getDashboard(DEMO_CLASS_ID, DEMO_DATE),
+    getDashboard(DEMO_CLASS_ID, date),
     getClass(DEMO_CLASS_ID),
   ]);
   return { data, students: school.students };
 }
 
 export default function Dashboard() {
-  const { state, retry } = useApi(loadBoard, [DEMO_DATE]);
+  const [params, setParams] = useSearchParams();
+  const raw = params.get('date') ?? '';
+  const parsed = new Date(raw + 'T12:00:00Z');
+  const date =
+    /^\d{4}-\d{2}-\d{2}$/.test(raw) &&
+    !Number.isNaN(parsed.valueOf()) &&
+    parsed.toISOString().startsWith(raw + 'T')
+      ? raw
+      : DEMO_DATE;
+  const { state, retry } = useApi(() => loadBoard(date), [date]);
   return (
     <div className={styles.page}>
+      <label>
+        {strings.journey.lessonDate}{' '}
+        <input
+          type="date"
+          value={date}
+          onChange={(e) => {
+            if (e.target.value) setParams({ date: e.target.value });
+          }}
+        />
+      </label>
       <header className={styles.hero}>
-        <p className={styles.date}>{d.date(formatLongDate(DEMO_DATE))}</p>
+        <p className={styles.date}>{d.date(formatLongDate(date))}</p>
         <h1 className={styles.title}>{d.title}</h1>
         <p className={styles.lead}>{d.lead}</p>
       </header>

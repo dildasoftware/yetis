@@ -34,6 +34,8 @@ export function ParentMessagePreview({ message }: ParentMessagePreviewProps) {
         </div>
         <p className={styles.note}>{copy.previewOnly}</p>
         <p className={styles.note}>{copy.schoolNote}</p>
+        <a href={'sms:?body=' + encodeURIComponent(message.text)}>{strings.journey.sms}</a>
+        <p className={styles.note}>{strings.journey.smsNote}</p>
       </figcaption>
     </figure>
   );

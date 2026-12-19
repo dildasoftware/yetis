@@ -2,6 +2,7 @@ import json
 from datetime import UTC, date, datetime
 
 from app import seed
+from app.config import get_settings
 from app.db import get_conn
 from app.errors import NotFoundError, ValidationFailedError
 from app.schemas.common import ProgressState
@@ -181,8 +182,15 @@ def student_packages(
         if is_over_threshold(student_id, date.fromisoformat(pkg.date), source=active_source):
             continue
         progress = load_progress(student_id, pkg.id)
+        journey = {}
+        if get_settings().FEATURE_JOURNEY:
+            attempts = progress.attempts if progress else {}
+            journey["solved_question_ids"] = [
+                q.id for q in pkg.questions if _is_solved(attempts, q.id)
+            ]
         cards.append(
             StudentPackageCard(
+                **journey,
                 package_id=pkg.id,
                 slot_id=pkg.slot_id,
                 date=pkg.date,

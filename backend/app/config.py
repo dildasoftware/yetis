@@ -31,6 +31,7 @@ class Settings(BaseSettings):
     VERY_SIMPLE_MAX_AVG_SENTENCE_WORDS: int = 10
     VERY_SIMPLE_MAX_SENTENCE_WORDS: int = 20
 
+    FEATURE_JOURNEY: bool = False
     FEATURE_TTS: bool = False
     FEATURE_CONTENT_LINKS: bool = False
     FEATURE_LADDER: bool = False

@@ -5,7 +5,7 @@ import { DEMO_CLASS_ID } from '../lib/demo';
 import { strings } from '../lib/strings';
 import styles from '../pages/TeacherToday.module.css';
 const weekdays = ['MON', 'TUE', 'WED', 'THU', 'FRI'];
-export function WeekSchedule() {
+export function WeekSchedule({ date }: { date: string }) {
   const { state } = useApi(() => getClass(DEMO_CLASS_ID), []);
   if (state.status !== 'ready') return null;
   const slots = state.data.timetable;
@@ -44,7 +44,9 @@ export function WeekSchedule() {
           ))}
         </tbody>
       </table>
-      <Link to="/teacher/dashboard">{strings.design.board} →</Link>
+      <Link to={'/teacher/dashboard?date=' + encodeURIComponent(date)}>
+        {strings.design.board} →
+      </Link>
     </aside>
   );
 }

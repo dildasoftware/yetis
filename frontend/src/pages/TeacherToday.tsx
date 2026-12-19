@@ -110,16 +110,16 @@ function TodayContent({ data }: { data: MissedResponse }) {
             <LessonSlotRow key={slot.slot_id} slot={slot} date={data.date} />
           ))}
         </section>
-        <WeekSchedule />
+        <WeekSchedule date={data.date} />
       </div>
     </>
   );
 }
 
-function TodayHeader({ data }: { data?: MissedResponse }) {
+function TodayHeader({ data, date }: { data?: MissedResponse; date: string }) {
   return (
     <header className={styles.hero}>
-      <p className={styles.date}>{formatLongDate(DEMO_DATE)}</p>
+      <p className={styles.date}>{formatLongDate(date)}</p>
       <h1 className={styles.title}>
         {data && data.slots.length ? (
           <>
@@ -142,17 +142,28 @@ function Lessons({ initial }: { initial: MissedResponse }) {
   const flags = useOutletContext<Record<string, boolean>>();
   return (
     <>
-      <TodayHeader data={data} />
+      <TodayHeader data={data} date={data.date} />
       {flags?.manual_attendance && <AttendancePanel data={data} onChange={setData} />}
       <TodayContent data={data} />
     </>
   );
 }
 export default function TeacherToday() {
-  const { state, retry } = useApi(() => getMissed(DEMO_CLASS_ID, DEMO_DATE), [DEMO_DATE]);
+  const [date, setDate] = useState(DEMO_DATE);
+  const { state, retry } = useApi(() => getMissed(DEMO_CLASS_ID, date), [date]);
   return (
     <div className={styles.page}>
-      {state.status !== 'ready' && <TodayHeader />}
+      <label>
+        {strings.journey.lessonDate}{' '}
+        <input
+          type="date"
+          value={date}
+          onChange={(e) => {
+            if (e.target.value) setDate(e.target.value);
+          }}
+        />
+      </label>
+      {state.status !== 'ready' && <TodayHeader date={date} />}
       {state.status === 'loading' ? <LoadingState /> : null}
       {state.status === 'error' ? <ErrorState error={state.error} onRetry={retry} /> : null}
       {state.status === 'ready' ? <Lessons initial={state.data} /> : null}
