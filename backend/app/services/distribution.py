@@ -1,14 +1,18 @@
-from app import seed
-from app.errors import NotFoundError
-from app.schemas.common import Subject
-from app.schemas.progress import ParentMessage
-from app.services import packages
-from app.services.catalog import weekly_topic
+from datetime import date
 
-# Tek SMS önizlemesi; F26 (T-30) gün sayısını eklerken de bu sınır korunur.
-MAX_PARENT_MESSAGE_CHARS = 300
+from app import seed
+from app.config import get_settings
+from app.errors import NotFoundError
+from app.schemas.common import Day, Subject
+from app.schemas.progress import ParentMessage
+from app.schemas.school import LessonSlot
+from app.services import packages
+from app.services.attendance import AttendanceSource, absent_streak
+from app.services.catalog import weekly_topic
+from app.services.parent_templates import MAX_PARENT_MESSAGE_CHARS, render_f26_message
 
 SUBJECT_NAMES: dict[Subject, str] = {"MATH": "matematik", "SCI": "fen bilimleri"}
+_WEEKDAY_TO_DAY: dict[int, Day] = {0: "MON", 1: "TUE", 2: "WED", 3: "THU", 4: "FRI"}
 
 # Devamsızlığın nedeni sorulmaz ve veli suçlanmaz; metin yalnız ne kaçırıldığını ve paketin
 # nereden alınacağını söyler (uygulama, okul bilgisayarı, basılı kâğıt).
@@ -42,18 +46,101 @@ def render_parent_text(subject: Subject, topic: str) -> str:
     return TEMPLATE.format(subject=subject_name, topic=fitted)
 
 
-def parent_message(package_id: str, student_id: str) -> ParentMessage:
+def count_absent_days_in_month(
+    student_id: str,
+    on_date: date,
+    source: AttendanceSource | None = None,
+) -> int:
+    """Öğrencinin `on_date` ayının başına kadar en az bir ders kaçırdığı farklı gün sayısı."""
+    active_source = source or AttendanceSource()
+    count = 0
+    for iso in active_source.absent_dates_for_student(student_id):
+        parsed = date.fromisoformat(iso)
+        if parsed.year == on_date.year and parsed.month == on_date.month and parsed <= on_date:
+            count += 1
+    return count
+
+
+def _missed_topics_in_month(
+    student_id: str,
+    on_date: date,
+    source: AttendanceSource,
+) -> list[tuple[str, Subject]]:
+    slots_by_day: dict[Day, list[LessonSlot]] = {}
+    for slot in seed.load_timetable():
+        slots_by_day.setdefault(slot.day, []).append(slot)
+
+    month_dates = sorted(
+        iso
+        for iso in source.absent_dates_for_student(student_id)
+        if (parsed := date.fromisoformat(iso)).year == on_date.year
+        and parsed.month == on_date.month
+        and parsed <= on_date
+    )
+
+    topics: list[tuple[str, Subject]] = []
+    for d_iso in month_dates:
+        day_code = _WEEKDAY_TO_DAY.get(date.fromisoformat(d_iso).weekday())
+        if day_code is None:
+            continue
+        for slot in slots_by_day.get(day_code, []):
+            if student_id not in source.absent_ids_for_slot(slot.slot_id, d_iso):
+                continue
+            topic = weekly_topic(slot.grade, slot.subject, d_iso).strip()
+            if topic:
+                topics.append((topic, slot.subject))
+    return topics
+
+
+def parent_message(
+    package_id: str,
+    student_id: str,
+    source: AttendanceSource | None = None,
+) -> ParentMessage:
     """Öğretmen inceleme ekranındaki veli SMS önizlemesi; gönderim yapılmaz."""
     pkg = packages.get(package_id)
     school_class = seed.load_class()
-    if school_class is None or all(s.id != student_id for s in school_class.students):
+    student = (
+        next((s for s in school_class.students if s.id == student_id), None)
+        if school_class is not None
+        else None
+    )
+    if student is None:
         raise NotFoundError("Öğrenci bulunamadı.", {"student_id": student_id})
 
-    text = render_parent_text(pkg.subject, weekly_topic(pkg.grade, pkg.subject, pkg.date))
+    settings = get_settings()
+    if not settings.FEATURE_PARENT_ABSENCE_COUNT:
+        text = render_parent_text(pkg.subject, weekly_topic(pkg.grade, pkg.subject, pkg.date))
+        return ParentMessage(
+            student_id=student_id,
+            package_id=package_id,
+            text=text,
+            char_count=len(text),
+            absent_days_this_month=None,
+        )
+
+    active_source = source or AttendanceSource()
+    pkg_date = date.fromisoformat(pkg.date)
+    monthly_days = count_absent_days_in_month(student_id, pkg_date, source=active_source)
+    topics = _missed_topics_in_month(student_id, pkg_date, active_source)
+    if not topics:
+        fallback_topic = weekly_topic(pkg.grade, pkg.subject, pkg.date).strip()
+        topics = [(fallback_topic, pkg.subject)] if fallback_topic else []
+
+    is_guidance = (
+        absent_streak(student_id, pkg_date, source=active_source)
+        >= settings.GUIDANCE_THRESHOLD_DAYS
+    )
+    text = render_f26_message(
+        student.display_name,
+        monthly_days,
+        topics,
+        is_guidance=is_guidance,
+    )
     return ParentMessage(
         student_id=student_id,
         package_id=package_id,
         text=text,
         char_count=len(text),
-        absent_days_this_month=None,
+        absent_days_this_month=monthly_days,
     )
