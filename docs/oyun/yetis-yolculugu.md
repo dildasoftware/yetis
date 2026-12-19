@@ -4,6 +4,9 @@ Durum: Tasarım onaylı (Dilara, 19 Ara). Kodu P0 `main`'e girip `v0.2-mvp` etik
 yazılır (`AGENTS.md` 6a). Bayrak: `FEATURE_JOURNEY` (varsayılan 0). Bayrak kapalıyken öğrenci
 ekranı bugünkü gibi çalışır; bunu test et.
 
+## Görsel taslak
+`docs/oyun/taslak-3b.html` tarayıcıda açılan, oynanabilir 3B taslaktır (Three.js 0.170, CDN). Ürün kodu değildir; G-3..G-6 için görsel ve davranış referansıdır. Sahne, ışık, gezegen üretimi, roket uçuşu ve eve dönüş buradaki gibi olmalı.
+
 ## 1. Fikir
 Kaçırılan her ders saati bir gezegen. Çocuk o dersin telafi paketini çözdükçe roketi gezegene
 yaklaşır, paket bitince gezegen "kurtarılır" ve haritada yanar. Bütün kaçırılan dersler bitince
