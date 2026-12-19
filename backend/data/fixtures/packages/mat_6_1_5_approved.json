@@ -1,0 +1,76 @@
+{
+  "id": "PKG-2026-12-10-THU-3-6A",
+  "slot_id": "THU-3-6A",
+  "date": "2026-12-10",
+  "subject": "MATH",
+  "grade": 6,
+  "match": {
+    "outcome_id": "MAT.6.1.5",
+    "confidence": "high",
+    "evidence_quote": "basamak değerlerini kesirlerden",
+    "is_estimated": false
+  },
+  "reading_level": "simple",
+  "summary": "Virgülden sonraki ilk basamak onda birler basamağıdır. İkinci basamak yüzde birler basamağıdır. Üçüncü basamak binde birler basamağıdır. Bir ondalık sayıyı paydası 10, 100 ve 1000 olan kesirlerin toplamı şeklinde yazabiliriz. Örneğin 1,35 sayısı 1 + 3/10 + 5/100 şeklinde çözümlenir. Bu gösterim basamakların değerini açıkça görmeyi sağlar.",
+  "questions": [
+    {
+      "id": "Q1",
+      "type": "choice",
+      "text": "2,45 ondalık gösterimindeki 4 rakamının basamak değeri nedir?",
+      "choices": ["4/10", "4/100", "4/1000", "40/10"],
+      "answer_index": 0,
+      "hint": "4 rakamının virgülden sonra kaçıncı sırada olduğuna bak.",
+      "steps": [
+        "4 rakamı virgülden sonraki ilk basamaktadır.",
+        "İlk basamak onda birler basamağıdır.",
+        "Bu yüzden değeri 4/10 olur."
+      ]
+    },
+    {
+      "id": "Q2",
+      "type": "choice",
+      "text": "3 + 7/10 + 2/100 toplamının ondalık gösterimi hangisidir?",
+      "choices": ["3,072", "3,72", "3,27", "37,2"],
+      "answer_index": 1,
+      "hint": "7'yi onda birlere, 2'yi yüzde birlere yerleştir.",
+      "steps": [
+        "Tam kısım 3'tür.",
+        "Onda birler basamağı 7, yüzde birler basamağı 2 olur.",
+        "Ondalık gösterim 3,72'dir."
+      ]
+    },
+    {
+      "id": "Q3",
+      "type": "choice",
+      "text": "0,68 sayısı kesirlerin toplamı olarak nasıl yazılır?",
+      "choices": [
+        "6/100 + 8/10",
+        "6/10 + 8/1000",
+        "6/10 + 8/100",
+        "60/10 + 8/100"
+      ],
+      "answer_index": 2,
+      "hint": "6 onda birlerde, 8 ise yüzde birlerde yer alır.",
+      "steps": [
+        "6 rakamı 6/10 değerindedir.",
+        "8 rakamı 8/100 değerindedir.",
+        "Toplam 6/10 + 8/100 olur."
+      ]
+    }
+  ],
+  "content_link_ids": [],
+  "status": "approved",
+  "version": 1,
+  "quality": {
+    "verdict": "PASS",
+    "mode": "DEMO",
+    "checks": [
+      { "id": "ANSWER", "status": "PASS", "findings": [] },
+      { "id": "OUTCOME", "status": "PASS", "findings": [] },
+      { "id": "ACCESS", "status": "PASS", "findings": [] },
+      { "id": "LANGUAGE", "status": "PASS", "findings": [] },
+      { "id": "VISUAL", "status": "PASS", "findings": [] }
+    ],
+    "checked_at": "2026-12-10T12:00:00+03:00"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "id": "PKG-2026-12-11-FRI-2-6A",
+  "slot_id": "FRI-2-6A",
+  "date": "2026-12-11",
+  "subject": "MATH",
+  "grade": 6,
+  "match": {
+    "outcome_id": "MAT.6.1.1",
+    "confidence": "high",
+    "evidence_quote": "çarpanları ve katları",
+    "is_estimated": false
+  },
+  "reading_level": "simple",
+  "summary": "Bir doğal sayıyı kalansız bölen her sayı onun çarpanıdır. Çarpan bulmak ile bölen bulmak aynı anlama gelir. Bir sayının sayma sayıları ile çarpımı ise onun katlarını verir. Örneğin 12 sayısının çarpanları 1, 2, 3, 4, 6 ve 12'dir. 12'nin katları 12, 24, 36 diye devam eder. Alanı 12 birimkare olan bir dikdörtgenin kenarları 3 ve 4 birim olabilir.",
+  "questions": [
+    {
+      "id": "Q1",
+      "type": "choice",
+      "text": "18 sayısının çarpanlarından biri hangisidir?",
+      "choices": ["4", "6", "7", "8"],
+      "answer_index": 1,
+      "hint": "18'i kalansız bölen sayıyı bul.",
+      "steps": [
+        "18 sayısını seçeneklere bölmeyi dene.",
+        "18 ÷ 6 = 3 ve kalan 0'dır.",
+        "Bu yüzden 6, 18'in bir çarpanıdır."
+      ]
+    },
+    {
+      "id": "Q2",
+      "type": "choice",
+      "text": "Hangi sayı 12'nin bir katıdır?",
+      "choices": ["30", "42", "48", "54"],
+      "answer_index": 2,
+      "hint": "12'şer ritmik sayma yap.",
+      "steps": [
+        "12'nin katları 12, 24, 36, 48 şeklindedir.",
+        "12 × 4 = 48.",
+        "Bu yüzden 48 sayısı 12'nin bir katıdır."
+      ]
+    },
+    {
+      "id": "Q3",
+      "type": "choice",
+      "text": "Alanı 24 birimkare olan bir dikdörtgenin kenar uzunlukları doğal sayıdır. Hangisi bu kenarlardan biri olamaz?",
+      "choices": ["3", "5", "6", "8"],
+      "answer_index": 1,
+      "hint": "Seçeneklerden hangisi 24'ü kalansız bölmez?",
+      "steps": [
+        "24 = 3 × 8 ve 24 = 6 × 4.",
+        "24 sayısı 5'e kalansız bölünmez.",
+        "Bu yüzden kenar uzunluğu 5 olamaz."
+      ]
+    }
+  ],
+  "content_link_ids": [],
+  "status": "approved",
+  "version": 1,
+  "quality": {
+    "verdict": "PASS",
+    "mode": "DEMO",
+    "checks": [
+      { "id": "ANSWER", "status": "PASS", "findings": [] },
+      { "id": "OUTCOME", "status": "PASS", "findings": [] },
+      { "id": "ACCESS", "status": "PASS", "findings": [] },
+      { "id": "LANGUAGE", "status": "PASS", "findings": [] },
+      { "id": "VISUAL", "status": "PASS", "findings": [] }
+    ],
+    "checked_at": "2026-12-11T12:00:00+03:00"
+  }
+}

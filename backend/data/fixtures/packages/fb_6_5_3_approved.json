@@ -1,0 +1,76 @@
+{
+  "id": "PKG-2026-12-10-THU-5-6A",
+  "slot_id": "THU-5-6A",
+  "date": "2026-12-10",
+  "subject": "SCI",
+  "grade": 6,
+  "match": {
+    "outcome_id": "FB.6.5.3",
+    "confidence": "high",
+    "evidence_quote": "Yoğunluk hesabı",
+    "is_estimated": false
+  },
+  "reading_level": "simple",
+  "summary": "Yoğunluk bir maddenin kütlesinin hacmine bölünmesiyle bulunur. Kütle gram (g) ile ölçülür. Hacim santimetreküp (cm³) ile ölçülür. Aynı sıcaklıktaki saf maddeler için yoğunluk ayırt edici bir özelliktir. Örneğin kütlesi 60 g ve hacmi 20 cm³ olan bir cismin yoğunluğu 3 g/cm³ olur. Miktar değişse de aynı saf maddenin yoğunluğu değişmez.",
+  "questions": [
+    {
+      "id": "Q1",
+      "type": "choice",
+      "text": "Kütlesi 120 g ve hacmi 30 cm³ olan bir maddenin yoğunluğu kaç g/cm³ olur?",
+      "choices": ["2", "3", "4", "6"],
+      "answer_index": 2,
+      "hint": "Kütleyi hacme böl.",
+      "steps": [
+        "Yoğunluk = Kütle ÷ Hacim.",
+        "120 ÷ 30 = 4.",
+        "Yoğunluk 4 g/cm³ olur."
+      ]
+    },
+    {
+      "id": "Q2",
+      "type": "choice",
+      "text": "Aynı sıcaklıktaki iki saf sıvının yoğunlukları farklıysa hangisi doğrudur?",
+      "choices": [
+        "Bu iki sıvı farklı cins maddelerdir",
+        "Kütleleri her zaman eşittir",
+        "Hacimleri her zaman eşittir",
+        "Aynı maddenin farklı miktarlarıdır"
+      ],
+      "answer_index": 0,
+      "hint": "Yoğunluğun ayırt edici bir özellik olduğunu düşün.",
+      "steps": [
+        "Aynı cins saf maddelerin yoğunlukları aynıdır.",
+        "Yoğunluklar farklıysa maddeler aynı cins olamaz.",
+        "Bu yüzden iki sıvı farklı cins maddelerdir."
+      ]
+    },
+    {
+      "id": "Q3",
+      "type": "choice",
+      "text": "Hacmi 50 cm³ olan saf bir maddenin yoğunluğu 2 g/cm³ ise kütlesi kaç gramdır?",
+      "choices": ["25", "52", "100", "200"],
+      "answer_index": 2,
+      "hint": "Kütleyi bulmak için yoğunluk ile hacmi çarp.",
+      "steps": [
+        "Kütle = Yoğunluk × Hacim.",
+        "2 × 50 = 100.",
+        "Kütle 100 gramdır."
+      ]
+    }
+  ],
+  "content_link_ids": [],
+  "status": "approved",
+  "version": 1,
+  "quality": {
+    "verdict": "PASS",
+    "mode": "DEMO",
+    "checks": [
+      { "id": "ANSWER", "status": "PASS", "findings": [] },
+      { "id": "OUTCOME", "status": "PASS", "findings": [] },
+      { "id": "ACCESS", "status": "PASS", "findings": [] },
+      { "id": "LANGUAGE", "status": "PASS", "findings": [] },
+      { "id": "VISUAL", "status": "PASS", "findings": [] }
+    ],
+    "checked_at": "2026-12-10T12:00:00+03:00"
+  }
+}

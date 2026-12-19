@@ -1,0 +1,81 @@
+{
+  "id": "PKG-2026-12-08-TUE-3-6A",
+  "slot_id": "TUE-3-6A",
+  "date": "2026-12-08",
+  "subject": "SCI",
+  "grade": 6,
+  "match": {
+    "outcome_id": "FB.6.4.1",
+    "confidence": "high",
+    "evidence_quote": "Düzgün ve dağınık yansıma",
+    "is_estimated": false
+  },
+  "reading_level": "simple",
+  "summary": "Işık ışınları farklı yüzeylerden farklı şekillerde yansır. Düz ve pürüzsüz yüzeylerde paralel gelen ışınlar paralel yansır. Buna düzgün yansıma denir. Pürüzlü yüzeylerde ise paralel gelen ışınlar her yöne dağılır. Buna dağınık yansıma denir. Örneğin düz alüminyum folyo net görüntü oluşturur. Buruşturulmuş alüminyum folyo ise ışığı dağınık yansıtır.",
+  "questions": [
+    {
+      "id": "Q1",
+      "type": "choice",
+      "text": "Düzgün bir aynaya gönderilen paralel ışık ışınları nasıl yansır?",
+      "choices": [
+        "Her yöne dağılarak",
+        "Birbirine paralel olarak",
+        "Hiç yansımadan",
+        "Tamamen soğurularak"
+      ],
+      "answer_index": 1,
+      "hint": "Düzgün yansıma tanımını hatırla.",
+      "steps": [
+        "Ayna düz ve pürüzsüz bir yüzeydir.",
+        "Pürüzsüz yüzeyde düzgün yansıma olur.",
+        "Paralel ışınlar yine paralel yansır."
+      ]
+    },
+    {
+      "id": "Q2",
+      "type": "choice",
+      "text": "Buruşturulmuş alüminyum folyo yüzeyinde hangi tür yansıma olur?",
+      "choices": ["Düzgün yansıma", "Dağınık yansıma", "Kırılma", "Soğurma"],
+      "answer_index": 1,
+      "hint": "Buruşturulmuş yüzey düz mü pürüzlü mü?",
+      "steps": [
+        "Buruşturulmuş folyo pürüzlü bir yüzeydir.",
+        "Pürüzlü yüzeyler ışığı her yöne dağıtır.",
+        "Bu yüzden dağınık yansıma olur."
+      ]
+    },
+    {
+      "id": "Q3",
+      "type": "choice",
+      "text": "Aşağıdaki yüzeylerin hangisinde düzgün yansıma gerçekleşir?",
+      "choices": [
+        "Durgun su yüzeyi",
+        "Buruşturulmuş kâğıt",
+        "Pürüzlü taş duvar",
+        "Kuru toprak zemin"
+      ],
+      "answer_index": 0,
+      "hint": "Pürüzsüz ve düz olan yüzeyi bul.",
+      "steps": [
+        "Kâğıt, taş duvar ve toprak pürüzlüdür.",
+        "Durgun su yüzeyi pürüzsüzdür.",
+        "Bu yüzden durgun suda düzgün yansıma olur."
+      ]
+    }
+  ],
+  "content_link_ids": [],
+  "status": "approved",
+  "version": 1,
+  "quality": {
+    "verdict": "PASS",
+    "mode": "DEMO",
+    "checks": [
+      { "id": "ANSWER", "status": "PASS", "findings": [] },
+      { "id": "OUTCOME", "status": "PASS", "findings": [] },
+      { "id": "ACCESS", "status": "PASS", "findings": [] },
+      { "id": "LANGUAGE", "status": "PASS", "findings": [] },
+      { "id": "VISUAL", "status": "PASS", "findings": [] }
+    ],
+    "checked_at": "2026-12-08T12:00:00+03:00"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "summary": "Bazı maddeler elektriği iletir. Bu maddelere iletken madde denir. Bakır, demir ve alüminyum iletkendir. Bazı maddeler ise elektriği iletmez. Bu maddelere yalıtkan madde denir. Plastik, tahta, cam ve kauçuk yalıtkandır. Örneğin bir devrede bakır tel kullanıldığında ampul ışık verir. Plastik kaşık konulduğunda ampul ışık vermez. Elektrik kablolarının dışı güvenlik için plastikle kaplanır.",
+  "questions": [
+    {
+      "id": "Q1",
+      "type": "choice",
+      "text": "Aşağıdaki maddelerden hangisi elektriği ileten bir maddedir?",
+      "choices": ["Plastik kaşık", "Tahta cetvel", "Bakır tel", "Cam bardak"],
+      "answer_index": 2,
+      "hint": "Hangi madde bir metal örneğidir?",
+      "steps": [
+        "Plastik, tahta ve cam yalıtkandır.",
+        "Bakır bir metaldir ve elektriği iletir.",
+        "Doğru cevap bakır teldir."
+      ]
+    },
+    {
+      "id": "Q2",
+      "type": "choice",
+      "text": "Elektrik kablolarının dışı neden plastik ile kaplanır?",
+      "choices": [
+        "Kabloyu daha ağır yapmak için",
+        "Güvenlik için elektriği yalıtmak amacıyla",
+        "Elektriği daha hızlı iletmek için",
+        "Kabloyu daha parlak yapmak için"
+      ],
+      "answer_index": 1,
+      "hint": "Plastiğin iletken mi yalıtkan mı olduğunu düşün.",
+      "steps": [
+        "Plastik yalıtkan bir maddedir.",
+        "Elektriğin dışarı çıkmasını önler.",
+        "Bu yüzden güvenlik amacıyla kullanılır."
+      ]
+    },
+    {
+      "id": "Q3",
+      "type": "choice",
+      "text": "Bir basit devrede boşluk arasına hangi madde konursa ampul ışık vermez?",
+      "choices": ["Demir çivi", "Alüminyum folyo", "Bakır para", "Kauçuk silgi"],
+      "answer_index": 3,
+      "hint": "Yalıtkan olan maddeyi seç.",
+      "steps": [
+        "Demir, alüminyum ve bakır iletkendir.",
+        "Kauçuk elektriği iletmez.",
+        "Bu yüzden kauçuk silgi konursa ampul yanmaz."
+      ]
+    }
+  ]
+}

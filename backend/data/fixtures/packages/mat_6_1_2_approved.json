@@ -1,0 +1,71 @@
+{
+  "id": "PKG-2026-12-14-MON-2-6A",
+  "slot_id": "MON-2-6A",
+  "date": "2026-12-14",
+  "subject": "MATH",
+  "grade": 6,
+  "match": {
+    "outcome_id": "MAT.6.1.2",
+    "confidence": "high",
+    "evidence_quote": "3 ile bölünebilme",
+    "is_estimated": false
+  },
+  "reading_level": "simple",
+  "summary": "Bir sayının rakamlarını topla. Toplam 3 ile tam bölünüyorsa sayı da 3 ile tam bölünür. Aynı yöntemi 9 için de kullan. Örneğin 126'nın rakamları toplamı 9'dur. Bu yüzden 126 hem 3 ile hem 9 ile tam bölünür. 126 liralık bir market fişi üç kişi arasında eşit paylaşılırsa kişi başına 42 lira düşer.",
+  "questions": [
+    {
+      "id": "Q1",
+      "type": "choice",
+      "text": "Hangi sayı 3 ile tam bölünür?",
+      "choices": ["214", "315", "422", "106"],
+      "answer_index": 1,
+      "hint": "Her sayının rakamlarını topla.",
+      "steps": [
+        "3 + 1 + 5 = 9.",
+        "9, 3 ile tam bölünür.",
+        "Bu yüzden 315 sayısı 3 ile tam bölünür."
+      ]
+    },
+    {
+      "id": "Q2",
+      "type": "choice",
+      "text": "Hangi market fişindeki tutar üç kişi arasında tam lira olarak eşit paylaşılır?",
+      "choices": ["124 TL", "152 TL", "126 TL", "205 TL"],
+      "answer_index": 2,
+      "hint": "Her fişteki tutarın rakamlarını topla. Hangi toplam 3 ile tam bölünür?",
+      "steps": [
+        "126'nın rakamlarını topla: 1 + 2 + 6 = 9.",
+        "9, 3 ile tam bölünür.",
+        "126 ÷ 3 = 42. Her kişiye 42 TL düşer."
+      ]
+    },
+    {
+      "id": "Q3",
+      "type": "choice",
+      "text": "Hangi sayı 9 ile tam bölünür?",
+      "choices": ["243", "245", "251", "256"],
+      "answer_index": 0,
+      "hint": "Her seçenekte rakamların toplamına bak. Toplam 9'un katı mı?",
+      "steps": [
+        "243'ün rakamlarını topla: 2 + 4 + 3 = 9.",
+        "9, 9 ile tam bölünür.",
+        "Bu yüzden 243 sayısı 9 ile tam bölünür."
+      ]
+    }
+  ],
+  "content_link_ids": [],
+  "status": "approved",
+  "version": 1,
+  "quality": {
+    "verdict": "PASS",
+    "mode": "DEMO",
+    "checks": [
+      { "id": "ANSWER", "status": "PASS", "findings": [] },
+      { "id": "OUTCOME", "status": "PASS", "findings": [] },
+      { "id": "ACCESS", "status": "PASS", "findings": [] },
+      { "id": "LANGUAGE", "status": "PASS", "findings": [] },
+      { "id": "VISUAL", "status": "PASS", "findings": [] }
+    ],
+    "checked_at": "2026-12-14T12:00:00+03:00"
+  }
+}

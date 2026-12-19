@@ -1,0 +1,207 @@
+{
+  "version": "1.0",
+  "task_id": "T-23",
+  "description": "Yetiş demo modu için şema doğrulamalı ve resmi 6. sınıf Türkiye Yüzyılı Maarif Modeli PDF'lerine dayalı çevrimdışı yapay zekâ kayıtları ve hazır onaylı demo paketleri.",
+  "records": [
+    {
+      "task": "match_outcome",
+      "prompt_name": "match_outcome",
+      "outcome_id": "MAT.6.1.2",
+      "subject": "MATH",
+      "note_text": "3 ile bölünebilme, rakamları toplama yöntemi, market fişi örneği.",
+      "source_pdf": "Ortaokul Matematik Dersi 6.Sınıf 1.Tema_ Sayılar Ve Nicelikler (1) Teması - Türkiye Yüzyılı Maarif Modeli.pdf",
+      "source_url": "https://tymm.meb.gov.tr/ortaokul-matematik-dersi/unite/456",
+      "source_page": 2,
+      "file": "records/mat_6_1_2_match_outcome.json"
+    },
+    {
+      "task": "generate_package",
+      "prompt_name": "generate_package",
+      "outcome_id": "MAT.6.1.2",
+      "subject": "MATH",
+      "note_text": "3 ile bölünebilme, rakamları toplama yöntemi, market fişi örneği.",
+      "reading_level": "simple",
+      "source_pdf": "Ortaokul Matematik Dersi 6.Sınıf 1.Tema_ Sayılar Ve Nicelikler (1) Teması - Türkiye Yüzyılı Maarif Modeli.pdf",
+      "source_url": "https://tymm.meb.gov.tr/ortaokul-matematik-dersi/unite/456",
+      "source_page": 2,
+      "file": "records/mat_6_1_2_generate_package.json"
+    },
+    {
+      "task": "topic_check",
+      "prompt_name": "topic_check",
+      "outcome_id": "MAT.6.1.2",
+      "subject": "MATH",
+      "source_pdf": "Ortaokul Matematik Dersi 6.Sınıf 1.Tema_ Sayılar Ve Nicelikler (1) Teması - Türkiye Yüzyılı Maarif Modeli.pdf",
+      "source_url": "https://tymm.meb.gov.tr/ortaokul-matematik-dersi/unite/456",
+      "source_page": 2,
+      "file": "records/mat_6_1_2_topic_check.json"
+    },
+    {
+      "task": "solve_question",
+      "prompt_name": "solve_question",
+      "outcome_id": "MAT.6.1.2",
+      "question_id": "Q1",
+      "subject": "MATH",
+      "source_pdf": "Ortaokul Matematik Dersi 6.Sınıf 1.Tema_ Sayılar Ve Nicelikler (1) Teması - Türkiye Yüzyılı Maarif Modeli.pdf",
+      "source_url": "https://tymm.meb.gov.tr/ortaokul-matematik-dersi/unite/456",
+      "source_page": 2,
+      "file": "records/mat_6_1_2_solve_q1.json"
+    },
+    {
+      "task": "solve_question",
+      "prompt_name": "solve_question",
+      "outcome_id": "MAT.6.1.2",
+      "question_id": "Q2",
+      "subject": "MATH",
+      "source_pdf": "Ortaokul Matematik Dersi 6.Sınıf 1.Tema_ Sayılar Ve Nicelikler (1) Teması - Türkiye Yüzyılı Maarif Modeli.pdf",
+      "source_url": "https://tymm.meb.gov.tr/ortaokul-matematik-dersi/unite/456",
+      "source_page": 2,
+      "file": "records/mat_6_1_2_solve_q2.json"
+    },
+    {
+      "task": "solve_question",
+      "prompt_name": "solve_question",
+      "outcome_id": "MAT.6.1.2",
+      "question_id": "Q3",
+      "subject": "MATH",
+      "source_pdf": "Ortaokul Matematik Dersi 6.Sınıf 1.Tema_ Sayılar Ve Nicelikler (1) Teması - Türkiye Yüzyılı Maarif Modeli.pdf",
+      "source_url": "https://tymm.meb.gov.tr/ortaokul-matematik-dersi/unite/456",
+      "source_page": 2,
+      "file": "records/mat_6_1_2_solve_q3.json"
+    },
+    {
+      "task": "match_outcome",
+      "prompt_name": "match_outcome",
+      "outcome_id": "FB.6.6.1",
+      "subject": "SCI",
+      "note_text": "İletken ve yalıtkan maddeler, basit devre gözlemi ve kabloların plastik kaplanması.",
+      "source_pdf": "Fen Bilimleri Dersi 6.Sınıf 6. Ünite_ Elektriğin İletimi Ve Direnç Teması - Türkiye Yüzyılı Maarif Modeli.pdf",
+      "source_url": "https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/414",
+      "source_page": 1,
+      "file": "records/fb_6_6_1_match_outcome.json"
+    },
+    {
+      "task": "generate_package",
+      "prompt_name": "generate_package",
+      "outcome_id": "FB.6.6.1",
+      "subject": "SCI",
+      "note_text": "İletken ve yalıtkan maddeler, basit devre gözlemi ve kabloların plastik kaplanması.",
+      "reading_level": "simple",
+      "source_pdf": "Fen Bilimleri Dersi 6.Sınıf 6. Ünite_ Elektriğin İletimi Ve Direnç Teması - Türkiye Yüzyılı Maarif Modeli.pdf",
+      "source_url": "https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/414",
+      "source_page": 1,
+      "file": "records/fb_6_6_1_generate_package.json"
+    },
+    {
+      "task": "topic_check",
+      "prompt_name": "topic_check",
+      "outcome_id": "FB.6.6.1",
+      "subject": "SCI",
+      "source_pdf": "Fen Bilimleri Dersi 6.Sınıf 6. Ünite_ Elektriğin İletimi Ve Direnç Teması - Türkiye Yüzyılı Maarif Modeli.pdf",
+      "source_url": "https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/414",
+      "source_page": 1,
+      "file": "records/fb_6_6_1_topic_check.json"
+    },
+    {
+      "task": "solve_question",
+      "prompt_name": "solve_question",
+      "outcome_id": "FB.6.6.1",
+      "question_id": "Q1",
+      "subject": "SCI",
+      "source_pdf": "Fen Bilimleri Dersi 6.Sınıf 6. Ünite_ Elektriğin İletimi Ve Direnç Teması - Türkiye Yüzyılı Maarif Modeli.pdf",
+      "source_url": "https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/414",
+      "source_page": 1,
+      "file": "records/fb_6_6_1_solve_q1.json"
+    },
+    {
+      "task": "solve_question",
+      "prompt_name": "solve_question",
+      "outcome_id": "FB.6.6.1",
+      "question_id": "Q2",
+      "subject": "SCI",
+      "source_pdf": "Fen Bilimleri Dersi 6.Sınıf 6. Ünite_ Elektriğin İletimi Ve Direnç Teması - Türkiye Yüzyılı Maarif Modeli.pdf",
+      "source_url": "https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/414",
+      "source_page": 1,
+      "file": "records/fb_6_6_1_solve_q2.json"
+    },
+    {
+      "task": "solve_question",
+      "prompt_name": "solve_question",
+      "outcome_id": "FB.6.6.1",
+      "question_id": "Q3",
+      "subject": "SCI",
+      "source_pdf": "Fen Bilimleri Dersi 6.Sınıf 6. Ünite_ Elektriğin İletimi Ve Direnç Teması - Türkiye Yüzyılı Maarif Modeli.pdf",
+      "source_url": "https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/414",
+      "source_page": 1,
+      "file": "records/fb_6_6_1_solve_q3.json"
+    }
+  ],
+  "packages": [
+    {
+      "id": "PKG-2026-12-14-MON-2-6A",
+      "outcome_id": "MAT.6.1.2",
+      "subject": "MATH",
+      "slot_id": "MON-2-6A",
+      "date": "2026-12-14",
+      "source_pdf": "Ortaokul Matematik Dersi 6.Sınıf 1.Tema_ Sayılar Ve Nicelikler (1) Teması - Türkiye Yüzyılı Maarif Modeli.pdf",
+      "source_url": "https://tymm.meb.gov.tr/ortaokul-matematik-dersi/unite/456",
+      "source_page": 2,
+      "file": "packages/mat_6_1_2_approved.json"
+    },
+    {
+      "id": "PKG-2026-12-11-FRI-2-6A",
+      "outcome_id": "MAT.6.1.1",
+      "subject": "MATH",
+      "slot_id": "FRI-2-6A",
+      "date": "2026-12-11",
+      "source_pdf": "Ortaokul Matematik Dersi 6.Sınıf 1.Tema_ Sayılar Ve Nicelikler (1) Teması - Türkiye Yüzyılı Maarif Modeli.pdf",
+      "source_url": "https://tymm.meb.gov.tr/ortaokul-matematik-dersi/unite/456",
+      "source_page": 2,
+      "file": "packages/mat_6_1_1_approved.json"
+    },
+    {
+      "id": "PKG-2026-12-10-THU-3-6A",
+      "outcome_id": "MAT.6.1.5",
+      "subject": "MATH",
+      "slot_id": "THU-3-6A",
+      "date": "2026-12-10",
+      "source_pdf": "Ortaokul Matematik Dersi 6.Sınıf 1.Tema_Sayılar Ve Nicelikler (2) Teması - Türkiye Yüzyılı Maarif Modeli.pdf",
+      "source_url": "https://tymm.meb.gov.tr/ortaokul-matematik-dersi/unite/457",
+      "source_page": 2,
+      "file": "packages/mat_6_1_5_approved.json"
+    },
+    {
+      "id": "PKG-2026-12-09-WED-3-6A",
+      "outcome_id": "FB.6.6.1",
+      "subject": "SCI",
+      "slot_id": "WED-3-6A",
+      "date": "2026-12-09",
+      "source_pdf": "Fen Bilimleri Dersi 6.Sınıf 6. Ünite_ Elektriğin İletimi Ve Direnç Teması - Türkiye Yüzyılı Maarif Modeli.pdf",
+      "source_url": "https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/414",
+      "source_page": 1,
+      "file": "packages/fb_6_6_1_approved.json"
+    },
+    {
+      "id": "PKG-2026-12-08-TUE-3-6A",
+      "outcome_id": "FB.6.4.1",
+      "subject": "SCI",
+      "slot_id": "TUE-3-6A",
+      "date": "2026-12-08",
+      "source_pdf": "Fen Bilimleri Dersi 6.Sınıf 4. Ünite_ Işığın Yansıması Ve Renkler Teması - Türkiye Yüzyılı Maarif Modeli.pdf",
+      "source_url": "https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/412",
+      "source_page": 2,
+      "file": "packages/fb_6_4_1_approved.json"
+    },
+    {
+      "id": "PKG-2026-12-10-THU-5-6A",
+      "outcome_id": "FB.6.5.3",
+      "subject": "SCI",
+      "slot_id": "THU-5-6A",
+      "date": "2026-12-10",
+      "source_pdf": "Fen Bilimleri Dersi 6.Sınıf 5. Ünite_ Maddenin Ayırt Edici Özellikleri Teması - Türkiye Yüzyılı Maarif Modeli.pdf",
+      "source_url": "https://tymm.meb.gov.tr/fen-bilimleri-dersi/unite/413",
+      "source_page": 2,
+      "file": "packages/fb_6_5_3_approved.json"
+    }
+  ]
+}
