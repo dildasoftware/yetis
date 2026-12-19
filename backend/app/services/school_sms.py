@@ -1,11 +1,9 @@
-"""Reserve each approved delivery once. The current providers never use a network."""
-
-import json
+import sqlite3
 import time
 from contextlib import closing
 from typing import Literal, Protocol
 
-from pydantic import BaseModel, SecretStr
+from pydantic import BaseModel
 
 from app.config import get_settings
 from app.db import get_conn
@@ -15,55 +13,50 @@ from app.services.attendance import AttendanceSource
 from app.services.parent_templates import FORBIDDEN_WORDS, MAX_PARENT_MESSAGE_CHARS
 
 
-class DeliveryResult(BaseModel):
-    status: Literal["recorded", "sent"]
+class Delivery(BaseModel):
+    package_id: str
+    student_id: str
+    text: str
+    created: int
+    status: Literal["simulated"] = "simulated"
+
+
+class SendResult(Delivery):
+    duplicate: bool = False
 
 
 class SmsSender(Protocol):
-    def send(self, to: SecretStr, text: str) -> DeliveryResult: ...
+    def send(self, db: sqlite3.Connection, delivery: Delivery) -> None: ...
 
 
 class MockSmsSender:
-    def send(self, to: SecretStr, text: str) -> DeliveryResult:
-        # dispatch persists the approved text and returned status, never the address.
-        return DeliveryResult(status="recorded")
-
-
-class NotDispatched(AppError):
-    """Adapter guarantees no provider accepted the message."""
-
-
-class HttpSmsSender:
-    def __init__(self, api_key: SecretStr, sender_id: SecretStr):
-        self._api_key = api_key
-        self._sender_id = sender_id
-
-    def send(self, to: SecretStr, text: str) -> DeliveryResult:
-        raise NotDispatched("SMS_UNAVAILABLE", "HTTP SMS sağlayıcısı henüz bağlı değil.", 503)
+    def send(self, db: sqlite3.Connection, delivery: Delivery) -> None:
+        db.execute(
+            "INSERT INTO sms_outbox(package_id,student_id,text,status,created) VALUES(?,?,?,?,?)",
+            (
+                delivery.package_id,
+                delivery.student_id,
+                delivery.text,
+                delivery.status,
+                delivery.created,
+            ),
+        )
 
 
 def sms_sender() -> SmsSender:
-    cfg = get_settings()
-    if cfg.SMS_PROVIDER == "http":
-        return HttpSmsSender(cfg.SMS_API_KEY, cfg.SMS_SENDER_ID)
     return MockSmsSender()
 
 
-def _destination(student_id: str) -> SecretStr:
-    cfg = get_settings()
-    try:
-        recipients = json.loads(cfg.SMS_RECIPIENTS.get_secret_value() or "{}")
-        value = recipients.get(student_id)
-    except (ValueError, AttributeError):
-        raise AppError("SMS_CONFIG", "SMS alıcı ayarları geçersiz.", 503) from None
-    if isinstance(value, str) and value.strip():
-        return SecretStr(value.strip())
-    if cfg.SMS_PROVIDER != "mock":
-        raise AppError("SMS_UNAVAILABLE", "Alıcı adresi tanımlanmamış.", 503)
-    return SecretStr("")  # No phone is needed to record a local preview.
+def history() -> list[Delivery]:
+    with closing(get_conn()) as db:
+        rows = db.execute(
+            "SELECT package_id,student_id,text,created FROM sms_outbox "
+            "WHERE status IN ('recorded','simulated') ORDER BY created DESC, rowid DESC"
+        ).fetchall()
+    return [Delivery(**dict(row)) for row in rows]
 
 
-def dispatch(package_id: str, student_id: str, sender: SmsSender) -> dict[str, str]:
+def dispatch(package_id: str, student_id: str, sender: SmsSender) -> SendResult:
     pkg = packages.get(package_id)
     if pkg.status != "approved":
         raise ConflictError("Önce öğretmen paketi onaylamalı.")
@@ -72,7 +65,6 @@ def dispatch(package_id: str, student_id: str, sender: SmsSender) -> dict[str, s
     text = distribution.parent_message(package_id, student_id).text
     if len(text) > MAX_PARENT_MESSAGE_CHARS or any(w in text.casefold() for w in FORBIDDEN_WORDS):
         raise ValidationFailedError("Mesaj içerik kontrolünü geçemedi.")
-    recipient = _destination(student_id)
     now = int(time.time())
     with closing(get_conn()) as db, db:
         db.execute("BEGIN IMMEDIATE")
@@ -83,32 +75,24 @@ def dispatch(package_id: str, student_id: str, sender: SmsSender) -> dict[str, s
         if not current or current["status"] != "approved" or current["version"] != pkg.version:
             raise ConflictError("Paket değişti. Yeniden inceleyin.")
         prior = db.execute(
-            "SELECT status,text FROM sms_outbox WHERE package_id=? AND student_id=?",
+            "SELECT status,text,created FROM sms_outbox WHERE package_id=? AND student_id=?",
             (package_id, student_id),
         ).fetchone()
         if prior:
-            return dict(prior)
+            if prior["status"] not in {"recorded", "simulated"}:
+                raise ConflictError("Bu ders için daha önce bir işlem başlatıldı.")
+            return SendResult(
+                package_id=package_id,
+                student_id=student_id,
+                text=prior["text"],
+                created=prior["created"],
+                duplicate=True,
+            )
         count = db.execute(
             "SELECT count(*) FROM sms_outbox WHERE created>?", (now - 60,)
         ).fetchone()[0]
         if count >= get_settings().SMS_RATE_PER_MIN:
             raise AppError("RATE_LIMIT", "SMS kayıt sınırına ulaşıldı. Bir dakika bekleyin.", 429)
-        db.execute(
-            "INSERT INTO sms_outbox VALUES(?,?,?,?,?)",
-            (package_id, student_id, text, "pending", now),
-        )
-    try:
-        result = sender.send(recipient, text)
-    except NotDispatched:
-        with closing(get_conn()) as db, db:
-            db.execute(
-                "DELETE FROM sms_outbox WHERE package_id=? AND student_id=? AND status='pending'",
-                (package_id, student_id),
-            )
-        raise
-    with closing(get_conn()) as db, db:
-        db.execute(
-            "UPDATE sms_outbox SET status=? WHERE package_id=? AND student_id=?",
-            (result.status, package_id, student_id),
-        )
-    return {"status": result.status, "text": text}
+        delivery = SendResult(package_id=package_id, student_id=student_id, text=text, created=now)
+        sender.send(db, delivery)
+        return delivery
