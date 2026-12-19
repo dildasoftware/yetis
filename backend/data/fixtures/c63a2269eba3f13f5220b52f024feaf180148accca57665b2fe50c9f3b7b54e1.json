@@ -1,0 +1,61 @@
+{
+  "summary": "Bugün 3 ile bölünebilme kuralını öğreneceğiz. Bir doğal sayının 3 ile tam bölünüp bölünmediğini anlamak için rakamlarını toplarız. Toplam sonuç 3 veya 3ün katı ise o sayı 3 ile tam bölünebilir. Örneğin, cebimizdeki market fişinde yazan 123 sayısını inceleyelim. Sayının rakamları 1, 2 ve 3 tür. Önce kırmızıyla gösterilen rakamları toplarız: 1 artı 2 artı 3 eşittir 6 yapar. 6 sayısı 3ün bir katıdır. Bu yüzden 123 sayısı 3 ile tam bölünebilir.",
+  "questions": [
+    {
+      "id": "Q1",
+      "type": "choice",
+      "text": "Hangi sayı 3 ile tam bölünür?",
+      "choices": [
+        "214",
+        "315",
+        "422",
+        "106"
+      ],
+      "answer_index": 0,
+      "hint": "Seçeneklerdeki sayıların rakamlarını ayrı ayrı toplayıp 3ün katı olup olmadığını kontrol et.",
+      "steps": [
+        "315 sayısının rakamlarını topla: 3 + 1 + 5 = 9.",
+        "9 sayısı 3ün katıdır.",
+        "315 sayısı 3 ile tam bölünür."
+      ]
+    },
+    {
+      "id": "Q2",
+      "type": "choice",
+      "text": "45 sayısı için aşağıdakilerden hangisi doğrudur?",
+      "choices": [
+        "3 ile tam bölünür çünkü rakamları toplamı 9dur.",
+        "3 ile tam bölünmez çünkü son rakamı 5tir.",
+        "3 ile tam bölünür çünkü 4 ve 5in toplamı 3ün katı değildir.",
+        "3 ile tam bölünmez çünkü tek sayıdır."
+      ],
+      "answer_index": 0,
+      "hint": "45 sayısının rakamlarını toplayıp çıkan sonucun 3 ile ilişkisine bak.",
+      "steps": [
+        "45 sayısının rakamları 4 ve 5tir.",
+        "4 artı 5 eşittir 9dur.",
+        "9 sayısı 3ün katıdır.",
+        "Cevap ilk seçenektir."
+      ]
+    },
+    {
+      "id": "Q3",
+      "type": "choice",
+      "text": "104 sayısı hakkında ne söylenebilir?",
+      "choices": [
+        "3 ile tam bölünür çünkü sonu 4 ile biter.",
+        "3 ile tam bölünmez çünkü rakamları toplamı 3ün katı değildir.",
+        "3 ile tam bölünür çünkü rakamları toplamı 5tir.",
+        "3 ile tam bölünmez çünkü çift sayıdır."
+      ],
+      "answer_index": 1,
+      "hint": "104 sayısının rakamlarını topla ve 3ün katı olup olmadığını kontrol et.",
+      "steps": [
+        "104 sayısının rakamları 1, 0 ve 4tür.",
+        "1 artı 0 artı 4 eşittir 5tir.",
+        "5 sayısı 3ün katı değildir.",
+        "Cevap ikinci seçenektir."
+      ]
+    }
+  ]
+}
