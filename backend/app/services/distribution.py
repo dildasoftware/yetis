@@ -132,7 +132,6 @@ def parent_message(
         >= settings.GUIDANCE_THRESHOLD_DAYS
     )
     text = render_f26_message(
-        student.display_name,
         monthly_days,
         topics,
         is_guidance=is_guidance,

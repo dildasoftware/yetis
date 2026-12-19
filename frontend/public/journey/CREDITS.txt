@@ -1,0 +1,3 @@
+Planet maps and Milky Way star map: Solar System Scope, https://www.solarsystemscope.com/textures/
+License: Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+The original maps are used as distributed. Yetiş resamples the planet maps at runtime and shades the visible hemisphere.

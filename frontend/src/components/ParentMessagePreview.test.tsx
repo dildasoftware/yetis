@@ -12,6 +12,15 @@ vi.mock('../api/client', async (importOriginal) => {
   const { mockRequest } = await import('../api/mocks');
   return {
     ...(await importOriginal<typeof import('../api/client')>()),
+    getHealth: vi.fn(async () => ({ mode: 'DEMO' })),
+    getStudentPackages: vi.fn(async () => [
+      {
+        package_id: messageFixture.package_id,
+        subject: 'MATH',
+        topic: 'Bölünebilme',
+        date: '2026-12-14',
+      },
+    ]),
     getParentMessage: vi.fn((packageId: string, studentId: string) =>
       mockRequest<ParentMessage>(
         'GET',
@@ -75,6 +84,14 @@ describe('/parent', () => {
     expect(screen.getByRole('status')).toHaveTextContent(copy.loading);
     expect(await screen.findByText(messageFixture.text)).toBeVisible();
     expect(getParentMessage).toHaveBeenCalledWith(packageId, studentId);
+  });
+
+  it('opens an approved lesson from the real API family menu', async () => {
+    vi.stubEnv('VITE_USE_MOCKS', '0');
+    renderParentPage('/parent');
+    expect(await screen.findByRole('combobox')).toHaveValue(packageId);
+    expect(await screen.findByText(messageFixture.text)).toBeVisible();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
   it('opens the sample message from the parent menu in mock mode', async () => {

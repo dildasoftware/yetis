@@ -1,5 +1,5 @@
 import { Mascot } from '../components/Mascot';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useOutletContext, useParams } from 'react-router-dom';
 import { getStudentPackages } from '../api/client';
 import type { ProgressState, StudentPackageCard } from '../api/types';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
@@ -38,6 +38,12 @@ function PackageCard({ studentId, card }: { studentId: string; card: StudentPack
         <StatusBadge kind={card.state} size="sm" />
         <span className={styles.approved}>{s.approved}</span>
       </div>
+      {card.solved_question_ids && (
+        <label>
+          {strings.journey.questions(card.solved_question_ids.length)}{' '}
+          <progress max={3} value={card.solved_question_ids.length} />
+        </label>
+      )}
       <Link className={styles.cta} to={href}>
         {actionLabel(card.state)}
       </Link>
@@ -46,6 +52,7 @@ function PackageCard({ studentId, card }: { studentId: string; card: StudentPack
 }
 
 export default function StudentPackages() {
+  const flags = useOutletContext<Record<string, boolean>>();
   const { id = '' } = useParams();
   const { state, retry } = useApi(() => getStudentPackages(id), [id]);
   return (
@@ -57,6 +64,27 @@ export default function StudentPackages() {
         <h1 className={styles.title}>{s.title}</h1>
         <p className={styles.lead}>{s.lead}</p>
       </header>
+      {flags?.journey && (
+        <Link className={styles.cta} to={'/student/' + encodeURIComponent(id) + '/journey'}>
+          {strings.journey.open} →
+        </Link>
+      )}
+      {state.status === 'ready' && state.data.length > 0 && (
+        <div>
+          <strong>
+            {strings.journey.completed(
+              state.data.filter((p) => p.state === 'done').length,
+              state.data.length,
+            )}
+          </strong>
+          <progress
+            style={{ width: '100%' }}
+            aria-label={strings.journey.mission}
+            max={state.data.length}
+            value={state.data.filter((p) => p.state === 'done').length}
+          />
+        </div>
+      )}
       {state.status === 'loading' ? <LoadingState /> : null}
       {state.status === 'error' ? <ErrorState error={state.error} onRetry={retry} /> : null}
       {state.status === 'ready' && state.data.length === 0 ? (

@@ -11,6 +11,7 @@ def test_health_demo_defaults(client):
     assert body["features"]["ladder"] is False
     assert set(body["features"]) == {
         "tts",
+        "journey",
         "content_links",
         "ladder",
         "parent_absence_count",

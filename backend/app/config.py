@@ -1,7 +1,8 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -31,6 +32,7 @@ class Settings(BaseSettings):
     VERY_SIMPLE_MAX_AVG_SENTENCE_WORDS: int = 10
     VERY_SIMPLE_MAX_SENTENCE_WORDS: int = 20
 
+    FEATURE_JOURNEY: bool = False
     FEATURE_TTS: bool = False
     FEATURE_CONTENT_LINKS: bool = False
     FEATURE_LADDER: bool = False
@@ -39,6 +41,14 @@ class Settings(BaseSettings):
     FEATURE_WARMUP: bool = False
     FEATURE_RETURN_PLAN: bool = False
     FEATURE_OFFLINE: bool = False
+
+    AUTH_PROVIDER: Literal["demo"] = "demo"
+    DEMO_TEACHER_PIN: SecretStr = SecretStr("")
+    SMS_PROVIDER: Literal["mock", "http"] = "mock"
+    SMS_API_KEY: SecretStr = SecretStr("")
+    SMS_SENDER_ID: SecretStr = SecretStr("")
+    SMS_RECIPIENTS: SecretStr = SecretStr("")
+    SMS_RATE_PER_MIN: int = Field(default=5, ge=1, le=100)
 
     LIVE_PIN: SecretStr = SecretStr("")
     LIVE_RATE_PER_MIN: int = 10

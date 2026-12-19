@@ -196,3 +196,17 @@ def test_content_links_only_verified_priority_and_max_two(monkeypatch):
     monkeypatch.setattr(seed, "load_catalog", lambda: fake)
     assert [item.id for item in catalog.content_links("MAT.6.1.2")] == ["M", "E"]
     assert catalog.content_links("FB.6.6.1") == []
+
+
+def test_journey_resumes_only_assigned_student_answers(approved, monkeypatch):
+    from app.config import get_settings
+
+    assert "solved_question_ids" not in progress.student_packages("S6A-01")[0].model_dump(
+        exclude_unset=True
+    )
+    monkeypatch.setenv("FEATURE_JOURNEY", "1")
+    get_settings.cache_clear()
+    answer("S6A-01", "Q1", correct=True)
+    answer("S6A-01", "Q2", correct=False)
+    assert progress.student_packages("S6A-01")[0].solved_question_ids == ["Q1"]
+    assert progress.student_packages("S6A-02")[0].solved_question_ids == []

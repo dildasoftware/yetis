@@ -79,7 +79,7 @@ def test_f26_short_and_guidance_messages(client, monkeypatch):
     ahmet = ahmet_res.json()
     assert ahmet["absent_days_this_month"] == 1
     assert ahmet["char_count"] == len(ahmet["text"])
-    assert "Ahmet Y. bu ay 1 gün derslere katılamadı." in ahmet["text"]
+    assert "çocuğunuz bu ay 1 gün derslere katılamadı." in ahmet["text"]
     assert "basılı paketi okuldan alabilirsiniz." in ahmet["text"]
     assert "(Matematik)" in ahmet["text"]
     _assert_f26_safe(ahmet["text"])
@@ -92,7 +92,7 @@ def test_f26_short_and_guidance_messages(client, monkeypatch):
     elif_body = elif_res.json()
     assert elif_body["absent_days_this_month"] == 5
     assert elif_body["char_count"] == len(elif_body["text"])
-    assert "Elif D. bu ay 5 gün derslere katılamadı." in elif_body["text"]
+    assert "çocuğunuz bu ay 5 gün derslere katılamadı." in elif_body["text"]
     assert "rehberlik servisiyle yüz yüze görüşebilirsiniz." in elif_body["text"]
     _assert_f26_safe(elif_body["text"])
 
@@ -105,20 +105,20 @@ def test_f26_caps_topics_at_three_and_appends_more_count():
         ("Bölünebilme", "MATH"),
         ("Asal sayılar", "MATH"),
     ]
-    text = render_f26_message("Can Ö.", 4, topics, is_guidance=False)
+    text = render_f26_message(4, topics, is_guidance=False)
     assert "Yoğunluk, Isınma ve soğuma, Çarpanlar ve 2 konu daha" in text
     assert "(Fen Bilimleri ve Matematik)" in text
     _assert_f26_safe(text)
 
 
-def test_f26_long_topics_and_name_stay_within_300_chars():
+def test_f26_long_topics_stay_within_300_chars():
     long_topics = [
         ("Çok uzun bir fen bilimleri konu başlığı " * 5, "SCI"),
         ("Başka bir matematik konu başlığı " * 5, "MATH"),
         ("Üçüncü konu", "MATH"),
         ("Dördüncü konu", "SCI"),
     ]
-    text = render_f26_message("Ayşegül Uzunsoyadı T.", 12, long_topics, is_guidance=True)
+    text = render_f26_message(12, long_topics, is_guidance=True)
     assert len(text) <= MAX_PARENT_MESSAGE_CHARS
     assert "…" in text
     _assert_f26_safe(text)

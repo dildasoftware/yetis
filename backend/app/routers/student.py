@@ -14,7 +14,11 @@ from app.services import catalog, distribution, progress
 router = APIRouter(tags=["student"])
 
 
-@router.get("/students/{student_id}/packages", response_model=list[StudentPackageCard])
+@router.get(
+    "/students/{student_id}/packages",
+    response_model=list[StudentPackageCard],
+    response_model_exclude_unset=True,
+)
 def read_student_packages(student_id: str) -> list[StudentPackageCard]:
     return progress.student_packages(student_id)
 

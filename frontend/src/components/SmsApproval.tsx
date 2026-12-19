@@ -1,0 +1,137 @@
+import { useState } from 'react';
+import {
+  ApiError,
+  enrollTeacher,
+  getSchoolSession,
+  loginTeacher,
+  logoutTeacher,
+  recordSms,
+  getMissed,
+  getParentMessage,
+  type Delivery,
+} from '../api/client';
+import type { Package } from '../api/types';
+import { DEMO_CLASS_ID } from '../lib/demo';
+import { strings } from '../lib/strings';
+import { useApi } from '../hooks/useApi';
+import { ErrorState, LoadingState } from './StateViews';
+import styles from '../pages/PackageReview.module.css';
+
+const s = strings.journey;
+function failure(error: unknown) {
+  return error instanceof ApiError ? error.message : strings.errors.NETWORK_ERROR.title;
+}
+function Receipt({ pkg, id }: { pkg: Package; id: string }) {
+  const { state, retry } = useApi(() => getParentMessage(pkg.id, id), [pkg.id, id]);
+  const [receipt, setReceipt] = useState<Delivery | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  if (state.status === 'loading') return <LoadingState />;
+  if (state.status === 'error') return <ErrorState error={state.error} onRetry={retry} />;
+  async function submit() {
+    setBusy(true);
+    setError('');
+    try {
+      setReceipt(await recordSms(pkg.id, id));
+    } catch (e) {
+      setError(failure(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div>
+      <p className={styles.sms}>{receipt?.text ?? state.data.text}</p>
+      {receipt ? (
+        <p role="status">{s[receipt.status]}</p>
+      ) : (
+        <button type="button" className={styles.primary} disabled={busy} onClick={submit}>
+          {s.record}
+        </button>
+      )}
+      {error && <p role="alert">{error}</p>}
+    </div>
+  );
+}
+function Recipients({ pkg }: { pkg: Package }) {
+  const { state, retry } = useApi(() => getMissed(DEMO_CLASS_ID, pkg.date), [pkg.date]);
+  const [choice, setChoice] = useState('');
+  if (state.status === 'loading') return <LoadingState />;
+  if (state.status === 'error') return <ErrorState error={state.error} onRetry={retry} />;
+  const students =
+    state.data.slots.find((slot) => slot.slot_id === pkg.slot_id)?.absent_students ?? [];
+  if (!students.length) return <p>{strings.pages.parentMessage.empty}</p>;
+  const id = choice || students[0].id;
+  return (
+    <>
+      <label>
+        {s.recipient}{' '}
+        <select value={id} onChange={(e) => setChoice(e.target.value)}>
+          {students.map((student) => (
+            <option key={student.id} value={student.id}>
+              {student.display_name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <Receipt key={pkg.id + id} pkg={pkg} id={id} />
+    </>
+  );
+}
+export function SmsApproval({ pkg }: { pkg: Package }) {
+  const { state, retry } = useApi(getSchoolSession, []);
+  const [pin, setPin] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  if (state.status === 'loading') return <LoadingState />;
+  if (state.status === 'error') return <ErrorState error={state.error} onRetry={retry} />;
+  const session = state.data;
+  async function submit() {
+    setBusy(true);
+    setError('');
+    try {
+      if (session.role === 'teacher') await logoutTeacher();
+      else {
+        if (session.setup) await enrollTeacher(pin);
+        await loginTeacher(pin);
+      }
+      retry();
+    } catch (e) {
+      setError(failure(e));
+    } finally {
+      setPin('');
+      setBusy(false);
+    }
+  }
+  return (
+    <section className={styles.card}>
+      <h2>{s.sms}</h2>
+      {session.role === 'teacher' && <Recipients pkg={pkg} />}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+      >
+        {session.role !== 'teacher' && (
+          <label>
+            {s.pin}{' '}
+            <input
+              type="password"
+              required
+              minLength={6}
+              maxLength={128}
+              autoComplete={session.setup ? 'new-password' : 'current-password'}
+              value={pin}
+              onChange={(e) => setPin(e.target.value)}
+            />
+          </label>
+        )}
+        <button type="submit" disabled={busy}>
+          {session.role === 'teacher' ? s.signOut : session.setup ? s.setupPin : s.login}
+        </button>
+      </form>
+      {error && <p role="alert">{error}</p>}
+    </section>
+  );
+}
