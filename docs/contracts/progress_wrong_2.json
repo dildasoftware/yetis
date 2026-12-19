@@ -1,0 +1,10 @@
+{
+  "correct": false,
+  "hint": null,
+  "steps": [
+    "243'ün rakamlarını topla: 2 + 4 + 3 = 9.",
+    "9, 9 ile tam bölünür.",
+    "243, 9 ile tam bölünür."
+  ],
+  "state": "in_progress"
+}

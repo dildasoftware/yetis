@@ -1,0 +1,41 @@
+{
+  "class_id": "6A",
+  "date": "2026-12-14",
+  "slots": [
+    {
+      "slot_id": "MON-2-6A",
+      "day": "MON",
+      "period": 2,
+      "subject": "MATH",
+      "teacher_id": "TCH-MATH-1",
+      "absent_students": [
+        {
+          "id": "S6A-01",
+          "display_name": "Ahmet Y.",
+          "absent_streak": 1,
+          "over_threshold": false
+        },
+        {
+          "id": "S6A-02",
+          "display_name": "Zeynep K.",
+          "absent_streak": 1,
+          "over_threshold": false
+        },
+        {
+          "id": "S6A-03",
+          "display_name": "Mert A.",
+          "absent_streak": 1,
+          "over_threshold": false
+        },
+        {
+          "id": "S6A-04",
+          "display_name": "Elif D.",
+          "absent_streak": 5,
+          "over_threshold": true
+        }
+      ],
+      "note": null,
+      "package": null
+    }
+  ]
+}

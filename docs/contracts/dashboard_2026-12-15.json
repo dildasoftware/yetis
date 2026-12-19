@@ -1,0 +1,60 @@
+{
+  "class_id": "6A",
+  "date": "2026-12-15",
+  "counts": {
+    "not_started": 1,
+    "in_progress": 0,
+    "done": 1,
+    "stuck": 1
+  },
+  "rows": [
+    {
+      "student_id": "S6A-02",
+      "display_name": "Zeynep K.",
+      "package_id": "PKG-2026-12-14-MON-2-6A",
+      "slot_id": "MON-2-6A",
+      "subject": "MATH",
+      "topic": "Bölünebilme kuralları",
+      "state": "done",
+      "stuck_on": [],
+      "stuck_on_text": [],
+      "channel": "app"
+    },
+    {
+      "student_id": "S6A-01",
+      "display_name": "Ahmet Y.",
+      "package_id": "PKG-2026-12-14-MON-2-6A",
+      "slot_id": "MON-2-6A",
+      "subject": "MATH",
+      "topic": "Bölünebilme kuralları",
+      "state": "stuck",
+      "stuck_on": [
+        "Q3"
+      ],
+      "stuck_on_text": [
+        "Hangi sayı 9 ile tam bölünür?"
+      ],
+      "channel": "school_device"
+    },
+    {
+      "student_id": "S6A-03",
+      "display_name": "Mert A.",
+      "package_id": "PKG-2026-12-14-MON-2-6A",
+      "slot_id": "MON-2-6A",
+      "subject": "MATH",
+      "topic": "Bölünebilme kuralları",
+      "state": "not_started",
+      "stuck_on": [],
+      "stuck_on_text": [],
+      "channel": null
+    }
+  ],
+  "guidance_alerts": [
+    {
+      "student_id": "S6A-04",
+      "absent_days": 5,
+      "threshold": 5,
+      "created_at": "2026-12-14T11:00:00+03:00"
+    }
+  ]
+}
