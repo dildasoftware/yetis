@@ -1,0 +1,111 @@
+[
+  {
+    "id": "MAT.6.1.1",
+    "grade": 6,
+    "subject": "MATH",
+    "theme": "Sayılar ve Nicelikler (1)",
+    "order": 1,
+    "text": "Karşılaştığı problem durumlarında bir doğal sayının çarpan ve katlarına yönelik muhakeme yapabilme",
+    "components": [
+      "a) Karşılaştığı durumlarda bir doğal sayının çarpan ve katlarına yönelik varsayımlarda bulunur.",
+      "b) Varsayımına yönelik örnek durumların içerdiği ilişkileri inceleyerek bir doğal sayının çarpan ve katlarına ilişkin genellemeleri belirler.",
+      "c) Elde ettiği genellemelerin varsayımını karşılayıp karşılamadığını çeşitli modellerle gösterir.",
+      "ç) Varsayımı ile ilgili ulaştığı sonuca yönelik doğrulayabileceği matematiksel bir önermeyi sözel ya da sembolik temsil ile sunar.",
+      "d) Farklı problemlerin pratik yoldan çözümüne yönelik oluşturduğu önermenin gerekçelerini sunar.",
+      "e) Önermenin geçerliliğini destekleyen kapsayıcı örnekler verir.",
+      "f) İşe koştuğu doğrulamanın benzer önermelere uygulanıp uygulanamayacağını değerlendirir."
+    ],
+    "keywords": [
+      "çarpanlar",
+      "katlar",
+      "bölenler",
+      "doğal sayı",
+      "çarpan ağacı"
+    ],
+    "prerequisite_ids": [],
+    "source_url": "https://tymm.meb.gov.tr/ortaokul-matematik-dersi/unite/456",
+    "source_page": 2,
+    "verified_by": "Batuhan",
+    "verified_on": "2026-12-19",
+    "is_demo": false
+  },
+  {
+    "id": "MAT.6.1.2",
+    "grade": 6,
+    "subject": "MATH",
+    "theme": "Sayılar ve Nicelikler (1)",
+    "order": 2,
+    "text": "Bir doğal sayının 2, 3, 4, 5, 6, 9 ve 10 ile tam bölünebilme kriterlerine ilişkin çıkarım yapabilme",
+    "components": [
+      "a) Bir doğal sayının katlarını veya basamak değerlerini dikkate alarak 2, 3, 4, 5, 6, 9 ve 10’a tam bölünebilme kriterleri ile ilgili varsayımlarda bulunur.",
+      "b) 2, 3, 4, 5, 6, 9 ve 10’un katlarını ve basamak değerlerini inceleyerek genellemeleri belirler.",
+      "c) Elde ettiği genellemelerin, varsayımını karşılayıp karşılamadığını örnekler ile sınar.",
+      "ç) Bir doğal sayının 2, 3, 4, 5, 6, 9 ve 10 ile tam bölünebilmesindeki kriterlere ilişkin önerme sunar.",
+      "d) Bir doğal sayının 2, 3, 4, 5, 6, 9 ve 10 ile tam bölünebilmesindeki kriterlerin farklı durumlarda kullanışlılığını değerlendirir."
+    ],
+    "keywords": [
+      "bölünebilme",
+      "tam bölünebilme",
+      "3 ile bölünebilme",
+      "rakamları toplamı",
+      "basamak değeri",
+      "2, 3, 4, 5, 6, 9, 10"
+    ],
+    "prerequisite_ids": [],
+    "source_url": "https://tymm.meb.gov.tr/ortaokul-matematik-dersi/unite/456",
+    "source_page": 2,
+    "verified_by": "Batuhan",
+    "verified_on": "2026-12-19",
+    "is_demo": false
+  },
+  {
+    "id": "MAT.6.1.3",
+    "grade": 6,
+    "subject": "MATH",
+    "theme": "Sayılar ve Nicelikler (1)",
+    "order": 3,
+    "text": "Bir doğal sayının asal olma durumunu ve asal çarpanlarını çözümleyebilme",
+    "components": [
+      "a) Bir doğal sayının asal olup olmadığını ve asal çarpanlarını belirler.",
+      "b) Asal sayıların özelliklerini ve bir doğal sayı ile asal çarpanları arasındaki ilişkileri belirler."
+    ],
+    "keywords": [
+      "asal sayılar",
+      "asal çarpanlar",
+      "asal çarpan algoritması",
+      "asal çarpan ağacı",
+      "Eratosten kalburu"
+    ],
+    "prerequisite_ids": [],
+    "source_url": "https://tymm.meb.gov.tr/ortaokul-matematik-dersi/unite/456",
+    "source_page": 2,
+    "verified_by": "Batuhan",
+    "verified_on": "2026-12-19",
+    "is_demo": false
+  },
+  {
+    "id": "MAT.6.1.4",
+    "grade": 6,
+    "subject": "MATH",
+    "theme": "Sayılar ve Nicelikler (1)",
+    "order": 4,
+    "text": "Günlük hayat problemleri ya da matematiksel durumlar üzerinden ortak kat ve ortak böleni yorumlayabilme",
+    "components": [
+      "a) Problemlerde ya da matematiksel durumlarda verilen iki sayının ortak katlarını ve ortak bölenlerini inceler.",
+      "b) İncelediği ortak kat veya ortak bölen ilişkilerini çizim, tablo ve sayı doğrusu gibi matematiksel temsillerle ifade eder.",
+      "c) İki sayının ortak katlarını ve ortak bölenlerini kendi ifadelerini kullanarak açıklar."
+    ],
+    "keywords": [
+      "ortak kat",
+      "ortak bölen",
+      "aralarında asal",
+      "günlük hayat problemleri"
+    ],
+    "prerequisite_ids": [],
+    "source_url": "https://tymm.meb.gov.tr/ortaokul-matematik-dersi/unite/456",
+    "source_page": 2,
+    "verified_by": "Batuhan",
+    "verified_on": "2026-12-19",
+    "is_demo": false
+  }
+]
