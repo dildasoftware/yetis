@@ -1,0 +1,16 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.title {
+  font-size: clamp(1.75rem, 4vw, var(--text-3xl));
+}
+.note {
+  margin: 0;
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  border: 3px dashed var(--line-strong);
+  color: var(--muted);
+  background: var(--surface);
+}

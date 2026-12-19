@@ -1,0 +1,91 @@
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+.hero {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  position: relative;
+  overflow: hidden;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  inline-size: 22rem;
+  block-size: 22rem;
+  right: -8rem;
+  bottom: -11rem;
+  border-radius: 50%;
+  background: var(--primary-tint);
+}
+.title,
+.lead {
+  position: relative;
+  z-index: 1;
+}
+.title {
+  font-size: clamp(2rem, 6vw, 3.75rem);
+  line-height: 1;
+  max-width: 16ch;
+}
+.lead {
+  margin: 0;
+  font-size: var(--text-lg);
+  max-width: 34rem;
+}
+.mascotCard {
+  background: var(--sun);
+  border-radius: var(--radius-xl);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-5);
+}
+.roles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.rolesTitle {
+  font-size: var(--text-xl);
+}
+.role {
+  min-height: 4rem;
+  display: flex;
+  align-items: center;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  font-weight: 800;
+  font-size: var(--text-lg);
+  text-decoration: none;
+  color: var(--ink);
+  box-shadow: var(--shadow-card);
+}
+.teacher {
+  background: var(--sun);
+}
+.student {
+  background: var(--primary-soft);
+}
+.parent {
+  background: var(--subject-sci-soft);
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: 2fr 1fr;
+  }
+  .roles {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .rolesTitle {
+    grid-column: 1 / -1;
+  }
+}
