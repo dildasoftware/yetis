@@ -8,12 +8,14 @@ karar veriyorsun. Paketi sen yazmadın; iyi niyetle ama şüpheyle oku.
 - Sorular (cevap anahtarı yok): {questions_json}
 
 # Kurallar
-1. Özet ve sorular kazanımın becerisini işliyorsa PASS.
-2. Başka bir konuyu işliyorsa ya da kazanımla çelişiyorsa FAIL; `evidence` alanına paketten
-   bu kararı gösteren ifadeyi AYNEN yaz.
-3. Karar veremiyorsan UNKNOWN.
-4. Yazım, üslup ya da zorluk için FAIL verme; yalnız konu uyumuna bak.
+1. Bir ders saatlik telafi paketi kazanımın tamamını kapsamak zorunda değildir; özet ve sorular
+   verilen kazanımın en az bir alt becerisini veya parçasını doğru biçimde işliyorsa PASS ver.
+2. Paket başka bir konuyu işliyorsa ya da kazanımla çelişiyorsa FAIL ver; `evidence` alanına
+   kazanım metninden değil, paketin kendi metninden bu kararı gösteren ifadeyi AYNEN yaz.
+3. Karar veremiyorsan UNKNOWN ver.
+4. Yazım, üslup, zorluk ya da kazanımın diğer parçalarının eksik olması için FAIL verme; yalnız
+   konu uyumuna bak.
 
 # Çıktı
-Yalnız şu JSON'u döndür:
+Yalnız şu JSON'u döndür, açıklama yazma:
 {"status": "PASS|FAIL|UNKNOWN", "evidence": "<paketten aynen ya da boş>", "reason": "<en fazla 1 cümle>"}

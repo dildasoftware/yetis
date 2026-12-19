@@ -63,6 +63,21 @@ def test_demo_flow_end_to_end_offline(client):
     assert get_res.json()["version"] == 2
 
 
+def test_science_demo_flow_offline(client):
+    """DEMO_MODE=1 ile fen (FB.6.6.1) örnek demo paketi çevrimdışı PASS dönmeli."""
+    res = client.post(
+        "/api/v1/packages/generate",
+        json={"slot_id": "WED-3-6A", "date": "2026-12-16"},
+    )
+    assert res.status_code == 200
+    pkg = res.json()
+    assert pkg["id"] == "PKG-2026-12-16-WED-3-6A"
+    assert pkg["match"]["outcome_id"] == "FB.6.6.1"
+    assert pkg["quality"]["mode"] == "DEMO"
+    assert pkg["quality"]["verdict"] == "PASS"
+    assert all(c["status"] == "PASS" for c in pkg["quality"]["checks"])
+
+
 def test_fixtures_contain_no_pii_or_secrets():
     forbidden = ("AIza", "Ahmet", "Zeynep", "Mert", "Elif", "S6A-")
     files = list(FIXTURES_DIR.glob("*.json"))
