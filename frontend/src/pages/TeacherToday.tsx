@@ -1,3 +1,4 @@
+import { LivePinField } from '../components/LivePinField';
 import { useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { AttendancePanel } from '../components/AttendancePanel';
@@ -153,6 +154,7 @@ export default function TeacherToday() {
   const { state, retry } = useApi(() => getMissed(DEMO_CLASS_ID, date), [date]);
   return (
     <div className={styles.page}>
+      <LivePinField />
       <label>
         {strings.journey.lessonDate}{' '}
         <input
