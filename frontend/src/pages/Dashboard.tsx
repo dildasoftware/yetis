@@ -1,3 +1,4 @@
+import { useOutletContext } from 'react-router-dom';
 import { useState } from 'react';
 import { getClass, getDashboard } from '../api/client';
 import type {
@@ -175,10 +176,44 @@ function TopStuck({ rows }: { rows: DashboardRow[] }) {
   );
 }
 
+function Catchup({ data, students }: { data: DashboardResponse; students: Student[] }) {
+  const flags = useOutletContext<Record<string, boolean>>();
+  if (!flags?.ladder || !data.school_catchup?.length) return null;
+  return (
+    <section className={styles.card}>
+      <h2 className={styles.cardTitle}>{d.schoolCatchup}</h2>
+      <ul>
+        {data.school_catchup.map((item) => {
+          const row = data.rows.find(
+            (r) => r.student_id === item.student_id && r.package_id === item.package_id,
+          );
+          const name =
+            students.find((s) => s.id === item.student_id)?.display_name ?? d.unknownStudent;
+          return (
+            <li key={item.student_id + '/' + item.package_id}>
+              <strong>
+                {name} · {d.levels[item.level]}
+              </strong>
+              {row && (
+                <div>
+                  {strings.subjects[row.subject]} · {row.topic}
+                </div>
+              )}
+              <p>
+                {d.reasons[item.reason]} {item.reason === 'stuck' && row?.stuck_on_text.join(' · ')}
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
 function Board({ data, students }: { data: DashboardResponse; students: Student[] }) {
   return (
     <>
       <Counts counts={data.counts} />
+      <Catchup data={data} students={students} />
       <div className={styles.layout}>
         <section className={styles.card} aria-labelledby="rows-title">
           <h2 id="rows-title" className={styles.cardTitle}>

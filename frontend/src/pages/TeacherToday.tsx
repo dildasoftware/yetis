@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
+import { AttendancePanel } from '../components/AttendancePanel';
 import { getMissed } from '../api/client';
 import type { MissedResponse, MissedSlot } from '../api/types';
 import { LessonSlotRow } from '../components/LessonSlotRow';
@@ -110,6 +113,16 @@ function TodayContent({ data }: { data: MissedResponse }) {
   );
 }
 
+function Lessons({ initial }: { initial: MissedResponse }) {
+  const [data, setData] = useState(initial);
+  const flags = useOutletContext<Record<string, boolean>>();
+  return (
+    <>
+      {flags?.manual_attendance && <AttendancePanel data={data} onChange={setData} />}
+      <TodayContent data={data} />
+    </>
+  );
+}
 export default function TeacherToday() {
   const { state, retry } = useApi(() => getMissed(DEMO_CLASS_ID, DEMO_DATE), [DEMO_DATE]);
   return (
@@ -121,7 +134,7 @@ export default function TeacherToday() {
       </header>
       {state.status === 'loading' ? <LoadingState /> : null}
       {state.status === 'error' ? <ErrorState error={state.error} onRetry={retry} /> : null}
-      {state.status === 'ready' ? <TodayContent data={state.data} /> : null}
+      {state.status === 'ready' ? <Lessons initial={state.data} /> : null}
     </div>
   );
 }
