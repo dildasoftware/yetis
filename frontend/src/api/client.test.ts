@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import aiUnavailable from '@contracts/error_ai_unavailable.json';
-import { ApiError, deleteNote, getHealth, NETWORK_ERROR, postNote } from './client';
+import { ApiError, getHealth, NETWORK_ERROR, postNote } from './client';
 
 function respond(status: number, body: unknown) {
   return vi.fn().mockResolvedValue(
@@ -33,16 +33,6 @@ describe('client', () => {
   it('reports a network failure as NETWORK_ERROR', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
     await expect(getHealth()).rejects.toMatchObject({ code: NETWORK_ERROR });
-  });
-
-  it('clears only the specified lesson note and accepts an empty 204 response', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
-    vi.stubGlobal('fetch', fetchMock);
-    await expect(deleteNote('MON-2-6A', '2026-12-14')).resolves.toBeUndefined();
-    expect(fetchMock).toHaveBeenCalledWith(
-      '/api/v1/notes?slot_id=MON-2-6A&date=2026-12-14',
-      expect.objectContaining({ method: 'DELETE' }),
-    );
   });
 
   it('sends JSON bodies under /api/v1', async () => {

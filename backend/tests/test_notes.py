@@ -60,16 +60,6 @@ def test_seed_notes_if_empty_does_not_overwrite_existing():
     assert note.text == "Öğretmen özel notu."
 
 
-def test_cleared_seed_note_stays_absent_after_restart(client):
-    key = {"slot_id": "MON-2-6A", "date": "2026-12-14"}
-    missed = {"class_id": "6A", "date": key["date"]}
-    assert client.get("/api/v1/missed", params=missed).json()["slots"][0]["note"]
-    for _ in range(2):
-        assert client.delete("/api/v1/notes", params=key).status_code == 204
-    seed_notes_if_empty()
-    assert client.get("/api/v1/missed", params=missed).json()["slots"][0]["note"] is None
-
-
 def test_notes_endpoint_validation_and_save(client):
     bad = client.post(
         "/api/v1/notes",

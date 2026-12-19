@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ApiError, deleteNote, generatePackage, postNote } from '../api/client';
+import { ApiError, generatePackage, postNote } from '../api/client';
 import type { AbsentStudent, MissedSlot, PackageRef } from '../api/types';
 import { strings } from '../lib/strings';
 import { ErrorState } from './StateViews';
@@ -109,7 +109,6 @@ function NoteForm({ slot, date }: NoteFormProps) {
   const navigate = useNavigate();
   const ids = useId();
   const [text, setText] = useState(slot.note?.text ?? '');
-  const mayHaveSavedNote = useRef(slot.note !== null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   const stage = useStage(busy);
@@ -117,18 +116,10 @@ function NoteForm({ slot, date }: NoteFormProps) {
   const helpId = `${ids}-help`;
 
   async function prepare() {
-    if (busy || check === 'tooShort') return;
     setBusy(true);
     setError(null);
     try {
-      if (check === 'ok') {
-        // Yanıt kaybolsa bile sunucu notu kaydetmiş olabilir.
-        mayHaveSavedNote.current = true;
-        await postNote({ slot_id: slot.slot_id, date, text: text.trim() });
-      } else if (mayHaveSavedNote.current) {
-        await deleteNote(slot.slot_id, date);
-        mayHaveSavedNote.current = false;
-      }
+      if (check === 'ok') await postNote({ slot_id: slot.slot_id, date, text: text.trim() });
       const pkg = await generatePackage({ slot_id: slot.slot_id, date });
       navigate(`/teacher/package/${encodeURIComponent(pkg.id)}`);
     } catch (caught) {

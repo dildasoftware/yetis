@@ -4,15 +4,7 @@
 // sunucu kurallarının kopyasıdır; gerçekte kararı sunucu verir.
 import type { Method } from './client';
 import { ApiError } from './errors';
-import type {
-  GenerateRequest,
-  LessonNote,
-  MissedResponse,
-  NoteRequest,
-  Package,
-  ProgressRequest,
-  ProgressResponse,
-} from './types';
+import type { MissedResponse, Package, ProgressRequest, ProgressResponse } from './types';
 
 type Loader = () => Promise<unknown>;
 
@@ -37,13 +29,11 @@ const MOCK_DELAY_MS = 250;
 const WRONG_TRIES_FOR_STEPS = 2;
 
 let currentPackage: Package | null = null;
-const savedNotes = new Map<string, LessonNote>();
 const wrongTries = new Map<string, number>();
 const solved = new Set<string>();
 
 export function resetMocks(): void {
   currentPackage = null;
-  savedNotes.clear();
   wrongTries.clear();
   solved.clear();
 }
@@ -61,9 +51,7 @@ async function packageState(): Promise<Package> {
 }
 
 async function setPackage(name: FixtureName): Promise<Package> {
-  const next = await load<Package>(name);
-  if (currentPackage) next.match = currentPackage.match;
-  currentPackage = next;
+  currentPackage = await load<Package>(name);
   return currentPackage;
 }
 
@@ -95,9 +83,6 @@ async function answer(req: ProgressRequest): Promise<ProgressResponse> {
 // Paket üretildiyse "Bugün" ekranı onu görsün: gerçek sunucu da missed yanıtına paketi koyar.
 async function missed(): Promise<MissedResponse> {
   const data = await load<MissedResponse>('missed');
-  for (const slot of data.slots) {
-    slot.note = savedNotes.get(`${data.date}/${slot.slot_id}`) ?? null;
-  }
   if (!currentPackage) return data;
   const { id, status, slot_id } = currentPackage;
   const verdict = currentPackage.quality?.verdict ?? null;
@@ -107,37 +92,14 @@ async function missed(): Promise<MissedResponse> {
   return { ...data, slots };
 }
 
-async function saveNote(body: unknown): Promise<LessonNote> {
-  const note = { ...(await load<LessonNote>('note')), ...(body as NoteRequest) };
-  savedNotes.set(`${note.date}/${note.slot_id}`, note);
-  return note;
-}
-
-async function generate(body: unknown): Promise<Package> {
-  const { slot_id, date } = body as GenerateRequest;
-  const pkg = await packageState();
-  if (slot_id === pkg.slot_id && date === pkg.date && !savedNotes.has(`${date}/${slot_id}`)) {
-    pkg.match = { ...pkg.match, confidence: 'low', evidence_quote: '', is_estimated: true };
-  }
-  return pkg;
-}
-
-type Route = [Method, RegExp, (body: unknown, path: string) => unknown];
+type Route = [Method, RegExp, (body: unknown) => Promise<unknown>];
 
 const routes: Route[] = [
   ['GET', /^\/health$/, () => load('health')],
   ['GET', /^\/classes\/[^/]+$/, () => load('class6a')],
   ['GET', /^\/missed\?/, () => missed()],
-  ['POST', /^\/notes$/, saveNote],
-  [
-    'DELETE',
-    /^\/notes\?/,
-    (_, path) => {
-      const query = new URLSearchParams(path.split('?')[1]);
-      savedNotes.delete(`${query.get('date')}/${query.get('slot_id')}`);
-    },
-  ],
-  ['POST', /^\/packages\/generate/, generate],
+  ['POST', /^\/notes$/, async (body) => ({ ...(await load<object>('note')), ...(body as object) })],
+  ['POST', /^\/packages\/generate/, () => packageState()],
   ['PUT', /^\/packages\/[^/?]+$/, () => setPackage('passV2')],
   ['POST', /^\/packages\/[^/]+\/approve$/, () => setPackage('approved')],
   ['POST', /^\/packages\/[^/]+\/reject$/, () => rejectPackage()],
@@ -154,5 +116,5 @@ export async function mockRequest<T>(method: Method, path: string, body?: unknow
   await wait(MOCK_DELAY_MS);
   const route = routes.find(([m, pattern]) => m === method && pattern.test(path));
   if (!route) throw new ApiError('NOT_FOUND', 'No mock for this request', 404);
-  return (await route[2](body, path)) as T;
+  return (await route[2](body)) as T;
 }

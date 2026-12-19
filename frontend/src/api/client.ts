@@ -24,7 +24,7 @@ export { ApiError, NETWORK_ERROR };
 const API_BASE = import.meta.env.VITE_API_BASE ?? '/api/v1';
 const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === '1';
 
-export type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
+export type Method = 'GET' | 'POST' | 'PUT';
 
 function isErrorEnvelope(body: unknown): body is ErrorEnvelope {
   const error = (body as ErrorEnvelope | null)?.error;
@@ -54,7 +54,6 @@ export async function request<T>(method: Method, path: string, body?: unknown): 
     throw new ApiError(NETWORK_ERROR, 'Network request failed');
   }
   if (!response.ok) throw await toApiError(response);
-  if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
 
@@ -69,9 +68,6 @@ export const getMissed = (classId: string, date: string) =>
   request<MissedResponse>('GET', `/missed?class_id=${q(classId)}&date=${q(date)}`);
 
 export const postNote = (note: NoteRequest) => request<LessonNote>('POST', '/notes', note);
-
-export const deleteNote = (slotId: string, date: string) =>
-  request<void>('DELETE', `/notes?slot_id=${q(slotId)}&date=${q(date)}`);
 
 export const generatePackage = (body: GenerateRequest, regenerate = false) =>
   request<Package>('POST', `/packages/generate${regenerate ? '?regenerate=true' : ''}`, body);
