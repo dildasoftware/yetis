@@ -76,6 +76,34 @@ def test_approved_note_to_private_idempotent_sms(school, monkeypatch):
     assert school.get(BASE + "/sms/outbox").status_code == 401
 
 
+@pytest.mark.parametrize("unsafe_text", ["a" * 301, "Sayın veli, neden?"])
+def test_rejects_invalid_server_message_before_recording(school, monkeypatch, unsafe_text):
+    from types import SimpleNamespace
+
+    from app.services import distribution
+
+    enter(school, monkeypatch)
+    url = lesson(school)
+    school.post(url + "/approve", json={"acknowledged_warnings": False}).raise_for_status()
+    monkeypatch.setattr(
+        distribution, "parent_message", lambda *_: SimpleNamespace(text=unsafe_text)
+    )
+    assert school.post(url + "/sms", json=STUDENT).status_code == 422
+    assert school.get(BASE + "/sms/outbox").json() == []
+
+
+def test_previous_local_receipt_is_kept_on_repeat(school, monkeypatch):
+    enter(school, monkeypatch)
+    url = lesson(school)
+    school.post(url + "/approve", json={"acknowledged_warnings": False}).raise_for_status()
+    original = school.post(url + "/sms", json=STUDENT).raise_for_status().json()
+    with closing(get_conn()) as db, db:
+        db.execute("UPDATE sms_outbox SET status='recorded'")
+    repeated = school.post(url + "/sms", json=STUDENT).raise_for_status().json()
+    assert repeated == {**original, "duplicate": True}
+    assert len(school.get(BASE + "/sms/outbox").json()) == 1
+
+
 def test_only_loopback_can_enroll(school, isolated_settings):
     pin = secrets.token_urlsafe()
     assert school.post(BASE + "/auth/setup", json={"pin": pin}).status_code == 403
