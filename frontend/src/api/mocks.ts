@@ -1,0 +1,168 @@
+// VITE_USE_MOCKS=1 iken istemci sunucuya gitmez; docs/contracts/ örneklerinden döner.
+// Paket ve ilerleme için küçük bir bellek içi durum tutulur ki demo akışı (incele → düzelt →
+// onayla, yanlış → ipucu → adımlar) sunucusuz da baştan sona oynansın. Kurallar sozlesme-ek F'deki
+// sunucu kurallarının kopyasıdır; gerçekte kararı sunucu verir.
+import type { Method } from './client';
+import { ApiError } from './errors';
+import type {
+  GenerateRequest,
+  LessonNote,
+  MissedResponse,
+  NoteRequest,
+  Package,
+  ProgressRequest,
+  ProgressResponse,
+} from './types';
+
+type Loader = () => Promise<unknown>;
+
+const fixtures = {
+  health: () => import('@contracts/health_demo.json'),
+  class6a: () => import('@contracts/class_6a.json'),
+  missed: () => import('@contracts/missed_2026-12-14.json'),
+  note: () => import('@contracts/note_response.json'),
+  review: () => import('@contracts/package_review_v1.json'),
+  passV2: () => import('@contracts/package_pass_v2.json'),
+  approved: () => import('@contracts/package_approved.json'),
+  studentPackages: () => import('@contracts/student_packages_S6A-01.json'),
+  parentMessage: () => import('@contracts/parent_message.json'),
+  dashboard: () => import('@contracts/dashboard_2026-12-15.json'),
+  contentLinks: () => import('@contracts/content_links_MAT.6.1.2.json'),
+  evalSummary: () => import('@contracts/eval_summary_empty.json'),
+} satisfies Record<string, Loader>;
+
+type FixtureName = keyof typeof fixtures;
+
+const MOCK_DELAY_MS = 250;
+const WRONG_TRIES_FOR_STEPS = 2;
+
+let currentPackage: Package | null = null;
+const savedNotes = new Map<string, LessonNote>();
+const wrongTries = new Map<string, number>();
+const solved = new Set<string>();
+
+export function resetMocks(): void {
+  currentPackage = null;
+  savedNotes.clear();
+  wrongTries.clear();
+  solved.clear();
+}
+
+async function load<T>(name: FixtureName): Promise<T> {
+  const mod = (await fixtures[name]()) as { default: unknown };
+  return structuredClone(mod.default) as T;
+}
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function packageState(): Promise<Package> {
+  currentPackage ??= await load<Package>('review');
+  return currentPackage;
+}
+
+// Öğretmen henüz üretmediyse paketi açan (ör. öğrenci) onaylı demo paketini görür.
+async function viewPackage(): Promise<Package> {
+  return currentPackage ?? load<Package>('approved');
+}
+
+async function setPackage(name: FixtureName): Promise<Package> {
+  const next = await load<Package>(name);
+  if (currentPackage) next.match = currentPackage.match;
+  currentPackage = next;
+  return currentPackage;
+}
+
+async function rejectPackage(): Promise<Package> {
+  const pkg = await packageState();
+  currentPackage = { ...pkg, status: 'rejected' };
+  return currentPackage;
+}
+
+async function answer(req: ProgressRequest): Promise<ProgressResponse> {
+  const pkg = await load<Package>('approved');
+  const question = pkg.questions.find((item) => item.id === req.question_id);
+  if (!question) throw new ApiError('NOT_FOUND', 'Question not found', 404);
+  const key = `${req.student_id}:${req.question_id}`;
+  if (req.choice_index === question.answer_index) {
+    solved.add(key);
+    const done = pkg.questions.every((item) => solved.has(`${req.student_id}:${item.id}`));
+    return { correct: true, hint: null, steps: null, state: done ? 'done' : 'in_progress' };
+  }
+  const tries = (wrongTries.get(key) ?? 0) + 1;
+  wrongTries.set(key, tries);
+  if (tries < WRONG_TRIES_FOR_STEPS) {
+    return { correct: false, hint: question.hint, steps: null, state: 'in_progress' };
+  }
+  solved.add(key);
+  return { correct: false, hint: null, steps: question.steps, state: 'in_progress' };
+}
+
+// Paket üretildiyse "Bugün" ekranı onu görsün: gerçek sunucu da missed yanıtına paketi koyar.
+async function missed(): Promise<MissedResponse> {
+  const data = await load<MissedResponse>('missed');
+  for (const slot of data.slots) {
+    slot.note = savedNotes.get(`${data.date}/${slot.slot_id}`) ?? null;
+  }
+  if (!currentPackage) return data;
+  const { id, status, slot_id } = currentPackage;
+  const verdict = currentPackage.quality?.verdict ?? null;
+  const slots = data.slots.map((slot) =>
+    slot.slot_id === slot_id ? { ...slot, package: { id, status, verdict } } : slot,
+  );
+  return { ...data, slots };
+}
+
+async function saveNote(body: unknown): Promise<LessonNote> {
+  const note = { ...(await load<LessonNote>('note')), ...(body as NoteRequest) };
+  savedNotes.set(`${note.date}/${note.slot_id}`, note);
+  return note;
+}
+
+async function generate(body: unknown): Promise<Package> {
+  const { slot_id, date } = body as GenerateRequest;
+  const pkg = await packageState();
+  if (slot_id === pkg.slot_id && date === pkg.date && !savedNotes.has(`${date}/${slot_id}`)) {
+    pkg.match = { ...pkg.match, confidence: 'low', evidence_quote: '', is_estimated: true };
+  }
+  return pkg;
+}
+
+type Route = [Method, RegExp, (body: unknown, path: string) => unknown];
+
+const routes: Route[] = [
+  ['GET', /^\/health$/, () => load('health')],
+  ['GET', /^\/classes\/[^/]+$/, () => load('class6a')],
+  ['GET', /^\/missed\?/, () => missed()],
+  ['POST', /^\/notes$/, saveNote],
+  [
+    'DELETE',
+    /^\/notes\?/,
+    (_, path) => {
+      const query = new URLSearchParams(path.split('?')[1]);
+      savedNotes.delete(`${query.get('date')}/${query.get('slot_id')}`);
+    },
+  ],
+  ['POST', /^\/packages\/generate/, generate],
+  ['PUT', /^\/packages\/[^/?]+$/, () => setPackage('passV2')],
+  ['POST', /^\/packages\/[^/]+\/approve$/, () => setPackage('approved')],
+  ['POST', /^\/packages\/[^/]+\/reject$/, () => rejectPackage()],
+  ['GET', /^\/packages\/[^/]+\/parent-message\?/, () => load('parentMessage')],
+  ['GET', /^\/packages\/[^/?]+$/, () => viewPackage()],
+  [
+    'GET',
+    /^\/students\/[^/]+\/packages$/,
+    async () =>
+      currentPackage && currentPackage.status !== 'approved' ? [] : load('studentPackages'),
+  ],
+  ['POST', /^\/progress$/, (body) => answer(body as ProgressRequest)],
+  ['GET', /^\/dashboard\?/, () => load('dashboard')],
+  ['GET', /^\/content-links\?/, () => load('contentLinks')],
+  ['GET', /^\/eval\/summary$/, () => load('evalSummary')],
+];
+
+export async function mockRequest<T>(method: Method, path: string, body?: unknown): Promise<T> {
+  await wait(MOCK_DELAY_MS);
+  const route = routes.find(([m, pattern]) => m === method && pattern.test(path));
+  if (!route) throw new ApiError('NOT_FOUND', 'No mock for this request', 404);
+  return (await route[2](body, path)) as T;
+}

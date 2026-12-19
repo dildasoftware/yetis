@@ -1,0 +1,108 @@
+import { ApiError, NETWORK_ERROR } from './errors';
+import { mockRequest } from './mocks';
+import type {
+  ApproveRequest,
+  ClassResponse,
+  ContentLink,
+  DashboardResponse,
+  ErrorEnvelope,
+  EvalSummary,
+  GenerateRequest,
+  HealthResponse,
+  LessonNote,
+  MissedResponse,
+  NoteRequest,
+  Package,
+  ParentMessage,
+  ProgressRequest,
+  ProgressResponse,
+  StudentPackageCard,
+} from './types';
+
+export { ApiError, NETWORK_ERROR };
+
+const API_BASE = import.meta.env.VITE_API_BASE ?? '/api/v1';
+const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === '1';
+
+export type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
+
+function isErrorEnvelope(body: unknown): body is ErrorEnvelope {
+  const error = (body as ErrorEnvelope | null)?.error;
+  return typeof error?.code === 'string' && typeof error?.message === 'string';
+}
+
+/** Sunucunun hata zarfını ApiError'a çevirir; zarf yoksa HTTP durumundan kod üretir. */
+export async function toApiError(response: Response): Promise<ApiError> {
+  const body: unknown = await response.json().catch(() => null);
+  if (isErrorEnvelope(body)) {
+    const { code, message, details } = body.error;
+    return new ApiError(code, message, response.status, details ?? {});
+  }
+  return new ApiError(`HTTP_${response.status}`, response.statusText, response.status);
+}
+
+export async function request<T>(method: Method, path: string, body?: unknown): Promise<T> {
+  if (USE_MOCKS) return mockRequest<T>(method, path, body);
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      method,
+      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError(NETWORK_ERROR, 'Network request failed');
+  }
+  if (!response.ok) throw await toApiError(response);
+  if (response.status === 204) return undefined as T;
+  return (await response.json()) as T;
+}
+
+const q = encodeURIComponent;
+
+export const getHealth = () => request<HealthResponse>('GET', '/health');
+
+export const getClass = (classId: string) =>
+  request<ClassResponse>('GET', `/classes/${q(classId)}`);
+
+export const getMissed = (classId: string, date: string) =>
+  request<MissedResponse>('GET', `/missed?class_id=${q(classId)}&date=${q(date)}`);
+
+export const postNote = (note: NoteRequest) => request<LessonNote>('POST', '/notes', note);
+
+export const deleteNote = (slotId: string, date: string) =>
+  request<void>('DELETE', `/notes?slot_id=${q(slotId)}&date=${q(date)}`);
+
+export const generatePackage = (body: GenerateRequest, regenerate = false) =>
+  request<Package>('POST', `/packages/generate${regenerate ? '?regenerate=true' : ''}`, body);
+
+export const getPackage = (id: string) => request<Package>('GET', `/packages/${q(id)}`);
+
+export const updatePackage = (id: string, pkg: Package) =>
+  request<Package>('PUT', `/packages/${q(id)}`, pkg);
+
+export const approvePackage = (id: string, body: ApproveRequest) =>
+  request<Package>('POST', `/packages/${q(id)}/approve`, body);
+
+export const rejectPackage = (id: string, reason: string) =>
+  request<Package>('POST', `/packages/${q(id)}/reject`, { reason });
+
+export const getStudentPackages = (studentId: string) =>
+  request<StudentPackageCard[]>('GET', `/students/${q(studentId)}/packages`);
+
+export const postProgress = (body: ProgressRequest) =>
+  request<ProgressResponse>('POST', '/progress', body);
+
+export const getParentMessage = (packageId: string, studentId: string) =>
+  request<ParentMessage>(
+    'GET',
+    `/packages/${q(packageId)}/parent-message?student_id=${q(studentId)}`,
+  );
+
+export const getDashboard = (classId: string, date: string) =>
+  request<DashboardResponse>('GET', `/dashboard?class_id=${q(classId)}&date=${q(date)}`);
+
+export const getContentLinks = (outcomeId: string) =>
+  request<ContentLink[]>('GET', `/content-links?outcome_id=${q(outcomeId)}`);
+
+export const getEvalSummary = () => request<EvalSummary>('GET', '/eval/summary');

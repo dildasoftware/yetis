@@ -1,0 +1,93 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 48rem;
+}
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.title {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, var(--text-3xl));
+  line-height: 1.05;
+}
+.lead {
+  margin: 0;
+  font-size: var(--text-lg);
+  color: var(--muted);
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+.card {
+  --subject: var(--subject-math);
+  --subject-soft: var(--subject-math-soft);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  border-top: 10px solid var(--subject);
+}
+.card[data-subject='SCI'] {
+  --subject: var(--subject-sci);
+  --subject-soft: var(--subject-sci-soft);
+}
+.meta {
+  margin: 0;
+  font-weight: 800;
+  color: var(--muted);
+}
+.topic {
+  margin: 0;
+  font-size: var(--text-2xl);
+  line-height: 1.1;
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.approved {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--done-soft);
+  color: var(--done-ink);
+  font-size: var(--text-sm);
+  font-weight: 800;
+}
+.approved::before {
+  content: '✓ ';
+  white-space: pre;
+}
+.cta {
+  min-height: 3.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--sun);
+  color: var(--on-sun);
+  box-shadow: 0 4px 0 var(--sun-strong);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 800;
+  text-decoration: none;
+}
+.cta:hover {
+  background: var(--sun-strong);
+}

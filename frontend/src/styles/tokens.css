@@ -1,0 +1,126 @@
+/*
+ * Yetiş tasarım değişkenleri (v3 "renkli defter"). Tasarım: docs/tasarim-kararlari.md.
+ * Kırmızı yok: devamsızlık suç değildir. Sarı (--sun) yalnız zemin ve vurgu; yazı rengi değildir.
+ * Kesme noktaları (CSS değişkeni medya sorgusunda çalışmaz; sorgularda bu sayılar yazılır):
+ *   --bp-tablet: 768px  --bp-desktop: 1024px  --bp-wide: 1440px
+ */
+:root {
+  --bp-tablet: 768px;
+  --bp-desktop: 1024px;
+  --bp-wide: 1440px;
+
+  --ink: #1e1b4b;
+  --paper: #f4f1fa;
+  --surface: #ffffff;
+  --line: #e4dff0;
+  --line-strong: #c7c2e0;
+  --muted: #5b5a72;
+
+  --primary: #4338ca;
+  --primary-strong: #2e2694;
+  --primary-soft: #e8ebff;
+  --on-primary: #ffffff;
+  --primary-tint: #5b50e6;
+
+  --sun: #ffc83d;
+  --sun-strong: #d9a21a;
+  --sun-soft: #fff3cf;
+  --on-sun: #1e1b4b;
+
+  --done: #059669;
+  --done-ink: #065f46;
+  --done-soft: #d1fae5;
+  --progress: #0369a1;
+  --progress-ink: #075985;
+  --progress-soft: #e0f2fe;
+  --stuck: #c2410c;
+  --stuck-ink: #7c2d12;
+  --stuck-soft: #ffe4cc;
+  --stuck-bright: #f97316;
+  --guidance: #6d28d9;
+  --guidance-ink: #4c1d95;
+  --guidance-soft: #ede9fe;
+  --neutral: #6b7280;
+  --accent-mint: #10b981;
+  --accent-pink: #f9a8d4;
+  --accent-sky: #38bdf8;
+
+  --subject-math: #4338ca;
+  --subject-math-soft: #e8ebff;
+  --subject-sci: #0e9f8a;
+  --subject-sci-ink: #0b6b5e;
+  --subject-sci-soft: #ddf7f1;
+
+  --focus: #2f5fd0;
+  --focus-ring: 0 0 0 3px var(--surface), 0 0 0 6px var(--focus);
+
+  --font-body: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Atkinson Hyperlegible Next Variable', sans-serif;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+  --text-3xl: 2.75rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 0 var(--line), 0 10px 24px rgb(30 27 75 / 6%);
+  --shadow-press: 0 4px 0 var(--primary-strong);
+
+  --tap: 44px;
+  --sidebar-width: 264px;
+  --content-max: 1280px;
+}
+
+/* Yüksek kontrast: bütün metin en az 7:1. Seçim localStorage'da (lib/preferences.ts). */
+:root[data-theme='high-contrast'] {
+  --ink: #000000;
+  --paper: #ffffff;
+  --surface: #ffffff;
+  --line: #000000;
+  --line-strong: #000000;
+  --muted: #000000;
+  --primary: #1e1b4b;
+  --primary-strong: #000000;
+  --primary-soft: #ffffff;
+  --primary-tint: #1e1b4b;
+  --sun-soft: #ffffff;
+  --done: #04553c;
+  --done-ink: #000000;
+  --done-soft: #ffffff;
+  --progress: #003a5c;
+  --progress-ink: #000000;
+  --progress-soft: #ffffff;
+  --stuck: #7c2d12;
+  --stuck-ink: #000000;
+  --stuck-soft: #ffffff;
+  --guidance: #3b0f80;
+  --guidance-ink: #000000;
+  --guidance-soft: #ffffff;
+  --neutral: #000000;
+  --subject-math-soft: #ffffff;
+  --subject-sci: #04554a;
+  --subject-sci-ink: #000000;
+  --subject-sci-soft: #ffffff;
+  --shadow-card: 0 0 0 2px #000000;
+}
+
+/* Yazı boyutu: A / A+ / A++ kök boyutu %100 / %125 / %150 yapar; her ölçü rem ile büyür. */
+:root[data-text-size='large'] {
+  font-size: 125%;
+}
+:root[data-text-size='larger'] {
+  font-size: 150%;
+}

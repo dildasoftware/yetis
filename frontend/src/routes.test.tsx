@@ -1,0 +1,49 @@
+import { render, screen } from '@testing-library/react';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { describe, expect, it, vi } from 'vitest';
+import { strings } from './lib/strings';
+import { routes } from './routes';
+
+vi.mock('./api/client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./api/client')>()),
+  getPackage: async (id: string) =>
+    (await import('./api/mocks')).mockRequest('GET', `/packages/${id}`),
+  getStudentPackages: async (id: string) =>
+    (await import('./api/mocks')).mockRequest('GET', `/students/${id}/packages`),
+  getHealth: vi
+    .fn()
+    .mockResolvedValue({ status: 'ok', mode: 'DEMO', ai_ready: false, features: {} }),
+}));
+
+const pages = strings.pages;
+const cases: [string, string][] = [
+  ['/', pages.home.title],
+  ['/teacher', pages.teacherToday.title],
+  ['/teacher/package/PKG-1', pages.packageReview.title],
+  ['/teacher/dashboard', pages.dashboard.title],
+  ['/teacher/warmup/6A/MATH', pages.warmup.title],
+  ['/student/S6A-01', pages.studentPackages.title],
+  [
+    '/student/S6A-01/package/PKG-2026-12-14-MON-2-6A',
+    pages.studentPackage.missedTitle(strings.subjects.MATH),
+  ],
+  ['/print/PKG-1', pages.printA4.title],
+  ['/eval', pages.eval.title],
+  ['/parent', pages.parentMessage.title],
+  ['/olmayan-sayfa', pages.notFound.title],
+];
+
+describe('routes', () => {
+  it.each(cases)('%s shows its page title', async (path, title) => {
+    const router = createMemoryRouter(routes, { initialEntries: [path] });
+    render(<RouterProvider router={router} />);
+    expect(await screen.findByRole('heading', { name: title })).toBeInTheDocument();
+  });
+
+  it('keeps the top bar off the A4 print page', async () => {
+    const router = createMemoryRouter(routes, { initialEntries: ['/print/PKG-1'] });
+    render(<RouterProvider router={router} />);
+    await screen.findByRole('heading', { name: pages.printA4.title });
+    expect(screen.queryByRole('navigation', { name: strings.roles.label })).toBeNull();
+  });
+});

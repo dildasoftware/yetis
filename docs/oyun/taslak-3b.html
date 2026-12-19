@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yetiş Yolculuğu 3B taslak</title>
+<meta name="claude:search" content="Ortaokul öğrencisi için 3B uzay temalı telafi oyunu taslağı. Kaçırılan her ders bir gezegen; soru çözüp yakıt toplayarak rokete iniş yaptırılır, gezegen kurtarılır ve sonunda roket sınıf istasyonuna kenetlenir. Hareketli yıldızlı arka plan, renkli düşük poligon gezegenler, rozetler ve roket atölyesi var.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0a2a;--ink:#f4f3ff;--muted:#b9b6e8;--panel:rgba(20,18,64,.82);--line:rgba(255,255,255,.14);--indigo:#4338CA;--sun:#FFC83D}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;line-height:1.05}
+header{position:fixed;top:0;left:0;right:0;display:flex;gap:16px;align-items:center;justify-content:space-between;padding:14px 18px;pointer-events:none}
+header>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:clamp(22px,3vw,32px)}
+.brand span{color:var(--sun)}
+.fuel{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;backdrop-filter:blur(8px)}
+.fuel b{color:var(--sun)}
+.cells{display:flex;gap:4px}.cells i{width:16px;height:22px;border-radius:5px;border:2px solid var(--sun);display:block}.cells i.on{background:var(--sun)}
+aside{position:fixed;left:16px;bottom:16px;width:min(380px,calc(100% - 32px));max-height:calc(100% - 90px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;backdrop-filter:blur(10px)}
+aside h2{font-size:26px;margin-bottom:4px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 12px}
+.planets{display:grid;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.pl{width:100%;display:flex;align-items:center;gap:12px;padding:8px 12px;background:rgba(255,255,255,.06);border:2px solid transparent;text-align:left}
+.pl[aria-pressed=true]{border-color:var(--sun);background:rgba(255,200,61,.12)}
+.dot{width:26px;height:26px;border-radius:50%;flex:none;box-shadow:inset -5px -5px 0 rgba(0,0,0,.25)}
+.pl .t{flex:1}.pl .t small{display:block;color:var(--muted);font-size:13px}
+.tag{font-size:13px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.tag.done{background:var(--sun);color:#1b1640;border-color:var(--sun);font-weight:700}
+.tag.go{background:rgba(255,255,255,.14)}
+.stations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.st{padding:10px;background:rgba(255,255,255,.08);text-align:left;font-size:14px;line-height:1.25}
+.st.ok{background:rgba(255,200,61,.2);outline:1px solid var(--sun)}
+.st:disabled{opacity:.45;cursor:default}
+.st b{display:block;font-size:15px}
+.main{width:100%;margin-top:10px;background:var(--sun);color:#1b1640;font-weight:700;font-size:17px}
+.main:disabled{background:rgba(255,255,255,.15);color:var(--muted)}
+.kutu{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:10px;border-radius:14px;background:rgba(67,56,202,.45)}
+.kutu svg{flex:none}
+.kutu p{margin:0;font-size:15px}
+.right{position:fixed;right:16px;bottom:16px;width:min(260px,calc(100% - 32px));display:grid;gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;backdrop-filter:blur(10px)}
+.card h3{font-size:18px;margin-bottom:8px}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.badge{font-size:13px;padding:4px 10px;border-radius:999px;border:1px dashed var(--line);color:var(--muted)}
+.badge.got{border-style:solid;border-color:var(--sun);color:var(--ink);background:rgba(255,200,61,.15)}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:44px;height:44px;border-radius:12px;border:3px solid transparent}
+.sw[aria-pressed=true]{border-color:#fff}
+.sw:disabled{opacity:.3;cursor:not-allowed}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0}
+#toast{position:fixed;top:78px;left:50%;transform:translateX(-50%);background:var(--sun);color:#1b1640;font-weight:700;padding:10px 18px;border-radius:999px;opacity:0;transition:opacity .3s;pointer-events:none;font-family:"Bricolage Grotesque",sans-serif;font-size:18px}
+#toast.on{opacity:1}
+#nogl{display:none;position:fixed;top:80px;right:16px;max-width:300px}
+@media(max-width:820px){.right{display:none}aside{max-height:52%}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<header>
+  <div class="brand"><h1>Yetiş <span>Yolculuğu</span></h1></div>
+  <div class="fuel" role="status" aria-live="polite"><span>Yakıt</span><div class="cells" id="cells"></div><b id="fuelTxt">0/3</b></div>
+</header>
+
+<aside aria-label="Görev paneli">
+  <h2 id="ptitle">Galaksin</h2>
+  <p class="sub" id="psub">Kaçırdığın her ders bir gezegen. Bir gezegen seç.</p>
+  <ul class="planets" id="plist"></ul>
+  <div id="detail" hidden>
+    <div class="stations" id="stations"></div>
+    <button class="main" id="land" disabled>İniş yap</button>
+  </div>
+  <div class="kutu">
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="6" width="32" height="28" rx="8" fill="#FFC83D"/><circle cx="15" cy="19" r="3" fill="#1b1640"/><circle cx="25" cy="19" r="3" fill="#1b1640"/><path d="M14 26q6 5 12 0" stroke="#1b1640" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="17" y="1" width="6" height="7" rx="2" fill="#FFC83D"/></svg>
+    <p id="kutu">Merhaba, ben Kutu, pilotun! Hangi gezegene uçalım?</p>
+  </div>
+</aside>
+
+<div class="right">
+  <div class="card"><h3>Rozetler</h3><div class="badges" id="badges"></div></div>
+  <div class="card"><h3>Roket atölyesi</h3><div class="swatches" id="sw"></div><p class="note">Her kurtarılan gezegen yeni bir renk açar. Para yok, satın alma yok.</p></div>
+  <div class="card"><p class="note" style="margin:0">Taslak: örnek veri. Sıralama, süre ve can kaybı bilerek yok.</p></div>
+</div>
+<div id="toast" role="status" aria-live="assertive"></div>
+<div id="nogl" class="card">Bu cihazda 3B çalışmıyor. Oyunun tamamı soldaki panelden oynanabilir.</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script type="module">
+{
+const PLANETS=[
+  {id:'mat',name:'Bölünebilme',lesson:'Matematik · Pazartesi 2. ders',color:'#6D6BFF',pos:[-7,1.2,-3],size:1.5,ring:true},
+  {id:'fen',name:'Elektrik devreleri',lesson:'Fen · Çarşamba 3. ders',color:'#20C3B5',pos:[6.5,-.6,-4],size:1.25,moon:true},
+  {id:'tr',name:'Ana fikir',lesson:'Türkçe · Salı 1. ders',color:'#FF8A3D',pos:[3,3.6,-9],size:1.05},
+  {id:'sos',name:'Harita okuma',lesson:'Sosyal · Perşembe 4. ders',color:'#FF5FA2',pos:[-3.5,-3.4,-7],size:1.1,ring:true}
+];
+const STATIONS=[
+  {k:'ornek',t:'Gözlem kulesi',d:'Çözülmüş örneği izle'},
+  {k:'q1',t:'Yakıt istasyonu 1',d:'1. soru'},
+  {k:'q2',t:'Yakıt istasyonu 2',d:'2. soru'},
+  {k:'q3',t:'Yakıt istasyonu 3',d:'3. soru'},
+  {k:'kesif',t:'Keşif modülü',d:'Daha fazla öğren (isteğe bağlı)'}
+];
+const BADGES=[['ilk','İlk gezegen'],['ipucu','İpucunu kullandı ve çözdü'],['seri','Üç gün üst üste'],['kesif','Keşifçi'],['eve','Eve dönüş']];
+const COLORS=['#FFC83D','#FF5FA2','#20C3B5','#6D6BFF','#FF8A3D'];
+const CHEER=['Yanlış olması sorun değil, birlikte bakalım. İpucu ister misin?','Denemen bile yakıt sayılmaz ama cesaret sayılır! Bir daha?','Bu soru zordu. İpucuyla çözen de yetişir.'];
+
+const S={sel:null,done:{tr:true},prog:{mat:{ornek:true,q1:'ok'}},badges:{ilk:true,seri:true},rocket:'#FFC83D'};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const fuelOf=id=>['q1','q2','q3'].filter(q=>S.prog[id]?.[q]).length;
+const statusOf=p=>S.done[p.id]?'done':(S.prog[p.id]?'go':'wait');
+const LBL={done:'Kurtarıldı',go:'Yolda',wait:'Bekliyor'};
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)}
+function say(t){$('kutu').textContent=t}
+
+function renderList(){
+  $('plist').innerHTML=PLANETS.map(p=>{const s=statusOf(p);return `<li><button class="pl" data-id="${p.id}" aria-pressed="${S.sel===p.id}"><span class="dot" style="background:${p.color}"></span><span class="t">${esc(p.name)}<small>${esc(p.lesson)}</small></span><span class="tag ${s}">${LBL[s]}</span></button></li>`}).join('');
+}
+function renderDetail(){
+  const id=S.sel,box=$('detail');
+  if(!id){box.hidden=true;$('ptitle').textContent='Galaksin';$('psub').textContent=`${Object.keys(S.done).length}/${PLANETS.length} gezegen kurtarıldı. Bir gezegen seç.`;return}
+  const p=PLANETS.find(x=>x.id===id),pr=S.prog[id]||{},done=S.done[id];
+  box.hidden=false;$('ptitle').textContent=p.name;$('psub').textContent=p.lesson+(done?' · Kurtarıldı':'');
+  $('stations').innerHTML=STATIONS.map(st=>{const v=pr[st.k];return `<button class="st ${v?'ok':''}" data-k="${st.k}" ${done||v?'disabled':''}><b>${esc(st.t)}</b>${esc(st.d)}${v?' · tamam':''}</button>`}).join('');
+  $('land').disabled=done||!(pr.ornek&&fuelOf(id)===3);
+  $('land').textContent=done?'Bu gezegen kurtarıldı':'İniş yap';
+}
+function renderHUD(){
+  const f=S.sel?fuelOf(S.sel):0;
+  $('cells').innerHTML=[0,1,2].map(i=>`<i class="${i<f?'on':''}"></i>`).join('');
+  $('fuelTxt').textContent=f+'/3';
+  $('badges').innerHTML=BADGES.map(([k,t])=>`<span class="badge ${S.badges[k]?'got':''}">${esc(t)}</span>`).join('');
+  const open=1+Object.keys(S.done).length;
+  $('sw').innerHTML=COLORS.map((c,i)=>`<button class="sw" data-c="${c}" style="background:${c}" aria-label="Roket rengi ${i+1}${i>=open?', kilitli':''}" aria-pressed="${S.rocket===c}" ${i>=open?'disabled':''}></button>`).join('');
+}
+function render(){renderList();renderDetail();renderHUD();scene3d?.sync()}
+
+// Soru istasyonu: demo için cevap türünü seçtiren küçük akış
+function station(k){
+  const id=S.sel;S.prog[id]=S.prog[id]||{};
+  if(k==='ornek'){S.prog[id].ornek=true;say('Örneği izledin, kule ışığı yandı! Şimdi yakıt istasyonları.');}
+  else if(k==='kesif'){S.prog[id].kesif=true;S.badges.kesif=true;say('Keşifçi! Fazladan öğrenmek roketine yeni parça kazandırdı.');toast('Rozet: Keşifçi')}
+  else{
+    const r=Math.random();
+    if(r<.25){say(CHEER[Math.floor(Math.random()*CHEER.length)]);render();return}
+    const hint=r<.55;S.prog[id][k]=hint?'hint':'ok';
+    if(hint&&!S.badges.ipucu){S.badges.ipucu=true;toast('Rozet: İpucunu kullandı ve çözdü')}
+    say(hint?'İpucuyla çözdün, bu da yakıt! Emek her zaman sayılır.':'Doğru! Depoya bir hücre yakıt girdi.');
+  }
+  render();
+}
+function land(){
+  const id=S.sel;scene3d?scene3d.fly(id,()=>rescue(id)):rescue(id);
+  say('Kalkış! Kemerini bağla...');$('land').disabled=true;
+}
+function rescue(id){
+  S.done[id]=true;if(!S.badges.ilk){S.badges.ilk=true}
+  const all=PLANETS.every(p=>S.done[p.id]);
+  toast(all?'Eve dönüş! Sınıfına yetiştin':'Gezegen kurtarıldı!');
+  say(all?'Bütün gezegenler kurtarıldı. Sınıf istasyonuna kenetleniyoruz!':'Harika iniş! Yeni bir roket rengi açıldı.');
+  if(all){S.badges.eve=true;scene3d?.home()}
+  render();
+}
+$('plist').addEventListener('click',e=>{const b=e.target.closest('.pl');if(!b)return;S.sel=S.sel===b.dataset.id?null:b.dataset.id;say(S.sel?(S.done[S.sel]?'Bu gezegeni zaten kurtardın, ışıl ışıl!':'Önce gözlem kulesinden örneği izleyelim, sonra yakıt toplayalım.'):'Hangi gezegene uçalım?');render();scene3d?.focus(S.sel)});
+$('stations').addEventListener('click',e=>{const b=e.target.closest('.st');if(b&&!b.disabled)station(b.dataset.k)});
+$('land').addEventListener('click',land);
+$('sw').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b||b.disabled)return;S.rocket=b.dataset.c;render()});
+
+let scene3d=null;
+render();
+
+import('three').then(T=>{scene3d=build(T);render()}).catch(()=>{$('nogl').style.display='block'});
+
+function build(T){
+  const cv=$('c');let R;
+  try{R=new T.WebGLRenderer({canvas:cv,antialias:true})}catch{ $('nogl').style.display='block';return null}
+  R.setPixelRatio(Math.min(devicePixelRatio,1.5));
+  const sc=new T.Scene();sc.fog=new T.FogExp2(0x0b0a2a,.018);
+  const cam=new T.PerspectiveCamera(55,1,.1,400);cam.position.set(0,2,15);
+  const look=new T.Vector3(0,0,-4),camT=cam.position.clone(),lookT=look.clone();
+
+  // Gökyüzü: çivitten mora degrade küre
+  const sky=new T.Mesh(new T.SphereGeometry(200,32,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{},vertexShader:'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 v;void main(){float h=v.y*.5+.5;vec3 a=vec3(.04,.03,.16),b=vec3(.26,.22,.79),c=vec3(.55,.18,.55);vec3 col=mix(a,b,smoothstep(.2,.9,h));col=mix(col,c,smoothstep(.3,0.,abs(v.x+.4*v.z))*.35*(1.-h));gl_FragColor=vec4(col,1.);}'}));
+  sc.add(sky);
+
+  // Yıldız alanı: iki katman, farklı hızda döner (paralaks)
+  function stars(n,r,s,col){const g=new T.BufferGeometry(),a=new Float32Array(n*3);for(let i=0;i<n;i++){const u=Math.random()*2-1,t=Math.random()*6.283,rr=r*(.6+Math.random()*.4),q=Math.sqrt(1-u*u);a.set([rr*q*Math.cos(t),rr*u,rr*q*Math.sin(t)],i*3)}g.setAttribute('position',new T.BufferAttribute(a,3));const m=new T.Points(g,new T.PointsMaterial({size:s,color:col,transparent:true,opacity:.9,depthWrite:false}));sc.add(m);return m}
+  const st1=stars(1800,150,.55,0xffffff),st2=stars(500,60,.35,0xffe9a8);
+
+  // Bulutsular: tuvalde yumuşak leke, sprite olarak
+  function blob(c){const k=document.createElement('canvas');k.width=k.height=128;const x=k.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new T.CanvasTexture(k)}
+  const nebs=[['rgba(255,95,162,.55)',[-30,12,-70],60],['rgba(32,195,181,.45)',[35,-10,-80],70],['rgba(255,200,61,.35)',[5,25,-95],55]].map(([c,p,s])=>{const m=new T.Sprite(new T.SpriteMaterial({map:blob(c),transparent:true,depthWrite:false,blending:T.AdditiveBlending}));m.position.set(...p);m.scale.set(s,s,1);sc.add(m);return m});
+
+  sc.add(new T.AmbientLight(0x8a86ff,.7));
+  const sun=new T.DirectionalLight(0xfff1d0,2.2);sun.position.set(8,10,8);sc.add(sun);
+
+  // Gezegenler: düşük poligon, düz gölgeli
+  const groups={};
+  PLANETS.forEach(p=>{
+    const g=new T.Group();g.position.set(...p.pos);
+    const geo=new T.IcosahedronGeometry(p.size,2),pa=geo.attributes.position;
+    for(let i=0;i<pa.count;i++){const v=new T.Vector3().fromBufferAttribute(pa,i);v.multiplyScalar(1+(Math.sin(v.x*3.1+v.y*2.3)*Math.cos(v.z*2.7))*.06);pa.setXYZ(i,v.x,v.y,v.z)}
+    geo.computeVertexNormals();
+    const mat=new T.MeshStandardMaterial({color:p.color,flatShading:true,roughness:.85,emissive:p.color,emissiveIntensity:0});
+    const body=new T.Mesh(geo,mat);g.add(body);
+    if(p.ring){const r=new T.Mesh(new T.TorusGeometry(p.size*1.6,.07,6,48),new T.MeshStandardMaterial({color:0xffe08a,flatShading:true}));r.rotation.x=1.2;g.add(r)}
+    if(p.moon){const m=new T.Mesh(new T.IcosahedronGeometry(.28,0),new T.MeshStandardMaterial({color:0xdedcff,flatShading:true}));m.position.x=p.size*1.9;g.add(m);g.userData.moon=m}
+    const halo=new T.Sprite(new T.SpriteMaterial({map:blob('rgba(255,220,120,.9)'),transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0}));halo.scale.setScalar(p.size*5);g.add(halo);
+    g.userData={...g.userData,body,mat,halo,base:p.pos[1],ph:Math.random()*6};
+    sc.add(g);groups[p.id]=g;
+  });
+
+  // Sınıf istasyonu
+  const home=new T.Group();home.position.set(0,-.5,0);
+  const ring=new T.Mesh(new T.TorusGeometry(1.4,.22,8,32),new T.MeshStandardMaterial({color:0xdedcff,flatShading:true,metalness:.3}));ring.rotation.x=Math.PI/2;home.add(ring);
+  const core=new T.Mesh(new T.CylinderGeometry(.45,.45,1.2,8),new T.MeshStandardMaterial({color:0x4338CA,flatShading:true}));home.add(core);
+  const beacon=new T.Mesh(new T.SphereGeometry(.18,8,8),new T.MeshBasicMaterial({color:0xFFC83D}));beacon.position.y=.85;home.add(beacon);
+  sc.add(home);
+
+  // Roket
+  const rk=new T.Group(),rMat=new T.MeshStandardMaterial({color:S.rocket,flatShading:true});
+  const hull=new T.Mesh(new T.CylinderGeometry(.22,.28,1,8),new T.MeshStandardMaterial({color:0xffffff,flatShading:true}));rk.add(hull);
+  const nose=new T.Mesh(new T.ConeGeometry(.22,.45,8),rMat);nose.position.y=.72;rk.add(nose);
+  for(let i=0;i<3;i++){const f=new T.Mesh(new T.BoxGeometry(.06,.35,.3),rMat);const a=i*2.094;f.position.set(Math.cos(a)*.27,-.38,Math.sin(a)*.27);f.rotation.y=-a;rk.add(f)}
+  const win=new T.Mesh(new T.SphereGeometry(.09,8,8),new T.MeshBasicMaterial({color:0x7fe7ff}));win.position.set(0,.15,.24);rk.add(win);
+  const flame=new T.Mesh(new T.ConeGeometry(.16,.5,8),new T.MeshBasicMaterial({color:0xffa53d,transparent:true,opacity:.9}));flame.rotation.x=Math.PI;flame.position.y=-.75;rk.add(flame);
+  rk.scale.setScalar(.8);sc.add(rk);
+  let fl=null;
+
+  // Kayan yıldız
+  const shoot=new T.Mesh(new T.CylinderGeometry(.02,.0,3,4),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0}));sc.add(shoot);let shT=-1;
+
+  // Konfeti (eve dönüş)
+  const confG=new T.BufferGeometry(),CN=300,cp=new Float32Array(CN*3),cvl=[];confG.setAttribute('position',new T.BufferAttribute(cp,3));
+  const conf=new T.Points(confG,new T.PointsMaterial({size:.15,color:0xFFC83D,transparent:true,opacity:0}));sc.add(conf);let confT=-1;
+
+  function size(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<700?70:55;cam.updateProjectionMatrix()}
+  const ro=new ResizeObserver(size);ro.observe(cv);size();
+
+  let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+
+  const rc=new T.Raycaster(),pv=new T.Vector2();
+  cv.addEventListener('click',e=>{pv.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);rc.setFromCamera(pv,cam);const hit=rc.intersectObjects(Object.values(groups).map(g=>g.userData.body))[0];if(!hit)return;const id=Object.keys(groups).find(k=>groups[k].userData.body===hit.object);document.querySelector(`.pl[data-id="${id}"]`)?.click()});
+
+  function focus(id){if(!id){camT.set(0,2,15);lookT.set(0,0,-4);return}const p=groups[id].position;lookT.copy(p);camT.set(p.x*.55,p.y+1.5,p.z+7)}
+  function idlePos(t){return new T.Vector3(Math.cos(t*.4)*2.4,.3+Math.sin(t*.8)*.3,Math.sin(t*.4)*2.4)}
+  function fly(id,done){const to=groups[id].position.clone().add(new T.Vector3(0,PLANETS.find(p=>p.id===id).size+.5,0));const from=rk.position.clone();const mid=from.clone().lerp(to,.5).add(new T.Vector3(0,4,2));fl={curve:new T.QuadraticBezierCurve3(from,mid,to),t:0,done,dur:reduce?.01:2.4}}
+  function goHome(){setTimeout(()=>{fl={curve:new T.QuadraticBezierCurve3(rk.position.clone(),new T.Vector3(0,5,3),new T.Vector3(0,.9,0)),t:0,dur:reduce?.01:2.6,done:()=>{fl='docked';confT=0;for(let i=0;i<CN;i++){cp.set([0,1,0],i*3);cvl[i]=new T.Vector3((Math.random()-.5)*.3,Math.random()*.35+.1,(Math.random()-.5)*.3)}}};focus(null)},reduce?0:2500)}
+  function sync(){rMat.color.set(S.rocket);PLANETS.forEach(p=>{const u=groups[p.id].userData,d=S.done[p.id];u.mat.emissiveIntensity=d?.35:(S.prog[p.id]?.08:0);u.halo.material.opacity=d?.55:0;u.mat.color.set(d||S.prog[p.id]?p.color:new T.Color(p.color).lerp(new T.Color(0x555577),.55))})}
+
+  const clk=new T.Clock();let t=0;
+  function frame(){
+    const dt=Math.min(clk.getDelta(),.05);t+=reduce?0:dt;
+    st1.rotation.y=t*.006;st2.rotation.y=-t*.012;st2.rotation.x=t*.004;
+    nebs.forEach((n,i)=>n.material.rotation=t*.02*(i%2?1:-1));
+    Object.values(groups).forEach(g=>{const u=g.userData;g.position.y=u.base+Math.sin(t*.6+u.ph)*.25;u.body.rotation.y=t*.15;if(u.moon){u.moon.position.set(Math.cos(t*.9)*1.9*g.children[0].geometry.parameters.radius,.2,Math.sin(t*.9)*1.9*g.children[0].geometry.parameters.radius)}});
+    ring.rotation.z=t*.3;beacon.material.color.setHSL(.12,1,.5+Math.sin(t*3)*.15);
+    if(fl&&fl!=='docked'){fl.t+=dt/fl.dur;const k=Math.min(fl.t,1),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;const p=fl.curve.getPoint(e),n=fl.curve.getPoint(Math.min(e+.01,1));rk.position.copy(p);if(n.distanceTo(p)>1e-4){rk.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),n.clone().sub(p).normalize())}lookT.lerp(p,.05);if(k>=1){const d=fl.done;fl=null;rk.userData.park=rk.position.clone();d&&d()}}
+    else if(fl==='docked'){rk.position.set(0,1.1,0);rk.quaternion.identity()}
+    else if(rk.userData.park&&!S.sel){rk.userData.park=null}
+    else if(!rk.userData.park){rk.position.copy(idlePos(t));const n=idlePos(t+.05);rk.lookAt(n);rk.rotateX(Math.PI/2)}
+    flame.scale.y=1+Math.sin(t*30)*.2;
+    if(!reduce){if(shT<0&&Math.random()<.004){shT=0;shoot.position.set(-30+Math.random()*20,15+Math.random()*8,-50);shoot.rotation.z=1.1}if(shT>=0){shT+=dt;shoot.position.x+=dt*40;shoot.position.y-=dt*18;shoot.material.opacity=Math.max(0,1-shT);if(shT>1)shT=-1}}
+    if(confT>=0){confT+=dt;conf.material.opacity=Math.max(0,1-confT/3);for(let i=0;i<CN;i++){cvl[i].y-=dt*.25;cp[i*3]+=cvl[i].x;cp[i*3+1]+=cvl[i].y*dt*20;cp[i*3+2]+=cvl[i].z}confG.attributes.position.needsUpdate=true;if(confT>3)confT=-1}
+    cam.position.lerp(camT.clone().add(new T.Vector3(mx*(reduce?0:1.2),-my*(reduce?0:.8),0)),.04);look.lerp(lookT,.05);cam.lookAt(look);
+    R.render(sc,cam);requestAnimationFrame(frame);
+  }
+  frame();
+  return {sync,focus,fly,home:goHome};
+}
+}
+</script>
+</body>
+</html>
