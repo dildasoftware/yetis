@@ -215,3 +215,28 @@
     transform: scale(1.12);
   }
 }
+
+.row {
+  border: 2px solid var(--subject);
+  overflow: hidden;
+}
+.head {
+  margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-5)) 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--subject);
+  color: white;
+}
+.head .meta {
+  color: white;
+}
+.period {
+  color: var(--ink);
+  background: var(--sun);
+  border: 0;
+}
+.avatar {
+  background: var(--progress-soft);
+}
+.person:nth-child(2n) .avatar {
+  background: var(--guidance-soft);
+}

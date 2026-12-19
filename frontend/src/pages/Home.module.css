@@ -89,3 +89,22 @@
     grid-column: 1 / -1;
   }
 }
+
+.mascotCard {
+  flex-direction: column;
+}
+.mascotCard h2 {
+  margin: 0.5rem 0;
+  color: var(--ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mascotCard svg {
+    animation: greet 0.65s ease-out 2;
+    transform-origin: 50% 90%;
+  }
+  @keyframes greet {
+    50% {
+      transform: translateY(-5px) rotate(-4deg);
+    }
+  }
+}

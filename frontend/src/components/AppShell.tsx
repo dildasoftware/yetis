@@ -102,6 +102,9 @@ export function AppShell() {
       </header>
       {hasSideNav && role ? (
         <aside className={styles.side}>
+          <Link className={styles.sideBrand} to="/">
+            <Logo withName name={strings.app.name} />
+          </Link>
           <RoleNav role={role} warmup={flags.warmup} />
           <p className={styles.school}>{strings.app.schoolLine}</p>
         </aside>

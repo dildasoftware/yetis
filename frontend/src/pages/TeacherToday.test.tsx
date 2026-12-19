@@ -2,15 +2,24 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import school from '@contracts/class_6a.json';
 import missed from '@contracts/missed_2026-12-14.json';
 import reviewPackage from '@contracts/package_review_v1.json';
-import { ApiError, deleteNote, generatePackage, getMissed, postNote } from '../api/client';
-import type { MissedResponse, Package } from '../api/types';
+import {
+  ApiError,
+  deleteNote,
+  generatePackage,
+  getClass,
+  getMissed,
+  postNote,
+} from '../api/client';
+import type { ClassResponse, MissedResponse, Package } from '../api/types';
 import { strings } from '../lib/strings';
 import TeacherToday from './TeacherToday';
 
 vi.mock('../api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../api/client')>()),
+  getClass: vi.fn(),
   getMissed: vi.fn(),
   postNote: vi.fn(),
   deleteNote: vi.fn(),
@@ -34,6 +43,7 @@ function renderToday() {
 
 describe('TeacherToday', () => {
   beforeEach(() => {
+    vi.mocked(getClass).mockResolvedValue(school as ClassResponse);
     vi.mocked(deleteNote).mockReset().mockResolvedValue(undefined);
     vi.mocked(getMissed).mockReset().mockResolvedValue(structuredClone(fixture));
     vi.mocked(postNote)
@@ -50,6 +60,13 @@ describe('TeacherToday', () => {
     expect(within(list).getAllByRole('listitem')).toHaveLength(4);
     expect(within(list).getByText('Elif D.')).toBeInTheDocument();
     expect(within(list).getByText(strings.status.progress.guidance)).toBeInTheDocument();
+  });
+
+  it('shows the Monday second-period subject from the class timetable', async () => {
+    renderToday();
+    const table = await screen.findByRole('table', { name: strings.design.week });
+    const row = within(table).getByRole('rowheader', { name: '2' }).closest('tr')!;
+    expect(within(row).getAllByRole('cell')[0]).toHaveAttribute('title', strings.subjects.MATH);
   });
 
   it('derives the next steps from the data', async () => {

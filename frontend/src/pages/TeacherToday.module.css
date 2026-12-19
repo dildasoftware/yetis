@@ -131,3 +131,92 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+.hero {
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  background: radial-gradient(circle at 96% 12%, #5f55e5 0 18%, transparent 18.2%), var(--primary);
+}
+.hero::after {
+  display: none;
+}
+.title {
+  max-width: 25ch;
+  letter-spacing: -0.035em;
+}
+.todo {
+  flex-direction: column;
+  border: 0;
+  background: var(--tone-soft);
+  transition: transform 0.18s ease;
+}
+.todo[data-tone='note'] {
+  --tone-soft: var(--sun);
+  --tone: var(--ink);
+}
+.todoNumber {
+  border-radius: 0.75rem;
+}
+.todo:hover {
+  transform: translateY(-3px);
+}
+.todoText span {
+  color: var(--ink);
+}
+.lessonLayout {
+  display: grid;
+  align-items: start;
+  gap: 1rem;
+}
+.week {
+  min-width: 0;
+  padding: 1.3rem;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.week h2 {
+  margin: 0;
+}
+.week table {
+  border-spacing: 3px;
+  width: 100%;
+  margin: 0.8rem 0;
+  font-size: 0.8rem;
+  text-align: center;
+}
+.week td {
+  padding: 0.5rem 0.15rem;
+  background: var(--paper);
+  border-radius: 0.4rem;
+  color: var(--muted);
+}
+.week td[data-subject='MATH'] {
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+}
+.week td[data-subject='SCI'] {
+  background: var(--subject-sci-soft);
+  color: var(--ink);
+}
+.week a {
+  display: block;
+  text-align: center;
+  background: var(--paper);
+  border-radius: 0.75rem;
+  padding: 0.8rem;
+  color: var(--ink);
+  font-weight: 700;
+}
+@media (min-width: 1100px) {
+  .lessonLayout {
+    grid-template-columns: minmax(0, 2fr) minmax(15rem, 0.95fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .todo:hover {
+    transform: none;
+  }
+  .todo {
+    transition: none;
+  }
+}
