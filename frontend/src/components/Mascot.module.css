@@ -28,3 +28,9 @@
   stroke-width: 5;
   stroke-linecap: round;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot {
+    animation: none;
+  }
+}

@@ -1,6 +1,6 @@
 import { getHealth } from '../api/client';
-import type { Mode } from '../api/types';
-import { useApi } from '../hooks/useApi';
+import type { Mode, HealthResponse } from '../api/types';
+import { useApi, type ApiState } from '../hooks/useApi';
 import { strings } from '../lib/strings';
 import styles from './ModeBadge.module.css';
 
@@ -8,7 +8,9 @@ const LABELS: Record<Mode, string> = { LIVE: strings.mode.live, DEMO: strings.mo
 
 /** Sağ üstte, jüri neyin canlı neyin kayıtlı olduğunu her an görsün diye /health'ten okunur. */
 export function ModeBadge() {
-  const { state } = useApi(getHealth, []);
+  return <ModeIndicator state={useApi(getHealth, []).state} />;
+}
+export function ModeIndicator({ state }: { state: ApiState<HealthResponse> }) {
   if (state.status === 'loading') return null;
   const mode = state.status === 'ready' ? state.data.mode : null;
   const label = mode ? LABELS[mode] : strings.mode.unknown;

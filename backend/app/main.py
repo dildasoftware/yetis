@@ -10,7 +10,8 @@ from fastapi.staticfiles import StaticFiles
 from app.config import BACKEND_DIR, get_settings
 from app.db import init_db
 from app.errors import register_error_handlers
-from app.routers import attendance, dashboard, health, notes, packages, student
+from app.routers import attendance, dashboard, health, notes, packages, school, student, warmup
+from app.routers import eval as eval_router
 from app.services.notes import seed_notes_if_empty
 
 API_PREFIX = "/api/v1"
@@ -27,6 +28,9 @@ def mount_frontend(app: FastAPI, dist: Path) -> None:
     if not (dist / "index.html").is_file():
         return
     app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
+
+    if (dist / "journey").is_dir():
+        app.mount("/journey", StaticFiles(directory=dist / "journey"), name="journey")
 
     @app.get("/{path:path}", include_in_schema=False)
     def frontend(path: str) -> FileResponse:
@@ -46,12 +50,15 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     register_error_handlers(app)
+    app.include_router(school.router, prefix=API_PREFIX)
     app.include_router(health.router, prefix=API_PREFIX)
     app.include_router(attendance.router, prefix=API_PREFIX)
     app.include_router(notes.router, prefix=API_PREFIX)
     app.include_router(packages.router, prefix=API_PREFIX)
     app.include_router(student.router, prefix=API_PREFIX)
     app.include_router(dashboard.router, prefix=API_PREFIX)
+    app.include_router(warmup.router, prefix=API_PREFIX)
+    app.include_router(eval_router.router, prefix=API_PREFIX)
     mount_frontend(app, BACKEND_DIR.parent / "frontend" / "dist")
     return app
 

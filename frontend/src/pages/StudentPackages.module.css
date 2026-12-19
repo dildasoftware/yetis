@@ -91,3 +91,25 @@
 .cta:hover {
   background: var(--sun-strong);
 }
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  background: var(--primary);
+  color: white;
+  padding: clamp(1.2rem, 3vw, 2rem);
+  border-radius: var(--radius-xl);
+}
+.hero .lead {
+  grid-column: 1;
+  color: white;
+}
+.guide {
+  grid-column: 2;
+  grid-row: 1/3;
+}
+.hero .title {
+  grid-column: 1;
+  grid-row: 1;
+}

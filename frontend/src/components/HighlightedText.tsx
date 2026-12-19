@@ -32,7 +32,7 @@ export function HighlightedText({ text, findings, anchors }: HighlightedTextProp
       >
         <span className="visually-hidden">{r.findingMark(r.checkNames[finding.check])} </span>
         <span className="markTag" aria-hidden="true">
-          {finding.check}
+          {r.checkTags[finding.check]}
         </span>
         {text.slice(range.start, range.end)}
       </mark>,

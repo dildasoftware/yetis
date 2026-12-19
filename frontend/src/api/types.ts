@@ -215,6 +215,7 @@ export interface MissedResponse {
 }
 
 export interface StudentPackageCard {
+  solved_question_ids?: string[];
   package_id: string;
   slot_id: string;
   date: string;

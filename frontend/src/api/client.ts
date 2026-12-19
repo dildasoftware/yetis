@@ -2,6 +2,8 @@ import { readLivePin } from '../lib/livePin';
 import { ApiError, NETWORK_ERROR } from './errors';
 import { mockRequest } from './mocks';
 import type {
+  Attendance,
+  Question,
   ApproveRequest,
   ClassResponse,
   ContentLink,
@@ -116,4 +118,24 @@ export const getDashboard = (classId: string, date: string) =>
 export const getContentLinks = (outcomeId: string) =>
   request<ContentLink[]>('GET', `/content-links?outcome_id=${q(outcomeId)}`);
 
+export const postAttendance = (date: string, slot_id: string, absent_student_ids: string[]) =>
+  request<Attendance>('POST', '/attendance', { date, slot_id, absent_student_ids });
+export const postRange = (student_id: string, from_date: string, to_date: string) =>
+  request<Attendance[]>('POST', '/attendance/range', { student_id, from_date, to_date });
+export const getWarmup = (id: string, subject: string, date: string) =>
+  request<Question[]>(
+    'GET',
+    '/warmup?class_id=' + q(id) + '&subject=' + q(subject) + '&date=' + q(date),
+  );
+
 export const getEvalSummary = () => request<EvalSummary>('GET', '/eval/summary');
+
+export type SchoolSession = { role: 'teacher' | null; setup: boolean };
+export type Delivery = { status: 'recorded' | 'pending' | 'sent'; text: string };
+export const getSchoolSession = () => request<SchoolSession>('GET', '/auth/session');
+export const enrollTeacher = (pin: string) => request<void>('POST', '/auth/setup', { pin });
+export const loginTeacher = (pin: string) =>
+  request<{ role: 'teacher' }>('POST', '/auth/login', { pin });
+export const logoutTeacher = () => request<void>('POST', '/auth/logout');
+export const recordSms = (packageId: string, studentId: string) =>
+  request<Delivery>('POST', '/packages/' + q(packageId) + '/sms', { student_id: studentId });

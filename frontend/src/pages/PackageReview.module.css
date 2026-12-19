@@ -441,3 +441,27 @@
   font-weight: 800;
   min-inline-size: 1.25rem;
 }
+
+.header {
+  background: var(--sun);
+  color: var(--ink);
+  padding: clamp(1rem, 3vw, 2rem);
+  border-radius: var(--radius-xl);
+}
+.side > .card:first-child {
+  background: var(--ink);
+  color: white;
+}
+.side > .card:first-child .check {
+  background: #302c60;
+  color: white;
+}
+.side > .card:first-child .checkStatus,
+.side > .card:first-child .muted,
+.side > .card:first-child .link {
+  color: #e4e2ff;
+}
+.apply {
+  background: var(--sun);
+  color: var(--ink);
+}

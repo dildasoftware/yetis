@@ -49,6 +49,7 @@ class StudentPackageCard(BaseModel):
     outcome_id: str | None
     topic: str
     state: ProgressState
+    solved_question_ids: list[str] | None = None
 
 
 class ProgressRequest(BaseModel):

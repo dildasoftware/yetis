@@ -4,6 +4,15 @@ from app.config import get_settings
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS seed_history (name TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS demo_teacher (
+    id INTEGER PRIMARY KEY CHECK(id=1), salt BLOB NOT NULL, verifier BLOB NOT NULL
+);
+CREATE TABLE IF NOT EXISTS login_failures (at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS school_sessions (digest BLOB PRIMARY KEY, expires INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS sms_outbox (
+    package_id TEXT NOT NULL, student_id TEXT NOT NULL, text TEXT NOT NULL,
+    status TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY(package_id,student_id)
+);
 CREATE TABLE IF NOT EXISTS notes (
     slot_id TEXT, date TEXT, text TEXT, author_id TEXT, created_at TEXT,
     PRIMARY KEY (slot_id, date)

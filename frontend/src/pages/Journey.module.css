@@ -1,0 +1,162 @@
+.page {
+  max-width: 68rem;
+  margin: auto;
+  display: grid;
+  gap: 1rem;
+}
+.sky {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #080e21 url('/journey/2k_stars_milky_way.jpg') center 47% / cover;
+  color: #f9fbff;
+  border-radius: 2rem;
+  box-shadow: 0 12px 40px #15163133;
+}
+.sky::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #0a1128ed 0%, #10234577 56%, #131c394a);
+}
+.stage {
+  min-height: 26rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  padding: clamp(1.3rem, 4vw, 3.5rem);
+  gap: 1rem;
+}
+.copy h1 {
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  line-height: 0.96;
+  margin: 0.5rem 0 1rem;
+  color: white;
+  letter-spacing: -0.05em;
+}
+.copy p {
+  max-width: 37ch;
+  color: #dae8ff;
+}
+.copy .eyebrow {
+  font-weight: 800;
+  color: #ffce53;
+}
+.globeButton {
+  width: min(100%, 21rem);
+  justify-self: center;
+  aspect-ratio: 1;
+  border-radius: 100%;
+  padding: 0;
+  border: 0;
+  background: #09111d;
+  box-shadow:
+    -4px -3px 12px #8cbcfb55,
+    9px 14px 45px #0009;
+}
+.globe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.globe:active {
+  cursor: grabbing;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem clamp(1rem, 4vw, 3rem);
+  background: #0b1123db;
+  border-top: 1px solid #ffffff30;
+}
+.bar button,
+.action {
+  font: inherit;
+  font-weight: 700;
+  border-radius: 0.85rem;
+  min-height: 44px;
+  border: 1px solid #d5def855;
+  background: #1c2b45;
+  color: white;
+  padding: 0.65rem 1rem;
+  cursor: pointer;
+}
+.bar button[aria-pressed='true'],
+.action {
+  background: #ffcc48;
+  color: #171735;
+}
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.panel {
+  background: var(--surface);
+  padding: clamp(1rem, 3vw, 2rem);
+  border-radius: 1.4rem;
+  display: grid;
+  gap: 0.6rem;
+}
+.panel h2,
+.panel p {
+  margin: 0;
+}
+.panel progress {
+  width: 100%;
+  accent-color: var(--primary);
+}
+.panel a {
+  color: var(--ink);
+  font-weight: 700;
+}
+@media (max-width: 620px) {
+  .stage {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    text-align: center;
+  }
+  .globeButton {
+    width: min(56vw, 14rem);
+    grid-row: 1;
+  }
+  .copy p {
+    margin: 0.5rem auto;
+  }
+  .bar {
+    justify-content: center;
+  }
+  .sky {
+    border-radius: 1.2rem;
+  }
+}
+
+.probe {
+  position: absolute;
+  z-index: 1;
+  left: 56%;
+  top: 51%;
+  font-size: 2rem;
+  pointer-events: none;
+  animation: approach 1.5s ease-out both;
+}
+@keyframes approach {
+  from {
+    transform: translate(-8rem, 3rem) scale(0.55);
+  }
+  to {
+    transform: translate(0, 0) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .probe {
+    animation: none;
+  }
+}
