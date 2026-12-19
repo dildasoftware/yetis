@@ -34,29 +34,20 @@ alınmıştır (API anahtarı, öğrenci adı veya gerçek kişi verisi içermez
 
 ---
 
-## Fen Bilimleri Örnek Kayıtları (`FB.6.6.1`, `WED-3-6A`, `2026-12-16`, T-35)
+## Fen Bilimleri Demo Kayıtları (`FB.6.6.1`, `WED-3-6A`, `2026-12-16`, T-35)
 
-> **Önemli Şeffaflık Notu:** Aşağıdaki 6 adet Fen Bilimleri (`FB.6.6.1`, `WED-3-6A`, `2026-12-16`)
-> JSON dosyası **gerçek bir yapay zekâ modelinden `RECORD_FIXTURES=1` ile kaydedilmemiştir; elle
-> yazılmıştır.**
-
-### Neden bu şekilde?
-
-- `T-35` (`#37`) görevinin normal akışında önce `#14` ve `#23` PR'larının `main`'e birleşmesi,
-  ardından İlayda'nın `RECORD_FIXTURES=1` ile gerçek modelden kayıt alması ve Batuhan'ın bu kaydı
-  fen içeriği açısından kontrol etmesi beklenir.
-- Gerçek kayıt henüz alınmadığı için bu dosyalar **model kaydı olarak sunulmaz**.
-- Teknik olarak `DemoAIProvider` istem SHA-256 karmalarıyla birebir eşleşecek, kalite
-  kapılarından (`ACCESS`, `VISUAL`, `LANGUAGE`) geçecek ve bilimsel olarak doğru olacak biçimde
-  hazırlanmıştır.
+Aşağıdaki 6 Fen Bilimleri (`FB.6.6.1`, `WED-3-6A`, `2026-12-16`) dosyasının tamamı
+`RECORD_FIXTURES=1 DEMO_MODE=0` ile gerçek **`gemini-3.5-flash-lite`** modelinden kaydedilmiştir
+(**elle düzenleme yoktur**, evde deney emri içermez, API anahtarı veya gerçek kişi verisi yoktur).
+Tüm 5 kontrolden (`ANSWER`, `OUTCOME`, `ACCESS`, `LANGUAGE`, `VISUAL`) `PASS` almıştır.
 
 ### Fen Dosyaları
 
-| Dosya | Görev | Not |
+| Dosya | Görev | Kaynak |
 | :--- | :--- | :--- |
-| `a87e836a95a5c6f8ab9b270eb3d309a69e97e493b672a0b06dec6ad1ffa68eac.json` | `match_outcome` | Elle yazıldı (`FB.6.6.1`, `high`) |
-| `84e0a764492df3d1f293679a523ab71c2f1def209f38b23ca79c86e89646da31.json` | `generate_package` | Elle yazıldı (119 kelime, ort. 9.92, 3 soru) |
-| `780d1bfcb7511d5fa55d809fb5dbe1523d3e9bbacbe387aaea75ddcb4fd9374d.json` | `topic_check` | Elle yazıldı (`PASS`) |
-| `5572a51580262202b46107f92db6f8a85f479eaa4e855db9d027b9fd67c05151.json` | `solve_question` (Q1) | Elle yazıldı (`answer_index: 1`) |
-| `785dfc532b50ba191853bc0eda56602d9a421017914f48e9612f9cd115e2791e.json` | `solve_question` (Q2) | Elle yazıldı (`answer_index: 2`) |
-| `c3fc9237262b666eb8cee5f3b024a753a0e1d980240f7825b669c763cd2c553d.json` | `solve_question` (Q3) | Elle yazıldı (`answer_index: 3`) |
+| `a87e836a95a5c6f8ab9b270eb3d309a69e97e493b672a0b06dec6ad1ffa68eac.json` | `match_outcome` | Gerçek Gemini kaydı (`FB.6.6.1`, `high`) |
+| `84e0a764492df3d1f293679a523ab71c2f1def209f38b23ca79c86e89646da31.json` | `generate_package` | Gerçek Gemini kaydı (82 kelime, 3 soru, elle düzenleme yok) |
+| `82e250bd0cfb1529090215c4ddb655fa8f9b2d405bd1f72799a2605946275297.json` | `topic_check` | Gerçek Gemini kaydı (`PASS`) |
+| `31b755cc6c82cf63670bd9f66ff82c82010fb9492f11dc410964d4a3783450b0.json` | `solve_question` (Q1) | Gerçek Gemini kaydı (`answer_index: 0`) |
+| `a2ba104c3b4fa47c1079fd99d33247dabb372190c7494ee4f1daf297b6966966.json` | `solve_question` (Q2) | Gerçek Gemini kaydı (`answer_index: 1`) |
+| `4b41ac157620341360e35defa6b751288a50d998bac75eaaccf0ffb779a6f982.json` | `solve_question` (Q3) | Gerçek Gemini kaydı (`answer_index: 1`) |
