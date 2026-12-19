@@ -1,0 +1,66 @@
+name: Görev
+description: Yetiş için tek bir iş (T-xx)
+title: "T-xx <kısa başlık>"
+labels: ["type:feat"]
+body:
+  - type: input
+    id: feature
+    attributes:
+      label: Özellik / hikâye
+      description: "Belgedeki ID'ler, ör. F03, US-03"
+      placeholder: "F03, US-03"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Ne yapılacak
+      description: 2-5 cümle. Belgenin hangi bölümüne bakılacağını yaz.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Kabul kriterleri
+      description: İşaretlenebilir maddeler
+      value: |
+        - [ ]
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Dokunulacak dosyalar
+      placeholder: "backend/app/services/matching.py, backend/tests/test_matching.py"
+    validations:
+      required: true
+  - type: input
+    id: branch
+    attributes:
+      label: Dal adı
+      placeholder: "feat/T09-matching"
+    validations:
+      required: true
+  - type: input
+    id: depends
+    attributes:
+      label: Önce bitmesi gereken issue'lar
+      placeholder: "#6, #8"
+  - type: dropdown
+    id: ai_level
+    attributes:
+      label: Önerilen yapay zekâ seviyesi
+      options: ["Düşük", "Orta", "Yüksek"]
+    validations:
+      required: true
+  - type: input
+    id: estimate
+    attributes:
+      label: Tahmini süre
+      placeholder: "1,5 sa"
+  - type: textarea
+    id: example
+    attributes:
+      label: Örnek (girdi / çıktı / dosya satırı)
+      render: json

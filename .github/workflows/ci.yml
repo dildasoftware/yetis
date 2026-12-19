@@ -1,0 +1,51 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# backend/ ve frontend/ klasörleri T-02 ve T-03 ile gelir. O zamana kadar ilgili iş
+# "atlandı" diye yeşil biter; böylece ilk PR'lar birbirinin eksik klasörü yüzünden kırmızı olmaz.
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    env:
+      DEMO_MODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - id: exists
+        run: |
+          if [ -f backend/requirements.txt ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; echo "backend/ henüz yok, atlanıyor"; fi
+      - if: steps.exists.outputs.ok == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - if: steps.exists.outputs.ok == 'true'
+        working-directory: backend
+        run: |
+          pip install -r requirements.txt
+          ruff check .
+          ruff format --check .
+          pytest -q
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: exists
+        run: |
+          if [ -f frontend/package.json ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; echo "frontend/ henüz yok, atlanıyor"; fi
+      - if: steps.exists.outputs.ok == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - if: steps.exists.outputs.ok == 'true'
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npm test -- --run
+          npm run build
