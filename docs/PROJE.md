@@ -127,7 +127,7 @@ En sert eleştiri şudur: telafi paketi gerçek dersin yerini tutmaz ve sürekli
 | Basamak | Kime | Ne olur | Karar kuralı |
 |---|---|---|---|
 | 1. Paket | Her devamsız öğrenci | Özet + 3 soru; uygulama, A4 ya da okul cihazı | Kaçırılan her ders saati (kısa devamsızlık) ya da dönüş planındaki ilk 5 kazanım |
-| 2. Okulda 15 dakika | Paketi bitiremeyen ya da takılan | Öğretmenin "okulda telafi" listesine düşer; etüt, kulüp ya da destekleme ve yetiştirme kursu saatinde öğretmenle | 2 iş günü içinde başlamadı **ya da** 3 sorudan en az 2'sinde ipucuna rağmen yanlış (`stuck`) **ya da** dönüş planında 5'ten sonraki kazanımlar |
+| 2. Okulda 15 dakika | Paketi bitiremeyen ya da takılan | Öğretmenin "okulda telafi" listesine düşer; etüt, kulüp ya da destekleme ve yetiştirme kursu saatinde öğretmenle | 2 iş günü içinde başlamadı **ya da** herhangi bir soruda ipucuna rağmen yine yanlış (`stuck`) **ya da** dönüş planında 5'ten sonraki kazanımlar |
 | 3. Rehberlik | Eşiği aşan | Paket yerine rehberlik uyarısı; yüz yüze görüşme | `GUIDANCE_THRESHOLD_DAYS` (demo 5 ders günü) |
 
 Neden okulda: ders saatleri içinde yapılan birebir destek okul sonrasındakinden daha etkili olma eğiliminde ve öğretmenle yapılan destek en güçlüsü (bölüm 2). Evde desteği olmayan çocuk için ikinci basamak okuldadır. Merdivenin kendisi kuraldır; yapay zekâ kullanılmaz. Uygulaması: F28 (bölüm 22).
@@ -143,7 +143,7 @@ Neden okulda: ders saatleri içinde yapılan birebir destek okul sonrasındakind
 3. Sistem kazanımı bulur (MAT.6.1.2); özet ve 3 soru üretir. Kalite kapısı iki sorun yakalar: özette "kırmızıyla gösterilen rakamları toplayın" ifadesi ve yanlış bir cevap anahtarı (3 ile bölünmeyen 214 doğru diye işaretlenmiş). Paket "İncele" olarak öğretmene düşer.
 4. Öğretmen iki satırı düzeltir; paket yeniden denetlenir, "Uygun" olur, onaylanır.
 5. Velilere mesaj önizlemesi oluşur. Ahmet için A4 sayfa yazdırılır (evinde internet yok).
-6. Salı sabahı: Zeynep paketi telefonda çözer. Ahmet okulda A4'ü okuyup okul bilgisayarında soruları çözer, bir soruda ipucu alır. Mert paketi açmaz.
+6. Salı sabahı: Zeynep paketi telefonda çözer. Ahmet okulda A4'ü okuyup okul bilgisayarında soruları çözer, 9 ile bölünebilme sorusunda ipucuna rağmen yine yanlış yapar ve adım adım çözümü görür. Mert paketi açmaz.
 7. Öğretmen panelinde: "4 devamsız öğrenciden 2'si yetişti, 1'i takıldı (9 ile bölünebilme sorusu), 1'i başlamadı."
 8. Elif 5 ders günüdür gelmiyor: sistem ona paket göndermeyi bırakır, rehberlik servisine "yüz yüze görüşme önerilir" uyarısı çıkar.
 

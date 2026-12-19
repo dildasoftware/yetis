@@ -35,6 +35,14 @@ describe('mock server', () => {
     const second = await answer('Q3', 2);
     expect(second.hint).toBeNull();
     expect(second.steps?.length).toBeGreaterThan(0);
+    expect(second.state).toBe('stuck');
+  });
+
+  it('keeps stuck ahead of done once every question is answered', async () => {
+    await answer('Q3', 1);
+    await answer('Q3', 2);
+    await answer('Q1', 1);
+    expect((await answer('Q2', 2)).state).toBe('stuck');
   });
 
   it('reports done once all three questions are solved', async () => {
