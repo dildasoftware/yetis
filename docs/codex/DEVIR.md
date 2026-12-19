@@ -471,8 +471,9 @@ Her issue'nun tam metni GitHub'da (`gh issue view <no>`); orada "Başlarken: yap
 ```
 #24 etiketleme ──► #26 run_eval ──► #41 ölçüm ekranı ──► sunum sayıları
 duman testi ──► v0.2-mvp ──► Dalga 1:
-     #31 ──► #32 ─┐
-     #33 ─────────┼──► #34 (Dilara)
+     #31 ──► #32 ──► #34 (Dilara)
+     #33 ──────────► #34 (Dilara)      #33 ──► #38 (Dalga 2)
+     (#32 yalnız #14 ✓ ve #31'i bekler; #33'e bağlı değil)
      #36, #37 paralel
      ──► v0.3-plus ──► Dalga 2: #41, #38 (#33 sonrası), #39, #40 (en son)
 Y-1 topic_check düzeltmesi ──► #42 canlıya alma ──► kod dondurma ──► v1.0-demo
@@ -485,7 +486,7 @@ Y-1 topic_check düzeltmesi ──► #42 canlıya alma ──► kod dondurma �
 1. **Duman testi (şimdi, Dilara):** Wi-Fi kapalı, `DEMO_MODE=1`: Bugün → not → paket üret → İncele (2 bulgu) → Öneriyi uygula → Kaydet ve yeniden denetle → Uygun → Onayla → veli önizleme → A4 → öğrenci (214 → ipucu → 315) → pano (2 yetişti, 1 takıldı, 1 başlamadı, Elif rehberlik). `pytest -q` ve `npm test -- --run` yeşil.
 2. **`v0.2-mvp` etiketini at** (Dilara): `git tag v0.2-mvp origin/main && git push origin v0.2-mvp`. #24 ve #42 bilinçli olarak bu etiketin dışında; ölçüm verisi kod değil, canlıya alma en sona.
 3. **Paralel:** #24 kör etiketlemeyi bitir (Sümeyye, Batuhan → İlayda → Dilara) → PR 64 birleşir → İlayda #26.
-4. **Dalga 1 (gece 01:00'e kadar):** İlayda #33 ve Sümeyye #31 paralel → İlayda #32 → Dilara #34 (sahte API ile şimdiden). Sümeyye #36 paralel. İlayda + Batuhan #37 vakit kalırsa. Bayraklar kapalıyken çekirdek demo testle doğrulanır → **`v0.3-plus`**. Bitmeyen iş Dalga 2'ye ya da yol haritasına kalır.
+4. **Dalga 1 (gece 01:00'e kadar):** Sümeyye #31 → İlayda #32 (yalnız #31'i bekler); İlayda #33 bağımsız, #31 beklenirken yapılabilir; #32 ve #33 bitince Dilara #34 (sahte API ile şimdiden). Sümeyye #36 paralel. İlayda + Batuhan #37 vakit kalırsa. Bayraklar kapalıyken çekirdek demo testle doğrulanır → **`v0.3-plus`**. Bitmeyen iş Dalga 2'ye ya da yol haritasına kalır.
 5. **İlayda Y-1** (topic_check istemi + kayıtlar), #26'dan önce ya da hemen ardından; ölçüm düzeltilmiş istemle yapılmalı.
 6. **2. gün sabah (Dalga 2):** #41 ölçüm ekranı (öncelikli) → #38 → #39 → #40 (en son, isteğe bağlı).
 7. **#42 canlıya alma** (Dilara + İlayda), kod dondurmadan önce. Canlı adreste duman testi.
@@ -495,7 +496,7 @@ Y-1 topic_check düzeltmesi ──► #42 canlıya alma ──► kod dondurma �
 
 **Kişi bazında sıradaki iş:**
 - **Dilara:** duman testi + `v0.2-mvp` → #24 birleştirme adımları → #34 → (#38 ekranı) → #42 → #40.
-- **İlayda:** #24 anlaşmazlık kararı → #33 → #32 → Y-1 → #26 → #37 → #38 sunucu → #42 PIN.
+- **İlayda:** #24 anlaşmazlık kararı → #33 (#31 beklenirken) → #32 (#31 gelince) → Y-1 → #26 → #37 → #38 sunucu → #42 PIN.
 - **Batuhan:** #24 etiketi → #37 fen içerik kontrolü → duman testleri, katalog bağlantı kontrolü → sunum (mevcut sistemler, 20 sn).
 - **Sümeyye:** #24 etiketi → #31 → #36 → #41 → #39 → sunum metni son hâli (problem, 30 sn).
 
