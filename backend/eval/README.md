@@ -1,5 +1,67 @@
 # Ölçüm verisi
 
+## Set 1 · Kazanım eşleştirme
+
+[`data/set1_notes.jsonl`](data/set1_notes.jsonl) dosyasında 6. sınıf matematik ve
+fen bilimleri için 50 sentetik öğretmen notu (`N001`–`N050`) yer alıyor.
+Matematikten 20, fen bilimlerinden 30 not bulunuyor. Notların 15'i `dev`
+(6 matematik, 9 fen), 35'i `test` (14 matematik, 21 fen) grubunda. Kısa
+(`short`, 12), uzun (`long`, 12), günlük (`casual`, 15) ve yazım hatalı
+(`typo`, 11) üsluplar temsil ediliyor.
+
+Set, [`outcomes.json`](../data/seed/outcomes.json) dosyasındaki 13 doğrulanmış
+6. sınıf kazanımının tamamını kapsıyor (`label_batuhan` altında 40 eşleşen not)
+ve listede karşılığı olmayan 10 eşleşmesiz (`null`) not içeriyor.
+
+### Kör etiketleme
+
+1. Her notta `id`, `grade`, `subject`, `note_text`, `style`, `label_sumeyye`,
+   `label_batuhan`, `gold`, `resolved_by` ve `split` alanları bulunur. Notlarda
+   kişi, okul veya öğrenci kimliği kullanılmaz.
+2. Sümeyye ve Batuhan aynı 50 notu ayrı, özel kopyalarda bağımsız olarak
+   etiketler. Her etiket [`outcomes.json`](../data/seed/outcomes.json)
+   dosyasındaki doğru ders ve sınıfa ait bir kazanım kodu veya hiçbir kazanım
+   uymuyorsa `null` olur.
+3. Mevcut taslakta `label_batuhan` tamamlanmıştır (40 kazanım eşleşmesi ve 10
+   `null`). `label_sumeyye`, iki etiketleyici arasındaki uyum hesabı ve
+   anlaşmazlıklarda İlayda'nın `gold`/`resolved_by` kararları henüz
+   tamamlanmadığı için bu alanlar `null` tutulmaktadır.
+4. `label_sumeyye` tamamlandıktan sonra iki kopya `id` üzerinden birleştirilir
+   ve İlayda'nın kararlarından önce uyum oranı hesaplanır (iki `null` kararı
+   uyum sayılır). Aynı etiket `gold` alanına yazılır, `resolved_by` ise `null`
+   kalır. Anlaşmazlıklarda İlayda'nın kararı `gold` alanına ve GitHub kullanıcı
+   adı `resolved_by` alanına yazılır (`null` da geçerli bir son karardır).
+
+### Doğrulama
+
+```bash
+cd backend
+pytest -q tests/test_eval_set1.py
+```
+
+Depo kökünde JSONL biçimini ve kayıtlı SHA-256 özetini de kontrol edebilirsin:
+
+```bash
+python -X utf8 -c "import json; [json.loads(line) for line in open('backend/eval/data/set1_notes.jsonl', encoding='utf-8')]; print('ok')"
+git show HEAD:backend/eval/data/set1_notes.jsonl | sha256sum
+```
+
+### Dondurma ve ölçüm
+
+| Kayıt | Durum |
+| --- | --- |
+| `label_batuhan` | Tamamlandı (40 eşleşen, 13/13 kazanım + 10 `null`) |
+| `label_sumeyye` | Bekleniyor (`null`) |
+| Etiket uyumu | `label_sumeyye` tamamlanınca hesaplanacak |
+| `gold` ve `resolved_by` (İlayda) | Bekleniyor (`null`) |
+| Taslak SHA-256 (`set1_notes.jsonl`, UTF-8/LF) | `dd0e88ef5b1b3e19925b37b02938f8e9bcfa1226f0679e7266086600f5d97cab` |
+
+Ölçüm çalıştırıcısına yalnız `gold` kararlarıyla dondurulmuş set verilir. Kural
+ve istem ayarı `dev` (15 not) grubunda yapılır; raporlanan doğruluk ve güven
+aralığı `test` (35 not) grubundan hesaplanır. Kör etiketleme tamamlanıp set
+dondurulduğunda uyum oranı ve final SHA-256 değeri bu tabloya işlenir. Veri
+sonradan değişecekse yeni sürüm dosyası açıp nedenini burada belgeleyin.
+
 ## Set 2 · Kalite kapısı
 
 [`data/set2_clean.jsonl`](data/set2_clean.jsonl) dosyasında 20 sentetik 6. sınıf
