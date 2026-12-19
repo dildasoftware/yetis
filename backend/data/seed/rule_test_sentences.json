@@ -1,0 +1,162 @@
+[
+  {
+    "id": "R01",
+    "check": "ACCESS",
+    "subject": "MATH",
+    "text": "İNTERNETTEN ARAŞTIRIN: Hangi sayılar 3 ile tam bölünür?",
+    "expected": "FAIL",
+    "why": "Görev internetten araştırma yapmayı istiyor."
+  },
+  {
+    "id": "R02",
+    "check": "ACCESS",
+    "subject": "MATH",
+    "text": "Soruları çözmeden önce videoyu izleyin.",
+    "expected": "FAIL",
+    "why": "Sorulara geçmek için harici bir videoya erişmek gerekiyor."
+  },
+  {
+    "id": "R03",
+    "check": "ACCESS",
+    "subject": "MATH",
+    "text": "Kesirleri göstermek için bir kesir takımı satın alın.",
+    "expected": "FAIL",
+    "why": "Görev ücretli bir malzeme edinmeyi istiyor."
+  },
+  {
+    "id": "R04",
+    "check": "ACCESS",
+    "subject": "MATH",
+    "text": "Aşağıdaki alıştırma sayfasını yazdırın.",
+    "expected": "FAIL",
+    "why": "Alıştırma yazıcıya erişim gerektiriyor."
+  },
+  {
+    "id": "R05",
+    "check": "ACCESS",
+    "subject": "SCI",
+    "text": "Bu deneyi evde deneyin.",
+    "expected": "FAIL",
+    "why": "Fen etkinliği çocuktan evde deney yapmasını istiyor."
+  },
+  {
+    "id": "R06",
+    "check": "ACCESS",
+    "subject": "MATH",
+    "text": "Ali markette kalem satın aldı.",
+    "expected": "PASS",
+    "why": "Satın alma geçmişte yaşanan bir olay olarak anlatılıyor."
+  },
+  {
+    "id": "R07",
+    "check": "ACCESS",
+    "subject": "MATH",
+    "text": "İnternet faturası 315 TL geldi.",
+    "expected": "PASS",
+    "why": "İnternet bir harcama kalemi olarak geçiyor."
+  },
+  {
+    "id": "R08",
+    "check": "ACCESS",
+    "subject": "SCI",
+    "text": "Ece evde deney yapmanın uygun olup olmadığını araştırdı.",
+    "expected": "PASS",
+    "why": "Araştırdı sözcüğü geçmiş zamanda kullanılıyor ve öğrenciye görev vermiyor."
+  },
+  {
+    "id": "R09",
+    "check": "ACCESS",
+    "subject": "MATH",
+    "text": "Paydaları eşit hâle getirin.",
+    "expected": "PASS",
+    "why": "Getirin sözcüğü matematik işlemini anlatıyor ve malzeme gerektirmiyor."
+  },
+  {
+    "id": "R10",
+    "check": "ACCESS",
+    "subject": "SCI",
+    "text": "Deniz dün bir ders videosu izledi.",
+    "expected": "PASS",
+    "why": "Öğrenciden video açması istenmiyor."
+  },
+  {
+    "id": "R11",
+    "check": "VISUAL",
+    "subject": "MATH",
+    "text": "Kırmızıyla gösterilen rakamları toplayın.",
+    "expected": "FAIL",
+    "why": "Toplanacak rakamlar yalnızca kırmızı renkle belirtiliyor."
+  },
+  {
+    "id": "R12",
+    "check": "VISUAL",
+    "subject": "MATH",
+    "text": "Mavi boyalı parçaların sayısını yazın.",
+    "expected": "FAIL",
+    "why": "Sayılacak parçalar metinde tanımlanmadığından boya rengi gerekli."
+  },
+  {
+    "id": "R13",
+    "check": "VISUAL",
+    "subject": "MATH",
+    "text": "Grafikteki en uzun sütun hangi günü gösteriyor?",
+    "expected": "FAIL",
+    "why": "Sütunlar ve günler yalnızca grafikte yer alıyor."
+  },
+  {
+    "id": "R14",
+    "check": "VISUAL",
+    "subject": "SCI",
+    "text": "Şekildeki devrede hangi ampul yanar?",
+    "expected": "FAIL",
+    "why": "Karar vermek için devrenin çizimini görmek gerekiyor."
+  },
+  {
+    "id": "R15",
+    "check": "VISUAL",
+    "subject": "SCI",
+    "text": "Tablodaki sıcaklıklardan en yüksek olanı söyleyin.",
+    "expected": "FAIL",
+    "why": "Karşılaştırılacak sıcaklık değerleri cümlede verilmemiş."
+  },
+  {
+    "id": "R16",
+    "check": "VISUAL",
+    "subject": "MATH",
+    "text": "Kırmızı elbiseli kız 3 elma aldı.",
+    "expected": "PASS",
+    "why": "Elbisenin rengi anlatım ayrıntısı ve elma sayısı metinde veriliyor."
+  },
+  {
+    "id": "R17",
+    "check": "VISUAL",
+    "subject": "MATH",
+    "text": "Kutuda 4 mavi ve 2 yeşil bilye varsa toplam kaç bilye vardır?",
+    "expected": "PASS",
+    "why": "Toplanacak sayılar metinde veriliyor ve yanıt için bilyeleri görmek gerekmiyor."
+  },
+  {
+    "id": "R18",
+    "check": "VISUAL",
+    "subject": "SCI",
+    "text": "Gri taşın kütlesi 24 gram olarak ölçüldü.",
+    "expected": "PASS",
+    "why": "Kütle değeri metinde açıkça veriliyor."
+  },
+  {
+    "id": "R19",
+    "check": "VISUAL",
+    "subject": "MATH",
+    "text": "Renkli kapaklı deftere 8 soru yazıldı.",
+    "expected": "PASS",
+    "why": "Renkli sözcüğü defteri betimliyor ve soru sayısı metinde veriliyor."
+  },
+  {
+    "id": "R20",
+    "check": "VISUAL",
+    "subject": "SCI",
+    "text": "Basit bir devrede pil, ampul ve anahtar vardır.",
+    "expected": "PASS",
+    "why": "Devre elemanları cümlede tek tek veriliyor."
+  }
+]
