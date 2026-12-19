@@ -220,7 +220,17 @@ def _require_student(student_id: str) -> Student:
 
 def record_absence(on_date: str, slot_id: str, absent_student_ids: list[str]) -> Attendance:
     """Öğretmenin girdiği manuel ders saati yoklamasını `attendance_manual` tablosuna yazar."""
-    _require_slot(slot_id)
+    slot = _require_slot(slot_id)
+    try:
+        parsed_date = date.fromisoformat(on_date)
+    except ValueError as exc:
+        raise ValidationFailedError("Tarih geçersiz.", {"date": on_date}) from exc
+    if _WEEKDAY_TO_DAY.get(parsed_date.weekday()) != slot.day:
+        raise ValidationFailedError(
+            "Seçilen tarih bu ders saatinin günüyle uyuşmuyor.",
+            {"date": on_date, "slot_id": slot_id, "expected_day": slot.day},
+        )
+
     unique_ids = list(dict.fromkeys(absent_student_ids))
     for sid in unique_ids:
         _require_student(sid)
