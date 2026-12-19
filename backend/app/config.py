@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     MODEL_GENERATE: str = ""
     MODEL_CHECK: str = ""
     AI_TIMEOUT_S: int = 20
+    RECORD_FIXTURES: bool = False
 
     GUIDANCE_THRESHOLD_DAYS: int = 5
     LADDER_NOT_STARTED_DAYS: int = 2
