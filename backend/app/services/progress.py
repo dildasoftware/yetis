@@ -19,7 +19,8 @@ from app.services.guidance import is_over_threshold
 
 # İkinci yanlışta adım adım çözüm gösterilir; o soru artık "çözüldü" ve "takıldı" sayılır.
 WRONG_FOR_STEPS = 2
-STUCK_MIN_QUESTIONS = 2
+# Dilara'nın kararı: tek soruda ipucuna rağmen ikinci yanlış yeter (örnek pano ve demo adım 7).
+STUCK_MIN_QUESTIONS = 1
 # Doğru cevaplanan soru `attempts` içinde bu ekle işaretlenir; tablo sütunları sözleşmede sabit
 # olduğu için çözülmüş soruları ayrı bir sütunda tutamıyoruz.
 SOLVED_SUFFIX = ":solved"

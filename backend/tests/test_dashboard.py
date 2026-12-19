@@ -23,15 +23,14 @@ def _answer(client, student: str, qid: str, correct: bool, channel: str) -> dict
 
 
 def _play_demo(client) -> None:
-    """Demo senaryosu adım 6: Zeynep telefonda bitirir, Ahmet okulda iki soruda takılır."""
+    """Demo senaryosu adım 6: Zeynep telefonda bitirir, Ahmet okulda 9 ile bölünmede takılır."""
     for qid in ANSWERS:
         _answer(client, "S6A-02", qid, True, "app")
     _answer(client, "S6A-01", "Q1", True, "school_device")
-    for qid in ("Q2", "Q3"):
-        hint = _answer(client, "S6A-01", qid, False, "school_device")
-        assert hint["hint"]
-        steps = _answer(client, "S6A-01", qid, False, "school_device")
-        assert steps["steps"]
+    assert _answer(client, "S6A-01", "Q2", False, "school_device")["hint"]
+    assert _answer(client, "S6A-01", "Q2", True, "school_device")["correct"]
+    assert _answer(client, "S6A-01", "Q3", False, "school_device")["hint"]
+    assert _answer(client, "S6A-01", "Q3", False, "school_device")["steps"]
 
 
 def test_demo_scenario_steps_6_to_8(client):
@@ -44,8 +43,8 @@ def test_demo_scenario_steps_6_to_8(client):
     assert body["counts"] == {"not_started": 1, "in_progress": 0, "done": 1, "stuck": 1}
 
     ahmet = next(row for row in body["rows"] if row["student_id"] == "S6A-01")
-    assert ahmet["stuck_on"] == ["Q2", "Q3"]
-    assert ahmet["stuck_on_text"][1] == "Hangi sayı 9 ile tam bölünür?"
+    assert ahmet["stuck_on"] == ["Q3"]
+    assert ahmet["stuck_on_text"] == ["Hangi sayı 9 ile tam bölünür?"]
     assert ahmet["channel"] == "school_device"
 
     assert [a["student_id"] for a in body["guidance_alerts"]] == ["S6A-04"]

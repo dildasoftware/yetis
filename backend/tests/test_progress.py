@@ -57,7 +57,6 @@ def test_second_wrong_on_same_question_gives_steps(approved):
     res = answer("S6A-01", "Q3", correct=False)
     assert res.hint is None
     assert res.steps == approved.questions[2].steps
-    assert res.state == "in_progress"
 
 
 def test_three_solved_questions_is_done(approved):
@@ -67,28 +66,32 @@ def test_three_solved_questions_is_done(approved):
     assert res.state == "done"
 
 
-def test_steps_shown_counts_as_solved(approved):
-    answer("S6A-02", "Q1", correct=True)
-    answer("S6A-02", "Q2", correct=True)
-    answer("S6A-02", "Q3", correct=False)
-    res = answer("S6A-02", "Q3", correct=False)
-    assert res.state == "done"
-
-
-def test_two_stuck_questions_is_stuck_and_beats_done(approved):
-    answer("S6A-01", "Q1", correct=True)
-    for qid in ("Q2", "Q3"):
-        answer("S6A-01", qid, correct=False)
-        res = answer("S6A-01", qid, correct=False)
-    assert res.state == "stuck"
-    saved = progress.load_progress("S6A-01", PKG_ID)
-    assert saved.stuck_on == ["Q2", "Q3"]
-
-
-def test_one_stuck_question_is_not_stuck(approved):
+def test_one_stuck_question_is_stuck(approved):
     answer("S6A-01", "Q3", correct=False)
     res = answer("S6A-01", "Q3", correct=False)
+    assert res.state == "stuck"
+    assert progress.load_progress("S6A-01", PKG_ID).stuck_on == ["Q3"]
+
+
+def test_hint_then_correct_is_not_stuck(approved):
+    answer("S6A-01", "Q2", correct=False)
+    res = answer("S6A-01", "Q2", correct=True)
     assert res.state == "in_progress"
+
+
+def test_stuck_beats_done(approved):
+    answer("S6A-01", "Q1", correct=True)
+    answer("S6A-01", "Q2", correct=True)
+    answer("S6A-01", "Q3", correct=False)
+    res = answer("S6A-01", "Q3", correct=False)
+    assert res.state == "stuck"
+
+
+def test_stuck_on_lists_every_stuck_question(approved):
+    for qid in ("Q2", "Q3"):
+        answer("S6A-01", qid, correct=False)
+        answer("S6A-01", qid, correct=False)
+    assert progress.load_progress("S6A-01", PKG_ID).stuck_on == ["Q2", "Q3"]
 
 
 def test_first_request_writes_opened_at_and_channel(approved):
