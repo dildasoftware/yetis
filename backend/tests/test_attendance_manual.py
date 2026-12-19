@@ -143,3 +143,54 @@ def test_reason_field_is_rejected_with_422(client, monkeypatch):
     )
     assert rng.status_code == 422
     assert rng.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+@pytest.mark.parametrize("bad_date", ["2026-12-15", "2026-12-19"])
+def test_record_absence_rejects_mismatched_weekday_and_writes_no_row(client, monkeypatch, bad_date):
+    _enable_manual_attendance(monkeypatch)
+    res = client.post(
+        "/api/v1/attendance",
+        json={"date": bad_date, "slot_id": "MON-2-6A", "absent_student_ids": ["S6A-06"]},
+    )
+    assert res.status_code == 422
+    assert res.json()["error"]["code"] == "VALIDATION_ERROR"
+
+    conn = get_conn()
+    try:
+        count = conn.execute(
+            "SELECT COUNT(*) AS cnt FROM attendance_manual WHERE date = ? AND slot_id = ?",
+            (bad_date, "MON-2-6A"),
+        ).fetchone()["cnt"]
+        assert count == 0
+    finally:
+        conn.close()
+
+    missed = client.get("/api/v1/missed", params={"class_id": "6A", "date": bad_date})
+    assert missed.status_code == 200
+    assert all(slot["slot_id"] != "MON-2-6A" for slot in missed.json()["slots"])
+
+
+def test_record_absence_accepts_matching_monday(client, monkeypatch):
+    _enable_manual_attendance(monkeypatch)
+    res = client.post(
+        "/api/v1/attendance",
+        json={"date": "2026-12-21", "slot_id": "MON-2-6A", "absent_student_ids": ["S6A-06"]},
+    )
+    assert res.status_code == 200
+    assert res.json()["date"] == "2026-12-21"
+    assert res.json()["slot_id"] == "MON-2-6A"
+
+    missed = client.get("/api/v1/missed", params={"class_id": "6A", "date": "2026-12-21"})
+    assert missed.status_code == 200
+    slots = missed.json()["slots"]
+    assert any(slot["slot_id"] == "MON-2-6A" for slot in slots)
+
+
+@pytest.mark.parametrize("bad_date", ["2026-12-15", "2026-12-19"])
+def test_record_absence_mismatched_weekday_still_404_when_flag_off(client, bad_date):
+    res = client.post(
+        "/api/v1/attendance",
+        json={"date": bad_date, "slot_id": "MON-2-6A", "absent_student_ids": ["S6A-06"]},
+    )
+    assert res.status_code == 404
+    assert res.json()["error"]["code"] == "NOT_FOUND"
