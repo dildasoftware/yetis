@@ -1,0 +1,23 @@
+[
+  {
+    "grade": 6,
+    "subject": "MATH",
+    "week": "2026-W50",
+    "topic": "Bir Doğal Sayının Çarpanları ve Katları",
+    "outcome_ids": ["MAT.6.1.1"]
+  },
+  {
+    "grade": 6,
+    "subject": "MATH",
+    "week": "2026-W51",
+    "topic": "Bölünebilme Kriterleri",
+    "outcome_ids": ["MAT.6.1.2"]
+  },
+  {
+    "grade": 6,
+    "subject": "SCI",
+    "week": "2026-W51",
+    "topic": "Elektriğin İletimi ve Direnç",
+    "outcome_ids": ["FB.6.6.1"]
+  }
+]
