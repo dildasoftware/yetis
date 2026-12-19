@@ -1,0 +1,151 @@
+.page {
+  max-width: 210mm;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) var(--space-7);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.note {
+  margin: 0;
+  color: var(--muted);
+}
+.primary,
+.secondary {
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.primary {
+  border: 0;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.secondary {
+  border: 2px solid var(--primary);
+  background: var(--surface);
+  color: var(--primary);
+}
+
+/* Kâğıt: ekranda da A4 gibi görünür; renk yok, ayrım çizgi ve kalınlıkla. */
+.sheet {
+  background: #ffffff;
+  color: #000000;
+  padding: 15mm;
+  border: 1px solid #000000;
+  font-size: 11.5pt;
+  line-height: 1.45;
+}
+.head {
+  border-bottom: 2pt solid #000000;
+  padding-bottom: 3mm;
+  margin-bottom: 4mm;
+}
+.kicker {
+  margin: 0;
+  font-weight: 800;
+  font-size: 10pt;
+}
+.title {
+  margin: 1mm 0;
+  font-size: 17pt;
+  line-height: 1.2;
+}
+.meta,
+.nameLine {
+  margin: 1mm 0 0;
+  font-size: 10.5pt;
+}
+.nameLine {
+  margin-top: 3mm;
+}
+.section {
+  margin: 4mm 0 2mm;
+  font-size: 13pt;
+  border-bottom: 1pt solid #000000;
+}
+.summary {
+  margin: 0;
+}
+.questions {
+  margin: 0;
+  padding-inline-start: 6mm;
+  display: grid;
+  gap: 3mm;
+}
+.question {
+  break-inside: avoid;
+}
+.questionText {
+  margin: 0 0 1mm;
+  font-weight: 800;
+}
+.choices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1mm 4mm;
+}
+.choices li {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+}
+.box {
+  inline-size: 3.5mm;
+  block-size: 3.5mm;
+  border: 1pt solid #000000;
+  flex: none;
+}
+.hint {
+  margin: 1mm 0 0;
+  font-size: 10pt;
+}
+.links {
+  margin: 0;
+  padding-inline-start: 5mm;
+  font-size: 10.5pt;
+}
+.answers {
+  break-before: page;
+}
+.answer {
+  margin: 0 0 1mm;
+  font-weight: 800;
+  border: 1pt solid #000000;
+  display: inline-block;
+  padding: 0 2mm;
+}
+.steps {
+  margin: 0;
+  padding-inline-start: 5mm;
+}
+.footer {
+  margin: 6mm 0 0;
+  font-size: 10pt;
+  border-top: 1pt solid #000000;
+  padding-top: 2mm;
+}
+
+@media print {
+  .page {
+    max-width: none;
+    padding: 0;
+    gap: 0;
+  }
+  .sheet {
+    border: 0;
+    padding: 0;
+  }
+}
