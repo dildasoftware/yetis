@@ -138,7 +138,7 @@ CREATE TABLE IF NOT EXISTS ai_cache   (key TEXT PRIMARY KEY, task TEXT, response
 // POST /progress → ProgressResponse
 {"correct": false, "hint": "Her sayının rakamlarını topla.", "steps": null, "state": "in_progress"}
 // Kural: ilk yanlışta hint, aynı soruda ikinci yanlışta steps. Soru "çözüldü" = doğru cevap ya da
-// steps gösterildi. 3 soru çözülünce state=done. 3 sorudan en az 2'sinde ipucuna rağmen yanlış
+// steps gösterildi. 3 soru çözülünce state=done. Herhangi bir soruda ipucuna rağmen yanlış
 // (aynı soruda 2+ yanlış) varsa state=stuck ve stuck_on o soruların id'leri. stuck, done'dan önceliklidir.
 
 // GET /dashboard?class_id=6A&date=2026-12-14 → DashboardResponse

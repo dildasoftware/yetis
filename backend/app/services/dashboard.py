@@ -1,0 +1,75 @@
+from datetime import date
+
+from app import seed
+from app.errors import NotFoundError
+from app.schemas.api import DashboardCounts, DashboardResponse, DashboardRow
+from app.schemas.package import Package
+from app.services import packages
+from app.services.attendance import AttendanceSource
+from app.services.catalog import weekly_topic
+from app.services.guidance import guidance_alerts, is_over_threshold, load_class_or_404
+from app.services.progress import load_progress
+
+
+def _approved_package_for(slot_id: str, on_date: str) -> Package | None:
+    try:
+        pkg = packages.get(f"PKG-{on_date}-{slot_id}")
+    except NotFoundError:
+        return None
+    return pkg if pkg.status == "approved" else None
+
+
+def _row(student_id: str, display_name: str, pkg: Package) -> DashboardRow:
+    progress = load_progress(student_id, pkg.id)
+    stuck_on = progress.stuck_on if progress else []
+    texts = {q.id: q.text for q in pkg.questions}
+    return DashboardRow(
+        student_id=student_id,
+        display_name=display_name,
+        package_id=pkg.id,
+        slot_id=pkg.slot_id,
+        subject=pkg.subject,
+        topic=weekly_topic(pkg.grade, pkg.subject, pkg.date),
+        state=progress.state if progress else "not_started",
+        stuck_on=stuck_on,
+        stuck_on_text=[texts[qid] for qid in stuck_on if qid in texts],
+        channel=progress.channel if progress else None,
+    )
+
+
+def _count(rows: list[DashboardRow]) -> DashboardCounts:
+    counts = {"not_started": 0, "in_progress": 0, "done": 0, "stuck": 0}
+    for row in rows:
+        counts[row.state] += 1
+    return DashboardCounts(**counts)
+
+
+def build_dashboard(
+    class_id: str, on: date, source: AttendanceSource | None = None
+) -> DashboardResponse:
+    """Devamsız öğrenci × onaylı paket satırları; eşiği aşan öğrenci yalnız uyarıda görünür."""
+    school_class = load_class_or_404(class_id)
+    active_source = source or AttendanceSource()
+    names = {student.id: student.display_name for student in school_class.students}
+    on_iso = on.isoformat()
+
+    rows: list[DashboardRow] = []
+    for slot in seed.load_timetable():
+        absent_ids = active_source.absent_ids_for_slot(slot.slot_id, on_iso)
+        if not absent_ids:
+            continue
+        pkg = _approved_package_for(slot.slot_id, on_iso)
+        if pkg is None:
+            continue
+        for sid in absent_ids:
+            if sid not in names or is_over_threshold(sid, on, source=active_source):
+                continue
+            rows.append(_row(sid, names[sid], pkg))
+
+    return DashboardResponse(
+        class_id=class_id,
+        date=on_iso,
+        counts=_count(rows),
+        rows=rows,
+        guidance_alerts=guidance_alerts(class_id, on, source=active_source),
+    )
