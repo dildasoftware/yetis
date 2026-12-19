@@ -116,6 +116,8 @@ function NoteForm({ slot, date }: NoteFormProps) {
   const helpId = `${ids}-help`;
 
   async function prepare() {
+    // Enter ile çift gönderimi ve kısa notla gönderimi engeller.
+    if (busy || check === 'tooShort') return;
     setBusy(true);
     setError(null);
     try {
