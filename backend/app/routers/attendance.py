@@ -1,7 +1,7 @@
 from datetime import date
 from typing import Annotated
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel, ConfigDict
 
 from app.config import get_settings
@@ -39,16 +39,32 @@ def _require_manual_attendance_enabled() -> None:
 
 
 @router.get("/classes/{class_id}", response_model=ClassResponse)
-def read_class(class_id: str) -> ClassResponse:
-    return attendance.get_class(class_id)
+def read_class(class_id: str, request: Request) -> ClassResponse:
+    school = attendance.get_class(class_id)
+    identity = request.state.identity
+    if identity.role == "student":
+        school = school.model_copy(
+            update={"students": [s for s in school.students if s.id == identity.student_id]}
+        )
+    return school
 
 
 @router.get("/missed", response_model=MissedResponse)
 def read_missed(
+    request: Request,
     class_id: Annotated[str, Query()],
     on_date: Annotated[date, Query(alias="date")],
 ) -> MissedResponse:
-    return attendance.get_missed(class_id, on_date)
+    result = attendance.get_missed(class_id, on_date)
+    identity = request.state.identity
+    if identity.role == "student":
+        own = []
+        for slot in result.slots:
+            absent = [s for s in slot.absent_students if s.id == identity.student_id]
+            if absent:
+                own.append(slot.model_copy(update={"absent_students": absent, "note": None}))
+        result = result.model_copy(update={"slots": own})
+    return result
 
 
 @router.post("/attendance", response_model=Attendance)

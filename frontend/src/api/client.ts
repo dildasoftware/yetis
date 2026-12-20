@@ -1,4 +1,4 @@
-import { readLivePin } from '../lib/livePin';
+import { readLivePin, storeLivePin } from '../lib/livePin';
 import { ApiError, NETWORK_ERROR } from './errors';
 import { mockRequest } from './mocks';
 import type {
@@ -47,7 +47,7 @@ export async function toApiError(response: Response): Promise<ApiError> {
 }
 
 export async function request<T>(method: Method, path: string, body?: unknown): Promise<T> {
-  if (USE_MOCKS) return mockRequest<T>(method, path, body);
+  if (USE_MOCKS && !path.startsWith('/auth/')) return mockRequest<T>(method, path, body);
   const headers: Record<string, string> = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const protectedRequest =
@@ -69,7 +69,13 @@ export async function request<T>(method: Method, path: string, body?: unknown): 
   } catch {
     throw new ApiError(NETWORK_ERROR, 'Network request failed');
   }
-  if (!response.ok) throw await toApiError(response);
+  if (!response.ok) {
+    const error = await toApiError(response);
+    if (response.status === 401 && error.code === 'AUTH_REQUIRED' && !path.startsWith('/auth/')) {
+      window.dispatchEvent(new Event('yetis-session-change'));
+    }
+    throw error;
+  }
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
@@ -136,7 +142,10 @@ export const getEvalSummary = () => request<EvalSummary>('GET', '/eval/summary')
 export const askScienceChatbot = (body: ChatRequest) =>
   request<ChatResponse>('POST', '/chat/science', body);
 
-export type SchoolSession = { role: 'teacher' | null; setup: boolean };
+export type SchoolRole = 'teacher' | 'student' | 'parent';
+export type SchoolSession = { role: SchoolRole | null; student_id?: string | null; setup: boolean };
+export const loginSchool = (role: SchoolRole, student_id: string, pin: string) =>
+  request<SchoolSession>('POST', '/auth/login', { role, student_id, pin });
 export type Delivery = {
   status: 'simulated';
   text: string;
@@ -149,7 +158,11 @@ export const getSchoolSession = () => request<SchoolSession>('GET', '/auth/sessi
 export const enrollTeacher = (pin: string) => request<void>('POST', '/auth/setup', { pin });
 export const loginTeacher = (pin: string) =>
   request<{ role: 'teacher' }>('POST', '/auth/login', { pin });
-export const logoutTeacher = () => request<void>('POST', '/auth/logout');
+export const logoutTeacher = async () => {
+  await request<void>('POST', '/auth/logout');
+  storeLivePin('');
+  window.dispatchEvent(new Event('yetis-session-change'));
+};
 export const recordSms = (packageId: string, studentId: string) =>
   request<Delivery & { duplicate: boolean }>('POST', '/packages/' + q(packageId) + '/sms', {
     student_id: studentId,

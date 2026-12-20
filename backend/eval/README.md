@@ -32,6 +32,13 @@ ve listede karşılığı olmayan 10 eşleşmesiz (`null`) not içeriyor.
    kalır. Anlaşmazlıklarda İlayda'nın kararı `gold` alanına ve GitHub kullanıcı
    adı `resolved_by` alanına yazılır (`null` da geçerli bir son karardır).
 
+Kesin kararları birleştirirken her sonuç satırına `gold_finalized: true`
+eklenir. İki etiketleyicinin “eşleşmiyor” kararında uzlaştığı durumda
+`gold` ve `resolved_by` birlikte `null` kalır. Henüz kararı verilmeyen
+satırlar `gold_finalized: false` ile ölçümün dışında tutulur.
+Bu alanı içermeyen eski kayıtlarda dolu bir `gold` veya adı yazılmış bir
+hakem (`resolved_by`) kesin kararı belirtir. İkisi de boşsa satır bekler.
+
 ### Doğrulama
 
 ```bash

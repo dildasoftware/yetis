@@ -290,19 +290,25 @@
   border-color: var(--line-strong);
 }
 
-.progressLabel {
+.questionProgress {
   display: grid;
-  gap: 4px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--muted);
+  gap: var(--space-1);
+  font-size: var(--text-sm);
 }
-
-.progressLabel progress {
-  width: 100%;
-  accent-color: var(--primary);
+.segments {
+  display: flex;
+  gap: 0.3rem;
 }
-
+.segments span {
+  flex: 1;
+  height: 0.5rem;
+  border: 1px dashed var(--muted);
+  border-radius: var(--radius-pill);
+}
+.segments span[data-filled='true'] {
+  border: 1px solid var(--subject);
+  background: var(--subject);
+}
 .cta {
   display: inline-flex;
   align-items: center;
@@ -386,27 +392,13 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
-.box {
-  inline-size: 2.5rem;
-  block-size: 2.5rem;
-  border-radius: 10px;
-  border: 2px dashed var(--line-strong);
-  background: var(--surface);
-}
-
-.box[data-filled='true'] {
-  border: 0;
-  background: var(--primary);
-}
-
-.box[data-tone='sci'] {
-  background: var(--subject-sci);
-}
-
-.box[data-tone='stuck'] {
-  background: var(--stuck-bright);
+.boxesRow li {
+  display: flex;
 }
 
 .boxesCaption {

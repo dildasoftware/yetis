@@ -1,5 +1,12 @@
 # Demo Fixture Kayıtları (`backend/data/fixtures/`)
 
+### Öğretmen notu olmadan haftalık plandan matematik paketi
+
+50. hafta için `e66633…` çarpan ve katları işleyen sentetik bir ders örneğidir.
+51. hafta için `b6b8bc…`, `docs/contracts/package_pass_v2.json` içindeki bölünebilme
+özetini ve üç soruyu kullanır. İki dosya yalnız demo paket üretimi içindir.
+Kalite kontrolleri normal akışta çalışır. Bu örnekler canlı model ölçümüne dahil edilmez.
+
 Bu klasörde `DEMO_MODE=1` altında `DemoAIProvider` (`sha256(task + "\n" + render_prompt(...))`)
 tarafından okunan çevrimdışı yanıt kayıtları bulunur.
 

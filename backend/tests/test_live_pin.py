@@ -12,6 +12,7 @@ from app.main import create_app
 from app.routers.packages import get_ai_provider
 from app.schemas.package import MatchResult
 from app.security import CacheOrDemoOnlyProvider, reset_rate_limiter
+from tests.school_client import teacher_client
 
 SECRET_PIN = "secret-pin-42"
 WRONG_PIN = "bad-pin-99"
@@ -39,7 +40,7 @@ def _live_client(transport: httpx.AsyncBaseTransport) -> TestClient:
     app = create_app()
     provider = LiveAIProvider(settings=get_settings(), transport=transport)
     app.dependency_overrides[get_ai_provider] = lambda: provider
-    return TestClient(app)
+    return teacher_client(app)
 
 
 def _gemini_envelope(payload: dict) -> dict:

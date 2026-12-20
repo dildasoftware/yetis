@@ -6,6 +6,7 @@ import { IconLab, IconVideo } from '../components/Icons';
 import { Mascot } from '../components/Mascot';
 import { LearnMoreSection } from '../components/LearnMoreSection';
 import { QuestionCard } from '../components/QuestionCard';
+import { ReadAloudButton } from '../components/ReadAloudButton';
 import { ErrorState, LoadingState } from '../components/StateViews';
 import { StepProgress } from '../components/StepProgress';
 import { useApi } from '../hooks/useApi';
@@ -55,12 +56,14 @@ function MissedStep(props: { pkg: Package; card?: StudentPackageCard; onNext: ()
 }
 
 function LearnStep({ summary, onNext }: { summary: string; onNext: () => void }) {
+  const features = useOutletContext<Record<string, boolean>>();
   const sentences = splitSentences(summary);
   const [shown, setShown] = useState(1);
   const last = shown >= sentences.length;
   return (
     <section className={styles.panel}>
       <StepHeading>{s.learnTitle}</StepHeading>
+      {features?.tts && <ReadAloudButton text={summary} className={styles.secondary} />}
       <ol className={styles.sentences} aria-live="polite">
         {sentences.slice(0, shown).map((sentence, index) => (
           <li key={index} className={styles.sentence}>
@@ -86,6 +89,7 @@ function LearnStep({ summary, onNext }: { summary: string; onNext: () => void })
 }
 
 function PracticeStep(props: { pkg: Package; studentId: string; onDone: () => void }) {
+  const features = useOutletContext<Record<string, boolean>>();
   const { pkg, studentId, onDone } = props;
   const [index, setIndex] = useState(0);
   const question = pkg.questions[index];
@@ -101,6 +105,9 @@ function PracticeStep(props: { pkg: Package; studentId: string; onDone: () => vo
   return (
     <section className={styles.practice}>
       <StepHeading>{s.tryTitle}</StepHeading>
+      {features?.tts && (
+        <ReadAloudButton key={question.id} text={question.text} className={styles.secondary} />
+      )}
       <QuestionCard
         key={question.id}
         question={question}

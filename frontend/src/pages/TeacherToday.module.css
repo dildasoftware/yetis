@@ -8,7 +8,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: var(--space-2);
 }
 
@@ -21,14 +21,33 @@
   color: var(--muted);
 }
 
-.datePicker input {
-  min-height: 2.25rem;
+.datePicker input,
+.attendanceToggle {
+  min-height: var(--tap);
   padding: 0.2rem 0.7rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--line-strong);
   background: var(--surface);
   color: var(--ink);
   font-weight: 700;
+}
+
+.attendanceToggle {
+  cursor: pointer;
+  font-weight: 800;
+}
+.attendanceToggle::after {
+  content: '';
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-0.15rem) rotate(45deg);
+  margin-left: 0.6rem;
+}
+.attendanceToggle[aria-expanded='true']::after {
+  transform: rotate(225deg);
 }
 
 .hero {
@@ -41,7 +60,8 @@
   gap: var(--space-5);
   padding: clamp(1.35rem, 3vw, 2.25rem);
   border-radius: var(--radius-xl);
-  background: radial-gradient(circle at 90% 10%, rgb(255 255 255 / 12%) 0 18%, transparent 18.2%),
+  background:
+    radial-gradient(circle at 90% 10%, rgb(255 255 255 / 12%) 0 18%, transparent 18.2%),
     var(--primary-gradient);
   color: var(--on-primary);
 }
@@ -74,44 +94,37 @@
   color: #e9e7ff;
 }
 
-.heroStats {
-  position: relative;
-  z-index: 1;
+.metrics {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--space-2);
+  margin: 0;
 }
-
-.statCard {
-  min-width: 7.5rem;
-  padding: var(--space-3) var(--space-4);
+.metrics > div {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: center;
+  padding: 0.6rem 0.9rem;
   border-radius: var(--radius-md);
-  display: grid;
-  gap: 2px;
-}
-
-.statCard strong {
-  font-family: var(--font-display);
-  font-size: 1.8rem;
-  line-height: 1;
-}
-
-.statCard span {
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-
-.statCard[data-tone='light'] {
-  background: #ffffff;
+  background: var(--surface);
   color: var(--ink);
 }
-.statCard[data-tone='light'] span {
-  color: var(--done-ink);
-}
-
-.statCard[data-tone='sun'] {
+.metrics > div:last-child {
   background: var(--sun);
-  color: var(--on-sun);
+}
+.metrics dt {
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+.metrics dd {
+  margin: 0;
+  font: 800 var(--text-2xl)/1.15 var(--font-display);
+}
+.metrics button {
+  display: block;
+  font: 700 var(--text-sm) var(--font-body);
+  min-height: var(--tap);
 }
 
 .sectionTitle {
@@ -195,11 +208,18 @@
 
 .lessonLayout {
   display: grid;
+  grid-template-areas: 'lessons' 'todos' 'week';
   align-items: start;
   gap: var(--space-5);
 }
 
+.todos {
+  grid-area: todos;
+}
+
 .lessons {
+  grid-area: lessons;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -261,6 +281,7 @@
 }
 
 .week {
+  grid-area: week;
   min-width: 0;
   padding: var(--space-5);
   border-radius: var(--radius-xl);
@@ -334,14 +355,15 @@
 }
 
 .week td[data-subject='MATH'] {
-  background: linear-gradient(transparent 45%, var(--subject-math) 45%);
-  background-color: var(--subject-math-soft);
-  border: 1.5px solid var(--subject-math);
+  background: var(--subject-math-soft);
+  color: var(--subject-math);
+  font-weight: 700;
 }
 
 .week td[data-subject='SCI'] {
   background: var(--subject-sci-soft);
-  border: 1.5px dashed var(--subject-sci);
+  color: var(--subject-sci-ink);
+  font-weight: 700;
 }
 
 .weekCaption {
@@ -375,7 +397,41 @@
 
 @media (min-width: 1100px) {
   .lessonLayout {
+    grid-template-areas: 'lessons week' 'todos week';
+    grid-template-rows: auto 1fr;
     grid-template-columns: minmax(0, 2fr) minmax(16.5rem, 0.95fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .page,
+  .lessons,
+  .hero {
+    gap: var(--space-2);
+  }
+  .hero {
+    padding: var(--space-3);
+  }
+  .title {
+    font-size: clamp(1.45rem, 6vw, 2rem);
+  }
+  .sectionTitle {
+    font-size: var(--text-lg);
+    margin-bottom: 0;
+  }
+  .metrics > div {
+    padding: 0.35rem 0.7rem;
+  }
+  .metrics dd {
+    font-size: var(--text-xl);
+  }
+  .datePicker {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .utilityBar {
+    align-items: flex-end;
   }
 }
 

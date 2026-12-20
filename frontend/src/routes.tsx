@@ -1,5 +1,7 @@
 import type { RouteObject } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
+import { SchoolGate } from './components/SchoolGate';
+import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Eval from './pages/Eval';
 import Journey from './pages/Journey';
@@ -17,25 +19,32 @@ import Warmup from './pages/Warmup';
 
 // Rotalar: docs/PROJE.md bölüm 12. /parent, rol geçişindeki "Veli" için (tasarım kararı 3).
 export const routes: RouteObject[] = [
+  { path: '/', element: <Login /> },
+  { path: '/giris/:kind', element: <Login /> },
+  { path: '/tanitim', element: <Home /> },
   {
-    element: <AppShell />,
+    element: <SchoolGate />,
     children: [
-      { path: '/', element: <Home /> },
-      { path: '/teacher', element: <TeacherToday /> },
-      { path: '/teacher/package/:id', element: <PackageReview /> },
-      { path: '/teacher/dashboard', element: <Dashboard /> },
-      { path: '/teacher/warmup/:class/:subject', element: <Warmup /> },
-      { path: '/student/:id', element: <StudentPackages /> },
-      { path: '/student/:id/lessons', element: <StudentLessons /> },
-      { path: '/student/:id/lab', element: <StudentLab /> },
-      { path: '/lab', element: <StudentLab /> },
-      { path: '/student/:id/package/:pid', element: <StudentPackage /> },
-      { path: '/student/:id/journey', element: <Journey /> },
-      { path: '/oyun', element: <Journey /> },
-      { path: '/parent', element: <ParentMessage /> },
-      { path: '/eval', element: <Eval /> },
-      { path: '*', element: <NotFound /> },
+      {
+        element: <AppShell />,
+        children: [
+          { path: '/teacher', element: <TeacherToday /> },
+          { path: '/teacher/package/:id', element: <PackageReview /> },
+          { path: '/teacher/dashboard', element: <Dashboard /> },
+          { path: '/teacher/warmup/:class/:subject', element: <Warmup /> },
+          { path: '/student/:id', element: <StudentPackages /> },
+          { path: '/student/:id/lessons', element: <StudentLessons /> },
+          { path: '/student/:id/lab', element: <StudentLab /> },
+          { path: '/lab', element: <StudentLab /> },
+          { path: '/student/:id/package/:pid', element: <StudentPackage /> },
+          { path: '/student/:id/journey', element: <Journey /> },
+          { path: '/oyun', element: <Journey /> },
+          { path: '/parent', element: <ParentMessage /> },
+          { path: '/eval', element: <Eval /> },
+          { path: '*', element: <NotFound /> },
+        ],
+      },
+      { path: '/print/:pid', element: <PrintA4 /> },
     ],
   },
-  { path: '/print/:pid', element: <PrintA4 /> },
 ];

@@ -1,0 +1,53 @@
+{
+  "summary": "Bir sayının çarpanları onu kalansız bölen doğal sayılardır. Örneğin on iki taşı eşit sıralara dizebilirsin. Her sırada üç taş olursa dört sıra oluşur. Üç ve dört, on ikinin çarpanlarıdır. Bir sayının katlarını bulmak için o sayıyı bir, iki, üç diye artan doğal sayılarla çarpabilirsin.",
+  "questions": [
+    {
+      "id": "Q1",
+      "text": "24 taş, her birinde 6 taş olan sıralara diziliyor. Kaç sıra oluşur?",
+      "choices": [
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "answer_index": 1,
+      "hint": "Taş sayısını bir sıradaki taş sayısına böl.",
+      "steps": [
+        "24 ÷ 6 = 4.",
+        "Dört eşit sıra oluşur."
+      ]
+    },
+    {
+      "id": "Q2",
+      "text": "Hangi sayı 7’nin pozitif katlarından biridir?",
+      "choices": [
+        "15",
+        "20",
+        "28",
+        "30"
+      ],
+      "answer_index": 2,
+      "hint": "Yedişer sayarak seçenekleri kontrol et.",
+      "steps": [
+        "7, 14, 21, 28 diye say.",
+        "7 × 4 = 28."
+      ]
+    },
+    {
+      "id": "Q3",
+      "text": "18 boncuk artmadan eşit gruplara ayrılacak. Bir grupta kaç boncuk olabilir?",
+      "choices": [
+        "4",
+        "5",
+        "7",
+        "9"
+      ],
+      "answer_index": 3,
+      "hint": "Her seçeneğin toplam boncuk sayısını kalansız bölüp bölmediğine bak.",
+      "steps": [
+        "18 ÷ 9 = 2.",
+        "Dokuzar boncuklu iki grup oluşur."
+      ]
+    }
+  ]
+}

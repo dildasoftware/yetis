@@ -1,16 +1,11 @@
 import { Link } from 'react-router-dom';
-import { getClass } from '../api/client';
-import { useApi } from '../hooks/useApi';
-import { DEMO_CLASS_ID } from '../lib/demo';
+import type { LessonSlot } from '../api/types';
 import { strings } from '../lib/strings';
 import styles from '../pages/TeacherToday.module.css';
 
 const weekdays = ['MON', 'TUE', 'WED', 'THU', 'FRI'];
 
-export function WeekSchedule({ date }: { date: string }) {
-  const { state } = useApi(() => getClass(DEMO_CLASS_ID), []);
-  if (state.status !== 'ready') return null;
-  const slots = state.data.timetable;
+export function WeekSchedule({ date, slots }: { date: string; slots: LessonSlot[] }) {
   const periods = [...new Set(slots.map((slot) => slot.period))].sort((a, b) => a - b);
   return (
     <aside className={styles.week}>
@@ -28,7 +23,7 @@ export function WeekSchedule({ date }: { date: string }) {
       <table aria-label={strings.design.week}>
         <thead>
           <tr>
-            <th scope="col" className="visually-hidden">
+            <th scope="col" className={styles.periodHeader}>
               #
             </th>
             {strings.design.days.map((day) => (
@@ -41,7 +36,7 @@ export function WeekSchedule({ date }: { date: string }) {
         <tbody>
           {periods.map((period) => (
             <tr key={period}>
-              <th scope="row" className="visually-hidden">
+              <th scope="row" className={styles.periodHeader}>
                 {period}
               </th>
               {weekdays.map((day) => {
@@ -53,9 +48,7 @@ export function WeekSchedule({ date }: { date: string }) {
                     data-empty={slot ? undefined : 'true'}
                     title={slot ? strings.subjects[slot.subject] : strings.design.empty}
                   >
-                    <span className="visually-hidden">
-                      {slot ? strings.subjects[slot.subject].slice(0, 3) : '–'}
-                    </span>
+                    {slot ? strings.subjects[slot.subject].slice(0, 3) : '–'}
                   </td>
                 );
               })}

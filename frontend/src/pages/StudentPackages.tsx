@@ -5,6 +5,7 @@ import type { MissedSlot, ProgressState, StudentPackageCard } from '../api/types
 import { IconLab, IconMath, IconScience, IconVideo } from '../components/Icons';
 import { Mascot } from '../components/Mascot';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
+import { StateMark } from '../components/StateMark';
 import { StatusBadge } from '../components/StatusBadge';
 import { useApi } from '../hooks/useApi';
 import { linksForOutcome } from '../lib/curriculum';
@@ -14,7 +15,7 @@ import styles from './StudentPackages.module.css';
 
 const s = strings.pages.studentPackages;
 const EST_MINUTES = 7;
-const BOX_GOAL = 5;
+const QUESTIONS_PER_PACKAGE = 3;
 
 const DAY = new Intl.DateTimeFormat('tr-TR', {
   weekday: 'long',
@@ -76,6 +77,7 @@ function PackageCard({
     ? linksForOutcome(outcomeId).some((link) => link.kind === 'simulation_embed')
     : false;
   const lessonsBase = `/student/${encodeURIComponent(studentId)}/lessons`;
+  const solved = card.solved_question_ids?.length;
   return (
     <li className={styles.card} data-subject={card.subject}>
       <div className={styles.cardBand}>
@@ -117,11 +119,23 @@ function PackageCard({
             </Link>
           </div>
         ) : null}
-        {card.solved_question_ids && (
-          <label className={styles.progressLabel}>
-            <span>{strings.journey.questions(card.solved_question_ids.length)}</span>
-            <progress max={3} value={card.solved_question_ids.length} />
-          </label>
+        {solved !== undefined && (
+          <div className={styles.questionProgress}>
+            {strings.journey.questions(solved)}
+            <div
+              className={styles.segments}
+              role="progressbar"
+              aria-label={card.topic}
+              aria-valuenow={solved}
+              aria-valuemin={0}
+              aria-valuemax={QUESTIONS_PER_PACKAGE}
+              aria-valuetext={strings.journey.questions(solved)}
+            >
+              {Array.from({ length: QUESTIONS_PER_PACKAGE }, (_, index) => (
+                <span key={index} data-filled={index < solved} aria-hidden="true" />
+              ))}
+            </div>
+          </div>
         )}
         <Link className={styles.cta} to={href}>
           {actionLabel(card.state)}
@@ -150,25 +164,31 @@ function PreparingCard({ slot, date }: { slot: MissedSlot; date: string }) {
   );
 }
 
-function CatchupBoxes({ done }: { done: number }) {
-  const filled = Math.min(BOX_GOAL, done);
-  const colors = ['math', 'sci', 'stuck', 'math', 'sci'] as const;
+function LessonBoxes({ cards }: { cards: StudentPackageCard[] }) {
   return (
     <section className={styles.boxesCard} aria-labelledby="boxes-title">
-      <h2 id="boxes-title" className={styles.boxesTitle}>
-        {s.boxesTitle}
+      <h2 className={styles.boxesTitle} id="boxes-title">
+        {s.boxes}
       </h2>
-      <div className={styles.boxesRow} aria-hidden="true">
-        {Array.from({ length: BOX_GOAL }, (_, i) => (
-          <span
-            key={i}
-            className={styles.box}
-            data-filled={i < filled ? 'true' : undefined}
-            data-tone={i < filled ? colors[i] : undefined}
-          />
+      <ul className={styles.boxesRow} aria-label={s.boxes}>
+        {cards.map((card) => (
+          <li
+            key={card.package_id}
+            title={`${card.topic} · ${strings.status.progress[card.state]}`}
+          >
+            <StateMark state={card.state} size={36} />
+            <span className="visually-hidden">
+              {card.topic} · {strings.status.progress[card.state]}
+            </span>
+          </li>
         ))}
-      </div>
-      <p className={styles.boxesCaption}>{s.boxesCaption(done)}</p>
+      </ul>
+      <p className={styles.boxesCaption}>
+        {strings.journey.completed(
+          cards.filter((card) => card.state === 'done').length,
+          cards.length,
+        )}
+      </p>
     </section>
   );
 }
@@ -288,15 +308,12 @@ export default function StudentPackages() {
         </div>
 
         <aside className={styles.sideCol}>
-          <CatchupBoxes done={doneCount} />
+          {state.status === 'ready' && cards.length > 0 && <LessonBoxes cards={cards} />}
 
           <section className={styles.coursesCard}>
             <h2 className={styles.coursesTitle}>{s.coursesCtaTitle}</h2>
             <p className={styles.coursesDesc}>{s.coursesCtaDesc}</p>
-            <Link
-              className={styles.coursesBtn}
-              to={`/student/${encodeURIComponent(id)}/lessons`}
-            >
+            <Link className={styles.coursesBtn} to={`/student/${encodeURIComponent(id)}/lessons`}>
               {s.coursesCtaBtn} →
             </Link>
           </section>
