@@ -19,7 +19,7 @@ def get_warmup_questions(class_id: str, subject: Subject, on_date: date) -> list
         rows = conn.execute(
             """
             SELECT body FROM packages
-            WHERE status = 'approved' AND date < ?
+            WHERE status = 'approved' AND date < ? AND id NOT GLOB 'RP-*'
             ORDER BY date DESC, version DESC
             """,
             (on_date.isoformat(),),

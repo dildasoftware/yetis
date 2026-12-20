@@ -1,0 +1,62 @@
+{
+  "summary": "Maddelerin elektriği iletme durumlarını incelemek için basit bir devre deneyi yapılır. Bazı maddeler elektriği iletir. Bu maddelere iletken denir. Metal çubuk ve demir anahtar elektriği ileten iletken maddelerdir. Bazı maddeler ise elektriği iletmez. Bu maddelere yalıtkan denir. Tahta kaşık ve plastik tarak elektriği iletmeyen yalıtkan maddelerdir. Basit bir devrede pil, lamba ve kablo bulunur. Devreye bir demir anahtar eklendiğinde lamba ışık verir. Demir anahtar elektrik akımını ilettiği için lamba yanar. Aynı devrede demir yerine tahta parça kullanılırsa lamba ışık vermez. Tahta elektrik akımını iletmez.",
+  "questions": [
+    {
+      "id": "Q1",
+      "type": "choice",
+      "text": "Basit bir devreye eklenen hangi madde elektrik akımını ilettiği için lambanın ışık vermesini sağlar?",
+      "choices": [
+        "Demir anahtar",
+        "Tahta parça",
+        "Plastik tarak",
+        "Plastik silgi"
+      ],
+      "answer_index": 0,
+      "hint": "Metinde geçen iletken maddelerin özelliklerine ve lamba ışık veren duruma bak.",
+      "steps": [
+        "Devreye eklenen maddenin elektriği iletip iletmediğine bak.",
+        "Tahta, plastik ve silgi yalıtkandır.",
+        "Demir anahtar iletkendir.",
+        "Doğru cevap demir anahtardır."
+      ]
+    },
+    {
+      "id": "Q2",
+      "type": "choice",
+      "text": "Basit bir devre deneyinde tahta kaşık kullanıldığında lamba neden ışık vermez?",
+      "choices": [
+        "Tahta kaşık elektriği ileten iletken bir madde olduğu için",
+        "Tahta kaşık elektriği iletmeyen yalıtkan bir madde olduğu için",
+        "Tahta kaşık pilin enerjisini bitirdiği için",
+        "Tahta kaşık lambanın kablosunu kopardığı için"
+      ],
+      "answer_index": 1,
+      "hint": "Metinde tahta kaşığın elektriği iletme durumunu incele.",
+      "steps": [
+        "Tahta kaşığın yalıtkan olup olmadığını kontrol et.",
+        "Yalıtkan maddelerin elektriği iletmediğini hatırla.",
+        "Elektrik iletilmediği için lamba yanmaz.",
+        "Doğru cevap yalıtkan olmasıdır."
+      ]
+    },
+    {
+      "id": "Q3",
+      "type": "choice",
+      "text": "Aşağıdaki malzemelerden hangisi devreye eklendiğinde elektrik iletkenliği nedeniyle lamba yanar?",
+      "choices": [
+        "Plastik cetvel",
+        "Metal çubuk",
+        "Tahta parça",
+        "Plastik tarak"
+      ],
+      "answer_index": 1,
+      "hint": "Metinde hangi malzemenin iletken olarak verildiğini bul.",
+      "steps": [
+        "Seçeneklerdeki maddelerin özelliklerini oku.",
+        "Plastik ve tahta maddelerin yalıtkan olduğunu gör.",
+        "Metal çubuğun iletken olduğunu tespit et.",
+        "Doğru cevap metal çubuktur."
+      ]
+    }
+  ]
+}

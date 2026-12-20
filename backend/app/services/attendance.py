@@ -22,6 +22,24 @@ _WEEKDAY_TO_DAY: dict[int, Day] = {0: "MON", 1: "TUE", 2: "WED", 3: "THU", 4: "F
 class AttendanceSource:
     """Seed yoklaması ile `attendance_manual` tablosunu birleştiren kaynak."""
 
+    def missed_lessons(self, student_id: str, start: str, end: str) -> list[tuple[str, str]]:
+        lessons = {
+            (r.date, r.slot_id)
+            for r in seed.load_attendance()
+            if start <= r.date <= end and student_id in r.absent_student_ids
+        }
+        conn = get_conn()
+        try:
+            rows = conn.execute(
+                "SELECT date, slot_id FROM attendance_manual "
+                "WHERE student_id=? AND date BETWEEN ? AND ?",
+                (student_id, start, end),
+            )
+            lessons.update((row["date"], row["slot_id"]) for row in rows)
+        finally:
+            conn.close()
+        return sorted(lessons)
+
     def absent_ids_for_slot(self, slot_id: str, on_date: str) -> list[str]:
         seen: list[str] = []
         for record in seed.load_attendance():
@@ -110,7 +128,7 @@ def _load_package_ref_for_slot(slot_id: str, on_date: str) -> PackageRef | None:
         row = conn.execute(
             """
             SELECT id, status, body FROM packages
-            WHERE slot_id = ? AND date = ?
+            WHERE slot_id = ? AND date = ? AND id NOT GLOB 'RP-*'
             ORDER BY version DESC LIMIT 1
             """,
             (slot_id, on_date),

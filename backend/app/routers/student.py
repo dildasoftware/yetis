@@ -1,7 +1,10 @@
+from datetime import date
 from typing import Annotated
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
 
+from app.ai import AIProvider
+from app.routers.packages import get_ai_provider
 from app.schemas.curriculum import ContentLink
 from app.schemas.progress import (
     ParentMessage,
@@ -9,9 +12,30 @@ from app.schemas.progress import (
     ProgressResponse,
     StudentPackageCard,
 )
-from app.services import catalog, distribution, progress
+from app.security import require_live_pin, select_provider
+from app.services import catalog, distribution, progress, return_plan
 
 router = APIRouter(tags=["student"])
+
+
+@router.get("/students/{student_id}/return-plan", response_model=list[return_plan.PlanItem])
+def read_return_plan(student_id: str, start: Annotated[date, Query(alias="from")], to: date):
+    return return_plan.build(student_id, start, to)
+
+
+@router.post("/students/{student_id}/return-plan/packages/{outcome_id}")
+async def prepare_return_plan_package(
+    student_id: str,
+    outcome_id: str,
+    start: Annotated[date, Query(alias="from")],
+    to: date,
+    allow_live: Annotated[bool, Depends(require_live_pin)],
+    provider: Annotated[AIProvider, Depends(get_ai_provider)],
+) -> dict[str, str]:
+    package_id = await return_plan.prepare(
+        student_id, start, to, outcome_id, select_provider(provider, allow_live=allow_live)
+    )
+    return {"package_id": package_id}
 
 
 @router.get(
