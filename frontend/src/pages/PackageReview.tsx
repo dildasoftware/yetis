@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import {
   ApiError,
   approvePackage,
+  generatePackage,
   getPackage,
   getParentMessage,
   rejectPackage,
@@ -11,11 +12,13 @@ import {
 import type { Package, Question } from '../api/types';
 import { CheckList } from '../components/CheckList';
 import { HighlightedText } from '../components/HighlightedText';
+import { IconAlert, IconCheck, IconSearch } from '../components/Icons';
 import { QuestionEditor } from '../components/QuestionEditor';
-import { ErrorState, LoadingState } from '../components/StateViews';
 import { SmsApproval } from '../components/SmsApproval';
+import { ErrorState, LoadingState } from '../components/StateViews';
 import { StatusBadge } from '../components/StatusBadge';
 import { useApi } from '../hooks/useApi';
+import { findOutcome } from '../lib/curriculum';
 import { DEMO_STUDENT_ID } from '../lib/demo';
 import {
   findRanges,
@@ -47,44 +50,88 @@ function cleanQuestion(question: Question): Question {
   return { ...question, steps: question.steps.map((step) => step.trim()).filter(Boolean) };
 }
 
-function ReviewHeader({ pkg }: { pkg: Package }) {
+function summaryStats(summary: string) {
+  const words = summary.trim().split(/\s+/).filter(Boolean).length;
+  const sentences = summary
+    .split(/[.!?]+/)
+    .map((s) => s.trim())
+    .filter(Boolean).length;
+  return { words, avg: sentences > 0 ? Math.round(words / sentences) : words };
+}
+
+function ReviewHeader({ pkg, findingCount }: { pkg: Package; findingCount: number }) {
   const verdict = pkg.quality?.verdict;
+  const bannerTone = verdict === 'PASS' ? 'pass' : verdict === 'REJECT' ? 'reject' : 'review';
+  const bannerTitle =
+    verdict === 'PASS'
+      ? r.bannerPass
+      : verdict === 'REJECT'
+        ? r.bannerReject
+        : r.bannerReview(findingCount);
+
   return (
-    <header className={styles.header}>
+    <div className={styles.headerWrap}>
       <Link to="/teacher" className={styles.back}>
         ← {r.backToToday}
       </Link>
-      <h1 className={styles.title}>{r.title}</h1>
-      <div className={styles.seal}>
-        <span className="visually-hidden">{r.verdictLabel}</span>
-        {verdict ? <StatusBadge kind={verdict} /> : null}
-        <span className={styles.pill}>{strings.status.packageStatus[pkg.status]}</span>
-        <span className={styles.pill}>{r.version(pkg.version)}</span>
-        {pkg.quality ? (
-          <span className={styles.muted}>{r.checkedMode[pkg.quality.mode]}</span>
-        ) : null}
-      </div>
-    </header>
+
+      <header className={styles.banner} data-tone={bannerTone}>
+        <div className={styles.bannerCopy}>
+          <p className={styles.bannerMeta}>
+            <span>{strings.subjects[pkg.subject]} · {pkg.date} · </span>
+            <span>{r.version(pkg.version)}</span>
+            {pkg.quality ? (
+              <>
+                <span> · </span>
+                <span>{r.checkedMode[pkg.quality.mode]}</span>
+              </>
+            ) : null}
+          </p>
+          <h1 className={styles.bannerSrTitle}>{r.title}</h1>
+          <p className={styles.title}>{bannerTitle}</p>
+          <p className={styles.bannerLead}>{r.bannerLead}</p>
+        </div>
+        <div className={styles.decisionBadge}>
+          <span className={styles.decisionIcon} aria-hidden="true">
+            {verdict === 'PASS' ? (
+              <IconCheck size={20} />
+            ) : verdict === 'REJECT' ? (
+              <IconAlert size={20} />
+            ) : (
+              <IconSearch size={19} />
+            )}
+          </span>
+          <div>
+            <small>{r.bannerDecision}</small>
+            <span className="visually-hidden">{r.verdictLabel}</span>
+            {verdict ? <StatusBadge kind={verdict} size="sm" /> : null}
+          </div>
+        </div>
+      </header>
+    </div>
   );
 }
 
 function OutcomeCard({ pkg }: { pkg: Package }) {
   const { match } = pkg;
+  const outcome = findOutcome(match.outcome_id);
   return (
     <section className={styles.card} aria-labelledby="outcome-title">
-      <h2 id="outcome-title" className={styles.cardTitle}>
-        {r.outcomeTitle}
-      </h2>
-      <p className={styles.outcome}>
-        <span className={styles.code}>{match.outcome_id ?? r.outcomeNone}</span>
-        {match.is_estimated ? <span className={styles.estimated}>{r.estimated}</span> : null}
-      </p>
-      {match.evidence_quote ? (
-        <p className={styles.quote}>
-          <span className={styles.muted}>{r.evidenceLabel}: </span>
-          <mark className={styles.quoteMark}>“{match.evidence_quote}”</mark>
-        </p>
-      ) : null}
+      <div className={styles.outcomeRow}>
+        <span className={styles.codePill}>{match.outcome_id ?? r.outcomeNone}</span>
+        <div className={styles.outcomeCopy}>
+          <h2 id="outcome-title" className={styles.outcomeTitle}>
+            {outcome ? outcome.text : r.outcomeTitle}
+            {match.is_estimated ? <span className={styles.estimated}>{r.estimated}</span> : null}
+          </h2>
+          {match.evidence_quote ? (
+            <p className={styles.quote}>
+              <span className={styles.muted}>{r.evidenceLabel}: </span>
+              <mark className={styles.quoteMark}>{match.evidence_quote}</mark>
+            </p>
+          ) : null}
+        </div>
+      </div>
     </section>
   );
 }
@@ -95,33 +142,54 @@ interface ViewProps {
   anchors: Map<string, Set<string>>;
 }
 
-function QuestionView({ pkg, findings, anchors, index }: ViewProps & { index: number }) {
+function QuestionCardView({ pkg, findings, anchors, index }: ViewProps & { index: number }) {
   const question = pkg.questions[index];
+  const answerBad = findings.some(
+    (f) => f.check === 'ANSWER' && question.choices.some((c) => f.evidence.includes(c)),
+  );
+  const hasAnyFinding = findings.some(
+    (f) =>
+      f.evidence.includes(question.text) || question.choices.some((c) => f.evidence.includes(c)),
+  );
   const text = (id: string, value: string) => (
     <HighlightedText text={value} findings={findings} anchors={anchors.get(id) ?? new Set()} />
   );
   return (
-    <li className={styles.question}>
-      <h3 className={styles.questionTitle}>
-        {r.questionTitle(index + 1)}: {text(`q${index}`, question.text)}
-      </h3>
-      <ol className={styles.choiceList}>
-        {question.choices.map((choice, c) => (
-          <li key={c} data-key={c === question.answer_index ? 'true' : undefined}>
-            <span className={styles.letter} aria-hidden="true">
-              {LETTERS[c]}
-            </span>
-            <span>{text(`q${index}c${c}`, choice)}</span>
-            {c === question.answer_index ? (
-              <span className={styles.keyTag}>✓ {r.answerKey}</span>
-            ) : null}
-          </li>
-        ))}
+    <article className={styles.card}>
+      <div className={styles.questionHead}>
+        <h3 className={styles.questionTitle}>
+          {r.questionTitle(index + 1)} · {text(`q${index}`, question.text)}
+        </h3>
+        {!hasAnyFinding ? <span className={styles.cleanTag}>{r.noFindings}</span> : null}
+      </div>
+      <ol className={styles.choiceGrid}>
+        {question.choices.map((choice, c) => {
+          const isKey = c === question.answer_index;
+          return (
+            <li
+              key={c}
+              className={styles.choiceCard}
+              data-choice={LETTERS[c]}
+              data-key={isKey ? 'true' : undefined}
+              data-bad={isKey && answerBad ? 'true' : undefined}
+            >
+              <span className={styles.letter} aria-hidden="true">
+                {LETTERS[c]}
+              </span>
+              <span className={styles.choiceText}>{text(`q${index}c${c}`, choice)}</span>
+              {isKey ? (
+                <span className={styles.keyTag}>
+                  {answerBad ? r.keyWrong : `✓ ${r.answerKey}`}
+                </span>
+              ) : null}
+            </li>
+          );
+        })}
       </ol>
-      <p className={styles.small}>
+      <p className={styles.hintBar}>
         <strong>{r.hintLabel}:</strong> {question.hint}
       </p>
-      <details className={styles.small}>
+      <details className={styles.stepsDetails}>
         <summary>{r.stepsLabel}</summary>
         <ol>
           {question.steps.map((step, s) => (
@@ -129,34 +197,7 @@ function QuestionView({ pkg, findings, anchors, index }: ViewProps & { index: nu
           ))}
         </ol>
       </details>
-    </li>
-  );
-}
-
-function PackageView({ pkg, findings, anchors }: ViewProps) {
-  return (
-    <>
-      <h2 className={styles.cardTitle}>{r.summaryTitle}</h2>
-      <p className={styles.summary}>
-        <HighlightedText
-          text={pkg.summary}
-          findings={findings}
-          anchors={anchors.get('summary') ?? new Set()}
-        />
-      </p>
-      <h2 className={styles.cardTitle}>{r.questionsTitle}</h2>
-      <ol className={styles.questions}>
-        {pkg.questions.map((question, index) => (
-          <QuestionView
-            key={question.id}
-            index={index}
-            pkg={pkg}
-            findings={findings}
-            anchors={anchors}
-          />
-        ))}
-      </ol>
-    </>
+    </article>
   );
 }
 
@@ -227,17 +268,28 @@ interface DecisionProps {
   busy: boolean;
   onApprove: () => void;
   onReject: (reason: string) => void;
+  onRegenerate: () => void;
 }
 
-function Decision({ pkg, busy, onApprove, onReject }: DecisionProps) {
+function Decision({ pkg, busy, onApprove, onReject, onRegenerate }: DecisionProps) {
   const [ack, setAck] = useState(false);
   const [reason, setReason] = useState('');
   const verdict = pkg.quality?.verdict;
   if (pkg.status === 'approved') return <p className={styles.done}>✓ {r.approved}</p>;
-  if (pkg.status === 'rejected') return <p className={styles.muted}>{r.rejected}</p>;
+  if (pkg.status === 'rejected') {
+    return (
+      <div className={styles.decision}>
+        <p className={styles.muted}>{r.rejected}</p>
+        <button type="button" className={styles.secondary} disabled={busy} onClick={onRegenerate}>
+          {busy ? r.regenerating : r.regenerate}
+        </button>
+      </div>
+    );
+  }
   return (
     <div className={styles.decision}>
       {verdict === 'REJECT' ? <p className={styles.blocked}>{r.approveBlocked}</p> : null}
+      {verdict === 'REVIEW' ? <p className={styles.reviewNotice}>{r.fixToApprove}</p> : null}
       {verdict === 'REVIEW' ? (
         <label className={styles.ack}>
           <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} />
@@ -254,18 +306,26 @@ function Decision({ pkg, busy, onApprove, onReject }: DecisionProps) {
           {verdict === 'REVIEW' ? r.approveWithWarnings : r.approve}
         </button>
       ) : null}
-      <label className={styles.field}>
-        <span>{r.rejectLabel}</span>
-        <textarea rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />
-      </label>
-      <button
-        type="button"
-        className={styles.secondary}
-        disabled={busy || reason.trim().length === 0}
-        onClick={() => onReject(reason.trim())}
-      >
-        {r.reject}
-      </button>
+      <details className={styles.moreActions}>
+        <summary>{r.reject} / {r.regenerate}</summary>
+        <div className={styles.moreBody}>
+          <button type="button" className={styles.secondary} disabled={busy} onClick={onRegenerate}>
+            {busy ? r.regenerating : r.regenerate}
+          </button>
+          <label className={styles.field}>
+            <span>{r.rejectLabel}</span>
+            <textarea rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />
+          </label>
+          <button
+            type="button"
+            className={styles.secondary}
+            disabled={busy || reason.trim().length === 0}
+            onClick={() => onReject(reason.trim())}
+          >
+            {r.reject}
+          </button>
+        </div>
+      </details>
     </div>
   );
 }
@@ -279,17 +339,19 @@ function Delivery({ pkg }: { pkg: Package }) {
   ];
   return (
     <div className={styles.delivery}>
-      {links.map(([to, label]) =>
-        ready ? (
-          <Link key={to} to={to} className={styles.secondary}>
-            {label}
-          </Link>
-        ) : (
-          <span key={to} className={styles.disabledLink} aria-disabled="true">
-            {label}
-          </span>
-        ),
-      )}
+      <div className={styles.deliveryGrid}>
+        {links.map(([to, label]) =>
+          ready ? (
+            <Link key={to} to={to} className={styles.deliveryBtn}>
+              {label}
+            </Link>
+          ) : (
+            <span key={to} className={styles.disabledLink} aria-disabled="true">
+              {label}
+            </span>
+          ),
+        )}
+      </div>
       {ready ? null : <p className={styles.muted}>{r.deliveryLocked}</p>}
     </div>
   );
@@ -299,12 +361,12 @@ function ParentPreview({ packageId }: { packageId: string }) {
   const { state } = useApi(() => getParentMessage(packageId, DEMO_STUDENT_ID), [packageId]);
   if (state.status !== 'ready') return null;
   return (
-    <section className={styles.card} aria-labelledby="parent-title">
+    <section className={styles.smsCard} aria-labelledby="parent-title">
       <h2 id="parent-title" className={styles.cardTitle}>
-        {r.parentTitle}
+        {r.parentSmsTitle}
       </h2>
       <p className={styles.sms}>{state.data.text}</p>
-      <p className={styles.muted}>{r.parentChars(state.data.char_count)}</p>
+      <p className={styles.smsMeta}>{r.parentSmsMeta(state.data.char_count)}</p>
     </section>
   );
 }
@@ -350,6 +412,7 @@ function useReview(initial: Package) {
         approvePackage(pkg.id, { acknowledged_warnings: pkg.quality?.verdict === 'REVIEW' }),
       ),
     reject: (reason: string) => run(() => rejectPackage(pkg.id, reason)),
+    regenerate: () => run(() => generatePackage({ slot_id: pkg.slot_id, date: pkg.date }, true)),
   };
 }
 
@@ -366,6 +429,7 @@ function ReviewBody({ initial }: { initial: Package }) {
   const anchors = firstAnchors(packageTexts(pkg), findings);
   const locatable = new Set([...anchors.values()].flatMap((set) => [...set]));
   const editable = pkg.status === 'review' || pkg.status === 'draft';
+  const stats = summaryStats(pkg.summary);
 
   const action = (finding: FindingRef) => {
     if (!editable || draft) return null;
@@ -407,22 +471,14 @@ function ReviewBody({ initial }: { initial: Package }) {
 
   return (
     <div className={styles.page}>
-      <ReviewHeader pkg={pkg} />
+      <ReviewHeader pkg={pkg} findingCount={findings.length} />
       {review.error ? <ErrorState error={review.error} /> : null}
       <div className={styles.layout}>
         <div className={styles.main}>
           <OutcomeCard pkg={pkg} />
-          <section className={`${styles.card} ${styles.content}`} aria-label={r.summaryTitle}>
-            {editable && !draft ? (
-              <button
-                type="button"
-                className={styles.editButton}
-                onClick={() => review.startEdit()}
-              >
-                {r.edit}
-              </button>
-            ) : null}
-            {draft ? (
+
+          {draft ? (
+            <section className={styles.card} aria-label={r.summaryTitle}>
               <PackageEditor
                 draft={draft}
                 select={review.select}
@@ -431,17 +487,61 @@ function ReviewBody({ initial }: { initial: Package }) {
                 onSave={() => void review.save(draft)}
                 onCancel={review.cancelEdit}
               />
-            ) : (
-              <PackageView pkg={pkg} findings={findings} anchors={anchors} />
-            )}
-          </section>
+            </section>
+          ) : (
+            <>
+              <section className={styles.card} aria-label={r.summaryTitle}>
+                <div className={styles.summaryHead}>
+                  <h2 className={styles.cardTitle}>{r.summaryTitle}</h2>
+                  <div className={styles.summaryTools}>
+                    <span className={styles.statChip}>{r.wordCount(stats.words)}</span>
+                    <span className={styles.statChip}>{r.avgSentence(stats.avg)}</span>
+                    {editable ? (
+                      <button
+                        type="button"
+                        className={styles.editButton}
+                        onClick={() => review.startEdit()}
+                      >
+                        {r.edit}
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+                <p className={styles.summary}>
+                  <HighlightedText
+                    text={pkg.summary}
+                    findings={findings}
+                    anchors={anchors.get('summary') ?? new Set()}
+                  />
+                </p>
+              </section>
+
+              {pkg.questions.map((question, index) => (
+                <QuestionCardView
+                  key={question.id}
+                  index={index}
+                  pkg={pkg}
+                  findings={findings}
+                  anchors={anchors}
+                />
+              ))}
+            </>
+          )}
         </div>
+
         <aside className={styles.side}>
           {pkg.quality ? (
-            <section className={styles.card} aria-labelledby="checks-title">
-              <h2 id="checks-title" className={styles.cardTitle}>
+            <section className={styles.gateCard} aria-labelledby="checks-title">
+              <h2 id="checks-title" className={styles.gateSrTitle}>
                 {r.checksTitle}
               </h2>
+              <p className={styles.gateTitle}>{r.gateTitle}</p>
+              <p className={styles.gateNote}>{r.gateNote}</p>
+              <div className={styles.gateBar} aria-hidden="true">
+                {pkg.quality.checks.map((c) => (
+                  <span key={c.id} data-status={c.status} />
+                ))}
+              </div>
               <CheckList
                 checks={pkg.quality.checks}
                 findings={findings}
@@ -461,12 +561,8 @@ function ReviewBody({ initial }: { initial: Package }) {
               busy={review.busy}
               onApprove={review.approve}
               onReject={review.reject}
+              onRegenerate={review.regenerate}
             />
-          </section>
-          <section className={styles.card} aria-labelledby="delivery-title">
-            <h2 id="delivery-title" className={styles.cardTitle}>
-              {r.deliveryTitle}
-            </h2>
             <Delivery pkg={pkg} />
           </section>
           {pkg.status === 'approved' ? (

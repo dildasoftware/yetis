@@ -9,6 +9,21 @@
 .body {
   fill: #ffffff;
 }
+.lidBody {
+  fill: var(--sun);
+}
+.lidTop {
+  fill: #ffffff;
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-dasharray: 7 5;
+}
+.lidSmile {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
 .fill {
   fill: var(--primary);
 }

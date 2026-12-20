@@ -46,7 +46,7 @@ function setup(path: string, on = true) {
 it('keeps the menu and attendance controls hidden when disabled', async () => {
   setup('/teacher', false);
   await screen.findByText(strings.mode.demo);
-  await screen.findByText(t.lessonsTitle);
+  await screen.findByRole('heading', { name: t.allLessonsTitle });
   expect(screen.queryByText(t.markAttendance)).toBeNull();
   expect(screen.queryByText(strings.nav.warmup)).toBeNull();
 });
@@ -72,7 +72,7 @@ it('hides each key until requested and resets on keyboard navigation', async () 
 });
 it('joins the catch-up reason to the question in the package row', async () => {
   setup('/teacher/dashboard');
-  const section = (await screen.findByText(d.schoolCatchup)).closest('section')!;
+  const section = (await screen.findByRole('heading', { name: d.schoolCatchup })).closest('section')!;
   expect(section).toHaveTextContent(d.reasons.stuck);
   expect(section).toHaveTextContent(board.rows[1].stuck_on_text[0]);
 });
