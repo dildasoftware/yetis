@@ -141,3 +141,48 @@ def provision_member(role: Literal["student", "parent"], student_id: str, pin: S
 def auth_provider() -> AuthProvider:
     providers = {"demo": DemoAuthProvider}
     return providers[get_settings().AUTH_PROVIDER]()
+
+
+def invite_member(role: Literal["student", "parent"], student_id: str) -> str:
+    from app import seed
+
+    roster = seed.load_class()
+    if not roster or student_id not in {student.id for student in roster.students}:
+        raise AppError("VALIDATION_ERROR", "Sınıf listesinden bir öğrenci seçin.", 422)
+    token = secrets.token_urlsafe(18)
+    with closing(get_conn()) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        member = db.execute(
+            "SELECT 1 FROM member_accounts WHERE role=? AND student_id=?", (role, student_id)
+        ).fetchone()
+        if member:
+            raise ConflictError("Bu hesap zaten kayıtlı.")
+        db.execute(
+            "INSERT OR REPLACE INTO school_invites VALUES(?,?,?,?)",
+            (_digest(token), role, student_id, int(time.time()) + 86400),
+        )
+    return token
+
+
+def activate_invite(token: SecretStr, pin: SecretStr) -> tuple[str, str]:
+    if len(pin.get_secret_value().strip()) < 6:
+        raise AppError("VALIDATION_ERROR", "PIN en az 6 karakter olmalı.", 422)
+    digest = _digest(token.get_secret_value().strip())
+    with closing(get_conn()) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        invite = db.execute(
+            "SELECT role, student_id FROM school_invites WHERE digest=? AND expires>?",
+            (digest, int(time.time())),
+        ).fetchone()
+        if not invite:
+            raise AppError("INVALID_INVITE", "Davet geçersiz veya süresi dolmuş.", 400)
+        role, student_id = invite
+        salt = secrets.token_bytes(16)
+        inserted = db.execute(
+            "INSERT OR IGNORE INTO member_accounts VALUES(?,?,?,?)",
+            (role, student_id, salt, _hash_pin(pin, salt)),
+        )
+        if not inserted.rowcount:
+            raise ConflictError("Bu hesap zaten kayıtlı.")
+        db.execute("DELETE FROM school_invites WHERE digest=?", (digest,))
+    return role, student_id

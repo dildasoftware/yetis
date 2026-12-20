@@ -72,6 +72,7 @@ function teacherNavItems(flags: Record<string, boolean>): NavItem[] {
     { to: '/teacher', label: strings.nav.today, icon: 'today', end: true },
     { to: '/teacher#lessons-title', label: strings.nav.review, icon: 'review' },
     { to: '/teacher/dashboard', label: strings.nav.dashboard, icon: 'board' },
+    { to: '/teacher/davetler', label: strings.login.inviteTitle, icon: 'ladder' },
   ];
   if (flags.warmup) {
     items.push({

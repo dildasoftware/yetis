@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
 import { SchoolGate } from './components/SchoolGate';
 import Login from './pages/Login';
+import Invitations from './pages/Invitations';
 import Dashboard from './pages/Dashboard';
 import Eval from './pages/Eval';
 import Journey from './pages/Journey';
@@ -20,6 +21,7 @@ import Warmup from './pages/Warmup';
 // Rotalar: docs/PROJE.md bölüm 12. /parent, rol geçişindeki "Veli" için (tasarım kararı 3).
 export const routes: RouteObject[] = [
   { path: '/', element: <Login /> },
+  { path: '/kayit', element: <Login /> },
   { path: '/giris/:kind', element: <Login /> },
   { path: '/tanitim', element: <Home /> },
   {
@@ -29,6 +31,7 @@ export const routes: RouteObject[] = [
         element: <AppShell />,
         children: [
           { path: '/teacher', element: <TeacherToday /> },
+          { path: '/teacher/davetler', element: <Invitations /> },
           { path: '/teacher/package/:id', element: <PackageReview /> },
           { path: '/teacher/dashboard', element: <Dashboard /> },
           { path: '/teacher/warmup/:class/:subject', element: <Warmup /> },
