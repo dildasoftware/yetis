@@ -31,6 +31,8 @@ def mount_frontend(app: FastAPI, dist: Path) -> None:
 
     if (dist / "journey").is_dir():
         app.mount("/journey", StaticFiles(directory=dist / "journey"), name="journey")
+    if (dist / "fenlab").is_dir():
+        app.mount("/fenlab", StaticFiles(directory=dist / "fenlab", html=True), name="fenlab")
 
     @app.get("/{path:path}", include_in_schema=False)
     def frontend(path: str) -> FileResponse:
