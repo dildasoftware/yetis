@@ -321,6 +321,8 @@ export const strings = {
       missedTopic: 'Bugün öğreneceğin konu',
       estimated: 'Tahmini konu',
       startLearning: 'Başla',
+      listen: 'Dinle',
+      stopReading: 'Okumayı durdur',
       learnTitle: 'Örnekle öğren',
       learnStep: (step: number, total: number) => `${step} / ${total}`,
       nextSentence: 'Sonraki adım',
