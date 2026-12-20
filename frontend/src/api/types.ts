@@ -307,3 +307,12 @@ export interface DashboardResponse {
 
 /** GET /eval/summary: ölçüm yoksa yalnız `available: false`; varsa results.json'un kendisi. */
 export type EvalSummary = { available: false } | ({ available?: true } & Record<string, unknown>);
+export interface ReturnPlanItem {
+  outcome_id: string;
+  text: string;
+  subject: Subject;
+  order: number;
+  level: 1 | 2;
+  package_id: string | null;
+  is_estimated: true;
+}

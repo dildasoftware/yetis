@@ -4,6 +4,7 @@ import { getClass, getMissed, getStudentPackages } from '../api/client';
 import type { MissedSlot, ProgressState, StudentPackageCard } from '../api/types';
 import { IconMath, IconScience } from '../components/Icons';
 import { Mascot } from '../components/Mascot';
+import { ReturnPlan } from '../components/ReturnPlan';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
 import { StateMark } from '../components/StateMark';
 import { StatusBadge } from '../components/StatusBadge';
@@ -231,6 +232,7 @@ export default function StudentPackages() {
 
       <div className={styles.layout}>
         <div className={styles.mainCol}>
+          {flags?.return_plan && <ReturnPlan student={id} />}
           {state.status === 'loading' ? <LoadingState /> : null}
           {state.status === 'error' ? <ErrorState error={state.error} onRetry={retry} /> : null}
 
@@ -298,10 +300,7 @@ export default function StudentPackages() {
           <section className={styles.fenlabCard}>
             <h2 className={styles.fenlabTitle}>{s.fenlabCtaTitle}</h2>
             <p className={styles.fenlabDesc}>{s.fenlabCtaDesc}</p>
-            <Link
-              className={styles.fenlabBtn}
-              to={`/student/${encodeURIComponent(id)}/lab`}
-            >
+            <Link className={styles.fenlabBtn} to={`/student/${encodeURIComponent(id)}/lab`}>
               {s.fenlabCtaBtn} →
             </Link>
           </section>
