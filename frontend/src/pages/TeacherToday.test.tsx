@@ -5,21 +5,24 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import school from '@contracts/class_6a.json';
 import missed from '@contracts/missed_2026-12-14.json';
 import reviewPackage from '@contracts/package_review_v1.json';
+import board from '@contracts/dashboard_2026-12-15.json';
 import {
   ApiError,
   deleteNote,
   generatePackage,
   getClass,
+  getDashboard,
   getMissed,
   postNote,
 } from '../api/client';
-import type { ClassResponse, MissedResponse, Package } from '../api/types';
+import type { ClassResponse, DashboardResponse, MissedResponse, Package } from '../api/types';
 import { strings } from '../lib/strings';
 import TeacherToday from './TeacherToday';
 
 vi.mock('../api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../api/client')>()),
   getClass: vi.fn(),
+  getDashboard: vi.fn(),
   getMissed: vi.fn(),
   postNote: vi.fn(),
   deleteNote: vi.fn(),
@@ -44,6 +47,9 @@ function renderToday() {
 describe('TeacherToday', () => {
   beforeEach(() => {
     vi.mocked(getClass).mockResolvedValue(school as ClassResponse);
+    vi.mocked(getDashboard)
+      .mockReset()
+      .mockResolvedValue(board as DashboardResponse);
     vi.mocked(deleteNote).mockReset().mockResolvedValue(undefined);
     vi.mocked(getMissed).mockReset().mockResolvedValue(structuredClone(fixture));
     vi.mocked(postNote)
@@ -149,6 +155,32 @@ describe('TeacherToday', () => {
       '/teacher/package/PKG-1',
     );
     expect(screen.getByText(strings.status.verdict.REVIEW)).toBeInTheDocument();
+    expect(screen.getByText(t.underReview).nextElementSibling).toHaveTextContent('1');
+  });
+
+  it('counts distinct students who finished every assigned package on the selected day', async () => {
+    const { rows } = board as DashboardResponse;
+    vi.mocked(getDashboard).mockResolvedValue({
+      ...(board as DashboardResponse),
+      rows: [
+        { ...rows[0], state: 'done' },
+        { ...rows[0], package_id: 'another', state: 'in_progress' },
+        { ...rows[1], state: 'done' },
+      ],
+    });
+    renderToday();
+    expect(await screen.findByText('1/2')).toBeVisible();
+    expect(getDashboard).toHaveBeenCalledWith(fixture.class_id, fixture.date);
+    expect(screen.getByText(t.underReview).nextElementSibling).toHaveTextContent('0');
+  });
+
+  it('keeps lessons available and allows retry when the progress counter fails', async () => {
+    vi.mocked(getDashboard).mockRejectedValueOnce(new Error('offline'));
+    renderToday();
+    expect(await screen.findByText(t.progressUnavailable)).toBeInTheDocument();
+    expect(screen.getByLabelText(t.noteLabel)).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: strings.states.retry }));
+    await screen.findByText('1/3');
   });
 
   it('shows the empty state when everyone came', async () => {

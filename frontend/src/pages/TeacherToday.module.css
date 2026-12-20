@@ -1,7 +1,46 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
+}
+
+.toolbar,
+.toolbar label {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.toolbar {
+  justify-content: space-between;
+  color: var(--muted);
+  font-weight: 700;
+}
+.toolbar input,
+.attendanceToggle {
+  min-height: var(--tap);
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+}
+.attendanceToggle {
+  cursor: pointer;
+  font-weight: 800;
+}
+.attendanceToggle::after {
+  content: '';
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-0.15rem) rotate(45deg);
+  margin-left: 0.6rem;
+}
+.attendanceToggle[aria-expanded='true']::after {
+  transform: rotate(225deg);
 }
 
 .hero {
@@ -25,16 +64,11 @@
   border-radius: 50%;
   background: var(--primary-tint);
 }
-.date,
 .title,
 .lead {
   position: relative;
   z-index: 1;
   margin: 0;
-}
-.date {
-  font-weight: 800;
-  color: var(--sun);
 }
 .title {
   font-size: clamp(2rem, 5vw, var(--text-3xl));
@@ -45,15 +79,40 @@
   font-size: var(--text-lg);
 }
 
-.summary {
+.hero .title {
+  margin: 0.25rem 0;
+}
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
   margin: 0;
-  padding: var(--space-4) var(--space-5);
-  border-radius: var(--radius-lg);
+}
+.metrics > div {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: center;
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+}
+.metrics > div:last-child {
   background: var(--sun);
-  color: var(--on-sun);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: var(--text-xl);
+}
+.metrics dt {
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+.metrics dd {
+  margin: 0;
+  font: 800 var(--text-2xl)/1.15 var(--font-display);
+}
+.metrics button {
+  display: block;
+  font: 700 var(--text-sm) var(--font-body);
+  min-height: var(--tap);
 }
 
 .sectionTitle {
@@ -133,7 +192,7 @@
 }
 
 .hero {
-  padding: clamp(1.25rem, 3vw, 2.5rem);
+  padding: clamp(1rem, 2.2vw, 1.8rem);
   background: radial-gradient(circle at 96% 12%, #5f55e5 0 18%, transparent 18.2%), var(--primary);
 }
 .hero::after {
@@ -166,8 +225,17 @@
   display: grid;
   align-items: start;
   gap: 1rem;
+  grid-template-areas: 'lessons' 'todos' 'week';
+}
+.lessons {
+  grid-area: lessons;
+  min-width: 0;
+}
+.todos {
+  grid-area: todos;
 }
 .week {
+  grid-area: week;
   min-width: 0;
   padding: 1.3rem;
   border-radius: var(--radius-lg);
@@ -208,8 +276,55 @@
   font-weight: 700;
 }
 @media (min-width: 1100px) {
+  .todoList li:only-child {
+    grid-column: 1/-1;
+  }
+  .todoList li:only-child .todo {
+    flex-direction: row;
+    align-items: center;
+  }
+  .hero {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+  .metrics {
+    flex: none;
+  }
   .lessonLayout {
     grid-template-columns: minmax(0, 2fr) minmax(15rem, 0.95fr);
+    grid-template-areas: 'todos todos' 'lessons week';
+  }
+}
+@media (max-width: 767px) {
+  .page,
+  .lessons {
+    gap: var(--space-2);
+  }
+  .title {
+    font-size: clamp(1.45rem, 6vw, 2rem);
+  }
+  .lead {
+    font-size: var(--text-md);
+  }
+  .metrics > div {
+    padding: 0.35rem 0.7rem;
+  }
+  .metrics dd {
+    font-size: var(--text-xl);
+  }
+  .toolbar label {
+    flex-direction: column;
+    gap: 0;
+    font-size: var(--text-sm);
+  }
+  .toolbar {
+    align-items: flex-end;
+  }
+  .sectionTitle {
+    margin-bottom: 0;
+    font-size: var(--text-lg);
   }
 }
 @media (prefers-reduced-motion: reduce) {

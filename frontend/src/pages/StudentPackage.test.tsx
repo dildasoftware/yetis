@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -58,6 +58,7 @@ describe('student path', () => {
     await mockRequest('POST', '/packages/generate', {});
     renderAt('/student/S6A-01');
     expect(await screen.findByText(strings.pages.studentPackages.empty)).toBeVisible();
+    expect(screen.queryByRole('region', { name: strings.pages.studentPackages.boxes })).toBeNull();
   });
 
   it('does not open a package missing from the student list', async () => {
@@ -69,6 +70,10 @@ describe('student path', () => {
   it('lists the waiting lesson with its topic and a start link', async () => {
     renderAt('/student/S6A-01');
     expect(await screen.findByRole('heading', { name: 'Bölünebilme kuralları' })).toBeVisible();
+    const boxes = screen.getByRole('region', { name: strings.pages.studentPackages.boxes });
+    expect(within(boxes).getAllByRole('listitem')).toHaveLength(1);
+    expect(boxes).toHaveTextContent(strings.status.progress.not_started);
+    expect(boxes).toHaveTextContent(strings.journey.completed(0, 1));
     expect(screen.getByRole('link', { name: strings.pages.studentPackages.start })).toHaveAttribute(
       'href',
       `/student/S6A-01/package/${PACKAGE}`,
