@@ -33,6 +33,30 @@ export const strings = {
   },
   login: {
     choose: 'Yetiş’e giriş',
+    register: 'Kayıt ol',
+    registerHelp:
+      'Öğretmeninden aldığın tek kullanımlık davet koduyla öğrenci veya veli hesabını aç.',
+    inviteLabel: 'Davet kodu',
+    newPin: 'Yeni Yetiş PIN’i',
+    pinHint: 'En az 6 karakter kullan.',
+    pinRepeat: 'PIN’i tekrar gir',
+    mismatch: 'İki PIN aynı olmalı.',
+    activated: 'Hesabın hazır',
+    enterAccount: 'Hesabımla giriş yap',
+    portals: 'Bu bağlantılar resmî siteleri yeni sekmede açar.',
+    inviteTitle: 'Hesap davetleri',
+    inviteHelp:
+      'Öğrenciyi ve açılacak hesabı seç. Davet kodunu yalnızca ilgili öğrenci veya veliyle paylaş.',
+    inviteRole: 'Açılacak hesap',
+    inviteStudent: 'Öğrenci',
+    inviteParent: 'Veli',
+    issue: 'Davet oluştur',
+    issued: 'Davet 24 saat geçerli ve bir kez kullanılabilir.',
+    teacherHelp:
+      'Öğretmen PIN’ini okul yöneticin verir. Ders paketi üretirken sorulan canlı PIN ayrı bir ayardır.',
+    memberHelp:
+      'Öğrenci kodunu okulundan al. Yetiş PIN’in, kayıt sırasında bu hesap için belirlediğin PIN’dir.',
+    officialSites: ['EBA', 'e-Okul', 'MEB'],
     lead: 'Devam etmek için hesabını seç.',
     headline: 'Kaçırdığın ders seni bekliyor.',
     accent: 'Birlikte yetişelim.',
