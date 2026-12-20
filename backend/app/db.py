@@ -33,6 +33,11 @@ CREATE TABLE IF NOT EXISTS progress (
     opened_at TEXT, updated_at TEXT,
     PRIMARY KEY (student_id, package_id)
 );
+CREATE TABLE IF NOT EXISTS progress_receipts (
+    student_id TEXT NOT NULL, submission_id TEXT NOT NULL,
+    request TEXT NOT NULL, response TEXT NOT NULL,
+    PRIMARY KEY(student_id, submission_id)
+);
 CREATE TABLE IF NOT EXISTS attendance_manual (
     date TEXT, slot_id TEXT, student_id TEXT, source TEXT,
     PRIMARY KEY (date, slot_id, student_id)

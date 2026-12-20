@@ -228,6 +228,7 @@ export interface StudentPackageCard {
 }
 
 export interface ProgressRequest {
+  submission_id?: string;
   student_id: string;
   package_id: string;
   question_id: string;

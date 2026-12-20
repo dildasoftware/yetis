@@ -4,6 +4,14 @@
 // Kısa, etken cümleler kur. Düğmelerde ve başlıklarda cümle düzeninde büyük harf kullan.
 
 export const strings = {
+  offline: {
+    ready: 'Bu paket çevrimdışı kullanıma hazır.',
+    offline: 'Çevrimdışı, ilerlemen internet gelince gönderilecek.',
+    pending: 'Kaydedilen yanıtların gönderilmeyi bekliyor.',
+    checking: 'Bir yanıtın teslimi doğrulanamadı. İlerlemeni öğretmeninle kontrol et.',
+    unavailable: 'Bu cihazda çevrimdışı kopya hazırlanamadı. Paketi internetle kullanabilirsin.',
+  },
+
   returnPlan: {
     title: 'Dönüş planım',
     teacherTitle: 'Öğrenci dönüş planı',

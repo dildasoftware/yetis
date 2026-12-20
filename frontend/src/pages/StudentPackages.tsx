@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
-import { getClass, getMissed, getStudentPackages } from '../api/client';
+import { getClass, getMissed } from '../api/client';
 import type { MissedSlot, ProgressState, StudentPackageCard } from '../api/types';
 import { IconMath, IconScience } from '../components/Icons';
+import { studentCards } from '../lib/studentCards';
 import { Mascot } from '../components/Mascot';
 import { ReturnPlan } from '../components/ReturnPlan';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
@@ -43,7 +44,7 @@ function firstName(displayName: string | undefined): string | null {
 
 async function loadStudentHub(studentId: string) {
   const [cards, school, missed] = await Promise.all([
-    getStudentPackages(studentId),
+    studentCards(studentId),
     getClass(DEMO_CLASS_ID).catch(() => null),
     getMissed(DEMO_CLASS_ID, DEMO_DATE).catch(() => null),
   ]);

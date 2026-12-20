@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
-import { ApiError, getPackage, getStudentPackages, postProgress } from '../api/client';
+import { ApiError, getPackage } from '../api/client';
+import { answerLesson, forgetLesson, networkFailure, savedLesson } from '../lib/offlineQueue';
+import { studentCards } from '../lib/studentCards';
+import { OfflineLessonStatus } from '../components/OfflineLessonStatus';
 import type { Package, StudentPackageCard } from '../api/types';
 import { Mascot } from '../components/Mascot';
 import { LearnMoreSection } from '../components/LearnMoreSection';
@@ -100,7 +103,7 @@ function PracticeStep(props: {
   const question = pkg.questions[position];
   const total = pkg.questions.length;
   const answer = (choiceIndex: number) =>
-    postProgress({
+    answerLesson({
       student_id: studentId,
       package_id: pkg.id,
       question_id: question.id,
@@ -179,6 +182,14 @@ function PackageFlow({
   return (
     <div className={styles.page}>
       <StepProgress current={step} />
+      {card && (
+        <OfflineLessonStatus
+          student={studentId}
+          pkg={pkg}
+          card={card}
+          enabled={features?.offline}
+        />
+      )}
       {step === STEP.missed ? (
         <MissedStep pkg={pkg} card={card} onNext={() => setStep(STEP.learn)} />
       ) : null}
@@ -203,11 +214,20 @@ function PackageFlow({
 }
 
 async function loadPackage(studentId: string, packageId: string) {
-  const cards = await getStudentPackages(studentId);
+  const cards = await studentCards(studentId);
   const card = cards.find((item) => item.package_id === packageId);
   if (!card) throw new ApiError('NOT_FOUND', 'Package not listed for student', 404);
-  const pkg = await getPackage(packageId);
+  const pkg = await getPackage(packageId).catch(async (error) => {
+    if (networkFailure(error)) {
+      const saved = await savedLesson(studentId, packageId);
+      if (saved) return saved.pkg;
+    }
+    if (error instanceof ApiError && [401, 403, 404].includes(error.status))
+      await forgetLesson(studentId, packageId);
+    throw error;
+  });
   if (pkg.id !== packageId || pkg.status !== 'approved') {
+    await forgetLesson(studentId, packageId);
     throw new ApiError('NOT_FOUND', 'Approved package not found', 404);
   }
   return { pkg, card };
