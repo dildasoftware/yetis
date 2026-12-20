@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { askScienceChatbot } from '../api/client';
 import type { ChatSource } from '../api/types';
 import { strings } from '../lib/strings';
@@ -18,11 +19,11 @@ interface DisplayMessage {
 interface ScienceChatbotProps {
   /** Öğretmen görünümünde mobilde alt gezinti çubuğunun üstünde konumlandırır. */
   hasBottomNav?: boolean;
-  inline?: boolean;
+  slot?: HTMLElement | null;
 }
 
 /** "Bilge Kaplumbağa" maskotu ve Fen Bilimleri RAG sohbet penceresi. */
-export function ScienceChatbot({ hasBottomNav = false, inline = false }: ScienceChatbotProps) {
+export function ScienceChatbot({ hasBottomNav = false, slot = null }: ScienceChatbotProps) {
   const [open, setOpen] = useState(false);
   const [showBubble, setShowBubble] = useState(true);
   const [input, setInput] = useState('');
@@ -32,17 +33,22 @@ export function ScienceChatbot({ hasBottomNav = false, inline = false }: Science
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
+  const restoreFocus = useRef(false);
   const inputId = useId();
   const titleId = useId();
+  const panelId = useId();
   const nextId = useRef(1);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      if (restoreFocus.current) launcherRef.current?.focus();
+      restoreFocus.current = false;
+      return;
+    }
     inputRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setOpen(false);
-        launcherRef.current?.focus();
+        closeChat();
       }
     };
     document.addEventListener('keydown', onKeyDown);
@@ -91,16 +97,19 @@ export function ScienceChatbot({ hasBottomNav = false, inline = false }: Science
     setOpen(true);
   }
 
+  function closeChat() {
+    restoreFocus.current = true;
+    setOpen(false);
+  }
+
   return (
-    <div
-      className={`${styles.root} ${hasBottomNav ? styles.aboveNav : ''} ${inline ? styles.inline : ''}`}
-    >
+    <div className={`${styles.root} ${hasBottomNav ? styles.aboveNav : ''}`}>
       {open ? (
-        <section className={styles.panel} role="dialog" aria-labelledby={titleId}>
+        <section id={panelId} className={styles.panel} role="dialog" aria-labelledby={titleId}>
           <header className={styles.header}>
             <div className={styles.headerIdentity}>
               <span className={styles.headerAvatar}>
-                <Mascot size={36} variant="turtle" />
+                <Mascot size={36} variant="turtle" expressive />
               </span>
               <div>
                 <p id={titleId} className={styles.title}>
@@ -113,10 +122,7 @@ export function ScienceChatbot({ hasBottomNav = false, inline = false }: Science
               type="button"
               className={styles.closeBtn}
               aria-label={c.closeLabel}
-              onClick={() => {
-                setOpen(false);
-                launcherRef.current?.focus();
-              }}
+              onClick={closeChat}
             >
               <IconClose size={18} />
             </button>
@@ -212,7 +218,29 @@ export function ScienceChatbot({ hasBottomNav = false, inline = false }: Science
         </section>
       ) : null}
 
-      {!open ? (
+      {slot ? (
+        createPortal(
+          <button
+            ref={launcherRef}
+            type="button"
+            className={styles.heroLauncher}
+            aria-label={`${c.askBilge} · ${c.openLabel}`}
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            aria-controls={open ? panelId : undefined}
+            onClick={open ? closeChat : openChat}
+          >
+            <span className={styles.portrait}>
+              <Mascot size={72} variant="turtle" expressive />
+            </span>
+            <span className={styles.askLabel}>
+              {c.askBilge}
+              <span aria-hidden="true">↗</span>
+            </span>
+          </button>,
+          slot,
+        )
+      ) : !open ? (
         <div className={styles.launcherWrap}>
           {showBubble ? (
             <div className={styles.bubbleWrap}>
@@ -238,7 +266,7 @@ export function ScienceChatbot({ hasBottomNav = false, inline = false }: Science
             aria-expanded={open}
             onClick={openChat}
           >
-            <Mascot size={62} variant="turtle" />
+            <Mascot size={62} variant="turtle" expressive />
           </button>
         </div>
       ) : null}

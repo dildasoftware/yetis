@@ -928,6 +928,7 @@ export const strings = {
   },
   subjects: { MATH: 'Matematik', SCI: 'Fen Bilimleri' },
   chatbot: {
+    askBilge: 'Bilge’ye sor',
     bubblePrompt: 'Bir sorun var mı?',
     openLabel: 'Fen Bilimleri sohbet asistanı Bilge Kaplumbağa’yı aç',
     closeBubbleLabel: 'Mesaj balonunu gizle',

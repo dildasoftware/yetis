@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
 import { getClass, getMissed } from '../api/client';
 import type { MissedSlot, ProgressState, StudentPackageCard } from '../api/types';
 import { IconLab, IconMath, IconScience, IconVideo } from '../components/Icons';
 import { studentCards } from '../lib/studentCards';
-import { Mascot } from '../components/Mascot';
+import { ChatLauncherSlot } from '../components/ChatLauncherSlot';
 import { ReturnPlan } from '../components/ReturnPlan';
 import { SkillIslandFrame } from '../components/SkillIslandFrame';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
@@ -208,6 +208,7 @@ function LessonBoxes({ cards }: { cards: StudentPackageCard[] }) {
 }
 
 export default function StudentPackages() {
+  const chatSlotRef = useContext(ChatLauncherSlot);
   const flags = useOutletContext<Record<string, boolean>>();
   const { id = '' } = useParams();
   const [filter, setFilter] = useState<FilterKey>('all');
@@ -244,9 +245,7 @@ export default function StudentPackages() {
               : s.lead}
           </p>
         </div>
-        <div className={styles.mascotWrap}>
-          <Mascot size={92} variant="turtle" />
-        </div>
+        <div ref={chatSlotRef} className={styles.mascotWrap} />
       </header>
 
       {state.status === 'ready' && totalMissed > 0 ? (
