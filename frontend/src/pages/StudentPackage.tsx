@@ -16,6 +16,7 @@ import { useApi } from '../hooks/useApi';
 import { linksForOutcome } from '../lib/curriculum';
 import { strings } from '../lib/strings';
 import { readPosition, writePosition } from '../lib/readingPosition';
+import { readingSections } from '../lib/guidedReading';
 import styles from './StudentPackage.module.css';
 
 const s = strings.pages.studentPackage;
@@ -69,7 +70,9 @@ function LearnStep({
   positionKey: string;
 }) {
   const features = useOutletContext<Record<string, boolean>>();
-  const sentences = splitSentences(summary);
+  const sections = readingSections(summary);
+  const sentences = splitSentences(sections.normal || sections.easy || sections.example);
+  const [focus, setFocus] = useState(false);
   const [shown, setShown] = useState(() =>
     Math.max(1, Math.min(sentences.length, readPosition(positionKey))),
   );
@@ -78,17 +81,45 @@ function LearnStep({
   return (
     <section className={styles.panel}>
       <StepHeading>{s.learnTitle}</StepHeading>
-      {features?.tts && <ReadAloudButton text={summary} className={styles.secondary} />}
+      {features?.tts && (
+        <ReadAloudButton
+          text={focus ? (sentences[shown - 1] ?? '') : sentences.slice(0, shown).join(' ')}
+          className={styles.secondary}
+        />
+      )}
+      <button
+        type="button"
+        className={styles.secondary}
+        aria-pressed={focus}
+        onClick={() => setFocus(!focus)}
+      >
+        {focus ? strings.guided.all : strings.guided.focus}
+      </button>
       <ol className={styles.sentences} aria-live="polite">
-        {sentences.slice(0, shown).map((sentence, index) => (
-          <li key={index} className={styles.sentence}>
-            <span className={styles.sentenceNumber} aria-hidden="true">
-              {index + 1}
-            </span>
-            <span>{sentence}</span>
-          </li>
-        ))}
+        {sentences.slice(0, shown).map(
+          (sentence, index) =>
+            (!focus || index === shown - 1) && (
+              <li key={index} className={styles.sentence}>
+                <span className={styles.sentenceNumber} aria-hidden="true">
+                  {index + 1}
+                </span>
+                <span>{sentence}</span>
+              </li>
+            ),
+        )}
       </ol>
+      {(['easy', 'example'] as const).map(
+        (kind) =>
+          sections[kind] && (
+            <details key={kind}>
+              <summary>{strings.guided[kind]}</summary>
+              <p>{sections[kind]}</p>
+              {features?.tts && (
+                <ReadAloudButton text={sections[kind]} className={styles.secondary} />
+              )}
+            </details>
+          ),
+      )}
       <p className={styles.muted}>{s.learnStep(shown, sentences.length)}</p>
       {last ? (
         <button type="button" className={styles.primary} onClick={onNext}>

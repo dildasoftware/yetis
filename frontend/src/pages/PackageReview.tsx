@@ -28,6 +28,7 @@ import {
   type FindingRef,
 } from '../lib/findings';
 import { strings } from '../lib/strings';
+import { addReadingHeadings } from '../lib/guidedReading';
 import styles from './PackageReview.module.css';
 
 const r = strings.pages.packageReview;
@@ -268,6 +269,18 @@ function PackageEditor({ draft, select, busy, onChange, onSave, onCancel }: Edit
           onChange={(event) => onChange({ ...draft, summary: event.target.value })}
         />
       </label>
+      <button
+        type="button"
+        className={styles.secondary}
+        disabled={addReadingHeadings(draft.summary) === draft.summary}
+        onClick={() => {
+          onChange({ ...draft, summary: addReadingHeadings(draft.summary) });
+          summaryRef.current?.focus();
+        }}
+      >
+        {strings.guided.add}
+      </button>
+      <small>{strings.guided.instructions}</small>
       {draft.questions.map((question, index) => (
         <QuestionEditor
           key={question.id}
