@@ -4,6 +4,7 @@ import { mockRequest } from './mocks';
 import type {
   Attendance,
   Question,
+  ReturnPlanItem,
   ApproveRequest,
   ClassResponse,
   ContentLink,
@@ -49,7 +50,9 @@ export async function request<T>(method: Method, path: string, body?: unknown): 
   const headers: Record<string, string> = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const protectedRequest =
-    (method === 'POST' && path.split('?')[0] === '/packages/generate') ||
+    (method === 'POST' &&
+      (path.split('?')[0] === '/packages/generate' ||
+        /^\/students\/[^/?]+\/return-plan\/packages\/[^/?]+\?/.test(path))) ||
     (method === 'PUT' && /^\/packages\/[^/?]+$/.test(path));
   if (protectedRequest) {
     const pin = readLivePin();
@@ -92,8 +95,33 @@ export const postNote = (note: NoteRequest) => request<LessonNote>('POST', '/not
 export const deleteNote = (slotId: string, date: string) =>
   request<void>('DELETE', `/notes?slot_id=${q(slotId)}&date=${q(date)}`);
 
-export const generatePackage = (body: GenerateRequest, regenerate = false) =>
-  request<Package>('POST', `/packages/generate${regenerate ? '?regenerate=true' : ''}`, body);
+export const generatePackage = (
+  body: GenerateRequest,
+  regenerate = false,
+  returnPackageId?: string,
+) =>
+  request<Package>(
+    'POST',
+    `/packages/generate${regenerate ? '?regenerate=true' : ''}${regenerate && returnPackageId ? '&return_package_id=' + q(returnPackageId) : ''}`,
+    body,
+  );
+
+export const getReturnPlan = (student: string, start: string, end: string) =>
+  request<ReturnPlanItem[]>(
+    'GET',
+    `/students/${q(student)}/return-plan?from=${q(start)}&to=${q(end)}`,
+  );
+
+export const prepareReturnPackage = (
+  student: string,
+  outcome: string,
+  start: string,
+  end: string,
+) =>
+  request<{ package_id: string }>(
+    'POST',
+    `/students/${q(student)}/return-plan/packages/${q(outcome)}?from=${q(start)}&to=${q(end)}`,
+  );
 
 export const getPackage = (id: string) => request<Package>('GET', `/packages/${q(id)}`);
 

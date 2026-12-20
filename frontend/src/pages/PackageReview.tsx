@@ -78,7 +78,9 @@ function ReviewHeader({ pkg, findingCount }: { pkg: Package; findingCount: numbe
       <header className={styles.banner} data-tone={bannerTone}>
         <div className={styles.bannerCopy}>
           <p className={styles.bannerMeta}>
-            <span>{strings.subjects[pkg.subject]} · {pkg.date} · </span>
+            <span>
+              {strings.subjects[pkg.subject]} · {pkg.date} ·{' '}
+            </span>
             <span>{r.version(pkg.version)}</span>
             {pkg.quality ? (
               <>
@@ -178,9 +180,7 @@ function QuestionCardView({ pkg, findings, anchors, index }: ViewProps & { index
               </span>
               <span className={styles.choiceText}>{text(`q${index}c${c}`, choice)}</span>
               {isKey ? (
-                <span className={styles.keyTag}>
-                  {answerBad ? r.keyWrong : `✓ ${r.answerKey}`}
-                </span>
+                <span className={styles.keyTag}>{answerBad ? r.keyWrong : `✓ ${r.answerKey}`}</span>
               ) : null}
             </li>
           );
@@ -307,7 +307,9 @@ function Decision({ pkg, busy, onApprove, onReject, onRegenerate }: DecisionProp
         </button>
       ) : null}
       <details className={styles.moreActions}>
-        <summary>{r.reject} / {r.regenerate}</summary>
+        <summary>
+          {r.reject} / {r.regenerate}
+        </summary>
         <div className={styles.moreBody}>
           <button type="button" className={styles.secondary} disabled={busy} onClick={onRegenerate}>
             {busy ? r.regenerating : r.regenerate}
@@ -412,7 +414,14 @@ function useReview(initial: Package) {
         approvePackage(pkg.id, { acknowledged_warnings: pkg.quality?.verdict === 'REVIEW' }),
       ),
     reject: (reason: string) => run(() => rejectPackage(pkg.id, reason)),
-    regenerate: () => run(() => generatePackage({ slot_id: pkg.slot_id, date: pkg.date }, true)),
+    regenerate: () =>
+      run(() =>
+        generatePackage(
+          { slot_id: pkg.slot_id, date: pkg.date },
+          true,
+          pkg.id.startsWith('RP-') ? pkg.id : undefined,
+        ),
+      ),
   };
 }
 

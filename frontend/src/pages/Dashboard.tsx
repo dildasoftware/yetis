@@ -9,6 +9,7 @@ import type {
   Student,
 } from '../api/types';
 import { ParentMessagePreview } from '../components/ParentMessagePreview';
+import { ReturnPlan } from '../components/ReturnPlan';
 import { StateMark } from '../components/StateMark';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
 import { StatusBadge } from '../components/StatusBadge';
@@ -312,6 +313,8 @@ function FamilyPreview({ row }: { row: DashboardRow }) {
 }
 
 function Board({ data, students }: { data: DashboardResponse; students: Student[] }) {
+  const flags = useOutletContext<Record<string, boolean>>();
+  const [planStudent, selectStudent] = useState('');
   return (
     <>
       <Counts counts={data.counts} guidance={data.guidance_alerts.length} />
@@ -325,6 +328,26 @@ function Board({ data, students }: { data: DashboardResponse; students: Student[
           </section>
           <Guidance alerts={data.guidance_alerts} students={students} />
           <Catchup data={data} students={students} />
+          {flags?.return_plan && (
+            <>
+              <label>
+                {strings.returnPlan.teacherTitle}{' '}
+                <select
+                  aria-label={strings.returnPlan.selectStudent}
+                  value={planStudent}
+                  onChange={(e) => selectStudent(e.target.value)}
+                >
+                  <option value="">{strings.returnPlan.selectStudent}</option>
+                  {students.map((st) => (
+                    <option key={st.id} value={st.id}>
+                      {st.display_name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {planStudent && <ReturnPlan student={planStudent} teacher endDate={data.date} />}
+            </>
+          )}
         </div>
         <aside className={styles.side}>
           {data.rows[0] && <FamilyPreview row={data.rows[0]} />}

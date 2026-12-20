@@ -4,6 +4,25 @@
 // Kısa, etken cümleler kur. Düğmelerde ve başlıklarda cümle düzeninde büyük harf kullan.
 
 export const strings = {
+  returnPlan: {
+    title: 'Dönüş planım',
+    teacherTitle: 'Öğrenci dönüş planı',
+    selectStudent: 'Öğrenci seç',
+    lead: 'Kaçırılan dersler için haftalık plana göre önerilen çalışma sırası.',
+    from: 'Başlangıç tarihi',
+    to: 'Bitiş tarihi',
+    apply: 'Planı göster',
+    invalid: 'Başlangıç tarihi bitiş tarihinden sonra olamaz.',
+    empty: 'Bu aralıkta haftalık planla eşleşen bir ders bulunamadı.',
+    estimated: 'Tahmini konu',
+    school: 'Okulda öğretmeninle',
+    waiting: 'Öğretmen onayından sonra açılır',
+    open: 'Paketi aç',
+    prepare: 'Hazırla ve incele',
+    preparing: 'Hazırlanıyor…',
+    review: 'Paketi incele',
+    prepareError: 'Paket hazırlanamadı. Tekrar deneyebilirsin.',
+  },
   login: {
     choose: 'Yetiş’e giriş',
     lead: 'Devam etmek için hesabını seç.',
