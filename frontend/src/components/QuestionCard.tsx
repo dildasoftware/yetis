@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { ApiError } from '../api/client';
 import type { ProgressResponse, Question } from '../api/types';
 import { strings } from '../lib/strings';
+import { ReadAloudButton } from './ReadAloudButton';
 import { ErrorState } from './StateViews';
 import styles from './QuestionCard.module.css';
 
@@ -14,6 +15,7 @@ interface QuestionCardProps {
   total: number;
   last?: boolean;
   initialHint?: string | null;
+  listen?: boolean;
   /** Seçimi sunucuya gönderir; doğru/yanlış kararını sunucu verir, istemci vermez. */
   onAnswer: (choiceIndex: number) => Promise<ProgressResponse>;
   onNext: () => void;
@@ -85,6 +87,7 @@ export function QuestionCard({
   total,
   last = number === total,
   initialHint = null,
+  listen = false,
   onAnswer,
   onNext,
 }: QuestionCardProps) {
@@ -122,6 +125,16 @@ export function QuestionCard({
       <h2 id={headingId} className={styles.question}>
         {question.text}
       </h2>
+      {listen && (
+        <ReadAloudButton
+          className={styles.secondary}
+          text={[
+            question.text,
+            ...question.choices.map((choice, i) => LETTERS[i] + '. ' + choice),
+            ...(hint && !solved ? [s.hintTitle, hint] : []),
+          ].join(' ')}
+        />
+      )}
       <ul className={styles.options} aria-label={s.choicesLabel}>
         {question.choices.map((label, index) => (
           <Option
