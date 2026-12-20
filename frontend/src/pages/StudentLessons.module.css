@@ -581,6 +581,11 @@
   color: var(--subject-sci-ink);
 }
 
+.microTag[data-kind='matlab'] {
+  background: var(--subject-math-soft);
+  color: var(--subject-math);
+}
+
 /* Sağ konu stüdyosu */
 .detailCol {
   min-width: 0;

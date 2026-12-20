@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Geometrik Nicelikler Laboratuvarı | 6. Sınıf Matematik</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-paper: #f8fafc;
+      --grid-line: #e2e8f0;
+      --ink-dark: #0f172a;
+      --ink-muted: #64748b;
+      --accent-blue: #2563eb;
+      --accent-green: #059669;
+      --accent-amber: #d97706;
+      --accent-red: #dc2626;
+    }
+
+    html, body {
+      height: 100vh;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-paper);
+      color: var(--ink-dark);
+      background-image:
+        linear-gradient(to right, rgba(226, 232, 240, 0.7) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(226, 232, 240, 0.7) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Özel GeoGebra/Desmos tarzı slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 4px;
+      background: #cbd5e1;
+      border-radius: 2px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -6px;
+      background-color: #2563eb;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Ekran geçiş animasyonu */
+    .slide-screen {
+      display: none;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      animation: slideFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide-screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+    @keyframes slideFadeIn {
+      from { opacity: 0; transform: translateX(14px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .lab-canvas-bg {
+      background-color: #ffffff;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    .step-active {
+      background-color: #eff6ff !important;
+      border-color: #2563eb !important;
+      color: #1d4ed8 !important;
+    }
+    .step-target {
+      background-color: #ecfdf5 !important;
+      border-color: #059669 !important;
+      color: #047857 !important;
+    }
+  </style>
+</head>
+<body class="h-screen w-full overflow-hidden flex flex-col">
+
+  <!-- ÜST İNCE BAŞLIK VE ADIM ÇUBUĞU -->
+  <header class="shrink-0 bg-white/95 backdrop-blur border-b border-slate-300 z-20">
+    <div class="max-w-7xl mx-auto px-4 h-12 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-7 h-7 rounded bg-slate-900 text-white flex items-center justify-center font-mono-tech font-semibold text-xs shrink-0">
+          G4
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm font-semibold tracking-tight text-slate-900 truncate leading-tight">
+            Geometrik Nicelikler Laboratuvarı
+          </h1>
+          <p class="text-[10px] text-slate-500 truncate hidden sm:block">6. Sınıf Matematik · Türkiye Yüzyılı Maarif Modeli</p>
+        </div>
+      </div>
+
+      <!-- Adım Sekmeleri -->
+      <nav class="hidden md:flex items-center gap-1" aria-label="Modül Adımları">
+        <button data-slide="0" class="step-tab px-2.5 py-1 text-[11px] font-medium rounded border border-blue-600 bg-blue-50 text-blue-700 transition-colors">1. Birimler</button>
+        <button data-slide="1" class="step-tab px-2.5 py-1 text-[11px] font-medium rounded border border-transparent text-slate-600 hover:bg-slate-100 transition-colors">2. Paralelkenar</button>
+        <button data-slide="2" class="step-tab px-2.5 py-1 text-[11px] font-medium rounded border border-transparent text-slate-600 hover:bg-slate-100 transition-colors">3. Üçgen</button>
+        <button data-slide="3" class="step-tab px-2.5 py-1 text-[11px] font-medium rounded border border-transparent text-slate-600 hover:bg-slate-100 transition-colors">4. Pi Sayısı</button>
+        <button data-slide="4" class="step-tab px-2.5 py-1 text-[11px] font-medium rounded border border-transparent text-slate-600 hover:bg-slate-100 transition-colors">5. Merkez Açı</button>
+        <button data-slide="5" class="step-tab px-2.5 py-1 text-[11px] font-medium rounded border border-transparent text-slate-600 hover:bg-slate-100 transition-colors">6. Final Testi</button>
+      </nav>
+
+      <!-- Sağ İlerleme Göstergesi -->
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="topStepText" class="text-[11px] font-mono-tech font-semibold text-slate-700">1 / 6</span>
+        <div class="w-16 sm:w-20 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+          <div id="topProgressBar" class="h-full bg-blue-600 transition-all duration-300" style="width: 16.66%;"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ORTA TAM EKRAN İÇERİK ALANI (AŞAĞI KAYDIRMASIZ) -->
+  <main class="flex-1 min-h-0 w-full max-w-7xl mx-auto px-4 py-3 overflow-hidden">
+
+    <!-- ==================== EKRAN 1: BİRİMLER (MAT.6.4.1) ==================== -->
+    <section id="slide-0" class="slide-screen active gap-2.5">
+      <div class="shrink-0 flex items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-mono-tech uppercase tracking-wider text-blue-700 font-semibold">Modül 1 · MAT.6.4.1</span>
+          <h2 class="text-base sm:text-lg font-semibold text-slate-900 leading-tight">Uzunluk ve Alan Birimleri</h2>
+        </div>
+        <span class="text-[11px] font-mono-tech text-slate-500 hidden sm:inline">Her basamak: ×100 / ÷100</span>
+      </div>
+
+      <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <!-- Sol Panel: 1m² -> 100 dm² -->
+        <div class="bg-white border border-slate-300 rounded-md flex flex-col min-h-0 overflow-hidden">
+          <div class="shrink-0 px-3 py-2 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-800">1 m² → 100 dm² Bölünme Simülasyonu</span>
+            <span class="text-[11px] font-mono-tech text-blue-700 font-semibold" id="gridReadout">1 × 1 = 1 kare</span>
+          </div>
+          <div class="flex-1 min-h-0 lab-canvas-bg p-3 flex flex-col items-center justify-center gap-2 overflow-hidden">
+            <svg id="unitGridSvg" viewBox="0 0 280 265" class="w-full max-w-[240px] max-h-[68%] h-auto overflow-visible"></svg>
+            <div class="w-full max-w-[300px] space-y-1.5">
+              <div class="flex justify-between text-[11px] font-mono-tech text-slate-600">
+                <span>Bölünme (n × n)</span>
+                <span id="gridSliderVal">1 × 1 (1 m²)</span>
+              </div>
+              <input id="gridSlider" type="range" min="1" max="10" value="1" class="w-full">
+              <div class="flex gap-2">
+                <button id="btnGrid1" class="flex-1 text-[11px] py-1 rounded border border-slate-300 bg-white hover:bg-slate-50 font-medium">1 m²</button>
+                <button id="btnGrid10" class="flex-1 text-[11px] py-1 rounded border border-blue-600 bg-blue-600 text-white hover:bg-blue-700 font-medium">100 dm²'ye Böl</button>
+              </div>
+            </div>
+          </div>
+          <div class="shrink-0 px-3 py-1.5 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-600">
+            Neden 10 değil 100? Hem en hem boy 10'a bölündüğü için <strong>10 × 10 = 100</strong> kare oluşur.
+          </div>
+        </div>
+
+        <!-- Sağ Panel: Birim Merdiveni + Bilgi Notu -->
+        <div class="bg-white border border-slate-300 rounded-md flex flex-col min-h-0 overflow-hidden">
+          <div class="shrink-0 px-3 py-2 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-800">Etkileşimli Birim Merdiveni</span>
+            <span class="text-[11px] font-mono-tech text-slate-500">km² – m² – dm² – cm² – mm²</span>
+          </div>
+          <div class="flex-1 min-h-0 p-3 flex flex-col justify-between gap-2 overflow-y-auto">
+            <div class="grid grid-cols-3 gap-2 shrink-0">
+              <div>
+                <label class="block text-[10px] text-slate-500 mb-0.5">Değer</label>
+                <input id="convValue" type="number" step="any" value="2.5" class="w-full px-2 py-1 text-xs font-mono-tech border border-slate-300 rounded focus:outline-none focus:border-blue-600">
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-500 mb-0.5">Başlangıç</label>
+                <select id="convFrom" class="w-full px-2 py-1 text-xs font-mono-tech border border-slate-300 rounded bg-white">
+                  <option value="0">km²</option>
+                  <option value="1" selected>m²</option>
+                  <option value="2">dm²</option>
+                  <option value="3">cm²</option>
+                  <option value="4">mm²</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-500 mb-0.5">Hedef</label>
+                <select id="convTo" class="w-full px-2 py-1 text-xs font-mono-tech border border-slate-300 rounded bg-white">
+                  <option value="0">km²</option>
+                  <option value="1">m²</option>
+                  <option value="2">dm²</option>
+                  <option value="3" selected>cm²</option>
+                  <option value="4">mm²</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="ladderSteps" class="flex flex-col gap-1 shrink-0"></div>
+
+            <div class="bg-slate-900 text-slate-100 rounded p-2.5 font-mono-tech text-xs shrink-0">
+              <div id="convResultText" class="text-emerald-400 font-semibold">2,5 m² = 25.000 cm²</div>
+              <div id="convStepsTrace" class="text-slate-300 text-[10px] mt-0.5 leading-snug"></div>
+            </div>
+
+            <div class="border-l-4 border-l-blue-600 bg-blue-50/60 border border-slate-200 rounded-r p-2 text-[11px] text-slate-700 leading-snug shrink-0">
+              <strong>Bilgi Notu:</strong> Alanda aşağı inerken her basamakta <strong>×100</strong> (2 sıfır ekle), yukarı çıkarken <strong>÷100</strong> (2 sıfır sil).
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== EKRAN 2: PARALELKENAR (MAT.6.4.2) ==================== -->
+    <section id="slide-1" class="slide-screen gap-2.5">
+      <div class="shrink-0 flex items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-mono-tech uppercase tracking-wider text-blue-700 font-semibold">Modül 2A · MAT.6.4.2</span>
+          <h2 class="text-base sm:text-lg font-semibold text-slate-900 leading-tight">Paralelkenarın Alanı — Kes-Taşı Simülatörü</h2>
+        </div>
+        <div class="font-mono-tech text-xs text-slate-700 bg-white border border-slate-300 rounded px-2.5 py-1">
+          a=<span id="pBaseVal" class="text-blue-700 font-semibold">8</span> ·
+          h=<span id="pHeightVal" class="text-red-600 font-semibold">5</span> ·
+          A=<span id="pAreaVal" class="text-emerald-700 font-semibold">40</span> br²
+        </div>
+      </div>
+
+      <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <!-- Sol/Orta: SVG Simülatör -->
+        <div class="lg:col-span-2 bg-white border border-slate-300 rounded-md flex flex-col min-h-0 overflow-hidden">
+          <div class="shrink-0 px-3 py-2 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-800">Sol Dik Üçgeni Sağ Tarafa Kaydır</span>
+            <span class="text-[11px] font-mono-tech text-amber-700 font-semibold" id="cutMovePct">0%</span>
+          </div>
+          <div class="flex-1 min-h-0 lab-canvas-bg p-3 flex items-center justify-center overflow-hidden">
+            <svg id="cutMoveSvg" viewBox="0 0 560 220" class="w-full max-w-[560px] max-h-full h-auto"></svg>
+          </div>
+          <div class="shrink-0 p-3 border-t border-slate-200 bg-slate-50 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <div class="flex justify-between text-[10px] font-mono-tech mb-1"><span>Kes → Taşı</span><span class="text-amber-700">Sürükle</span></div>
+              <input id="cutMoveSlider" type="range" min="0" max="100" value="0" class="w-full">
+            </div>
+            <div>
+              <div class="flex justify-between text-[10px] font-mono-tech mb-1"><span>Taban (a)</span><span id="pBaseSliderLabel">8 br</span></div>
+              <input id="pBaseSlider" type="range" min="5" max="11" value="8" class="w-full">
+            </div>
+            <div>
+              <div class="flex justify-between text-[10px] font-mono-tech mb-1"><span>Yükseklik (h)</span><span id="pHeightSliderLabel">5 br</span></div>
+              <input id="pHeightSlider" type="range" min="3" max="7" value="5" class="w-full">
+            </div>
+          </div>
+        </div>
+
+        <!-- Sağ Panel: Bilgi Notu -->
+        <div class="bg-white border border-slate-300 rounded-md p-4 flex flex-col justify-between gap-3 overflow-y-auto">
+          <div class="space-y-3">
+            <h3 class="text-xs font-mono-tech uppercase tracking-wider text-emerald-700 font-semibold">Bilgi Notu</h3>
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded font-mono-tech text-center">
+              <div class="text-[11px] font-sans text-slate-500">Paralelkenarın Alan Bağıntısı</div>
+              <div class="text-xl font-bold text-slate-900 mt-1">A = a · h</div>
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Paralelkenarın sol tarafındaki dik üçgeni kesip sağ tarafa taşıdığımızda bir <strong>dikdörtgen</strong> elde ederiz.
+            </p>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              • <strong>Taban (a)</strong> ve karşı kenara inen dikme olan <strong>yükseklik (h)</strong> değişmez.<br>
+              • Dolayısıyla paralelkenarın alanı, aynı taban ve yüksekliğe sahip dikdörtgenin alanına eşittir.
+            </p>
+          </div>
+          <div class="flex gap-2">
+            <button id="btnCutReset" class="flex-1 py-1.5 text-xs font-medium rounded border border-slate-300 bg-white hover:bg-slate-50">Paralelkenar</button>
+            <button id="btnCutComplete" class="flex-1 py-1.5 text-xs font-semibold rounded bg-blue-600 text-white hover:bg-blue-700">Dikdörtgene Dönüştür</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== EKRAN 3: ÜÇGEN (MAT.6.4.2 & 6.4.3) ==================== -->
+    <section id="slide-2" class="slide-screen gap-2.5">
+      <div class="shrink-0 flex items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-mono-tech uppercase tracking-wider text-blue-700 font-semibold">Modül 2B · MAT.6.4.2 &amp; MAT.6.4.3</span>
+          <h2 class="text-base sm:text-lg font-semibold text-slate-900 leading-tight">Üçgenin Alanı ve Yükseklik Avı</h2>
+        </div>
+        <div class="font-mono-tech text-xs text-slate-700 bg-white border border-slate-300 rounded px-2.5 py-1">
+          A = (8 × 5) ÷ 2 = <span class="text-emerald-700 font-semibold">20 br² (SABİT)</span>
+        </div>
+      </div>
+
+      <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <!-- Sol/Orta: Yükseklik Avı & Paralelkenarı İkiye Böl -->
+        <div class="lg:col-span-2 bg-white border border-slate-300 rounded-md flex flex-col min-h-0 overflow-hidden">
+          <div class="shrink-0 px-3 py-2 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-800">İki Paralel Doğru Arasında Üçgen (d₁ ∥ d₂)</span>
+            <span id="apexTypeLabel" class="text-[11px] font-mono-tech font-semibold text-amber-700">Dar Açılı Üçgen</span>
+          </div>
+          <div class="flex-1 min-h-0 lab-canvas-bg p-3 flex items-center justify-center overflow-hidden">
+            <svg id="heightHuntSvg" viewBox="0 0 560 220" class="w-full max-w-[560px] max-h-full h-auto"></svg>
+          </div>
+          <div class="shrink-0 p-3 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center gap-3">
+            <div class="flex-1 min-w-[180px]">
+              <div class="flex justify-between text-[10px] font-mono-tech mb-1">
+                <span>Tepe Noktasını (C) Yatayda Kaydır</span>
+                <span id="apexXLabel">x = 280</span>
+              </div>
+              <input id="apexSlider" type="range" min="40" max="520" value="280" class="w-full">
+            </div>
+            <button id="btnToggleTriDouble" class="px-3 py-1.5 text-xs font-semibold rounded bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shrink-0">
+              Paralelkenarı Göster / Böl
+            </button>
+          </div>
+        </div>
+
+        <!-- Sağ Panel: Bilgi Notu -->
+        <div class="bg-white border border-slate-300 rounded-md p-4 flex flex-col justify-between gap-3 overflow-y-auto">
+          <div class="space-y-3">
+            <h3 class="text-xs font-mono-tech uppercase tracking-wider text-emerald-700 font-semibold">Bilgi Notu</h3>
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded font-mono-tech text-center">
+              <div class="text-[11px] font-sans text-slate-500">Üçgenin Alan Bağıntısı</div>
+              <div class="text-xl font-bold text-slate-900 mt-1">A = (a · h) ÷ 2</div>
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Eş iki üçgeni birleştirdiğimizde bir <strong>paralelkenar</strong> oluşur. Bu yüzden bir üçgenin alanı, aynı taban ve yüksekliğe sahip paralelkenarın alanının <strong>yarısıdır</strong>.
+            </p>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Tepe noktası <em>d₁ ∥ d₂</em> üzerinde kayarken üçgen dar, dik veya geniş açılı olabilir; ancak <strong>taban (a) ve yükseklik (h)</strong> aynı kaldığından alanı değişmez.
+            </p>
+          </div>
+          <div class="p-2 bg-amber-50 border border-amber-200 rounded text-[11px] text-amber-900">
+            İpucu: Geniş açılı üçgende yükseklik şeklin <strong>dışına</strong> iner.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== EKRAN 4: Pİ SAYISI (MAT.6.4.4 & 6.4.5) ==================== -->
+    <section id="slide-3" class="slide-screen gap-2.5">
+      <div class="shrink-0 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-mono-tech uppercase tracking-wider text-blue-700 font-semibold">Modül 3 · MAT.6.4.4 &amp; MAT.6.4.5</span>
+          <h2 class="text-base sm:text-lg font-semibold text-slate-900 leading-tight">Pi (π) Sayısını Keşfet: Yuvarlanan Çember</h2>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button data-diam="2.6" class="preset-btn text-[11px] px-2 py-1 rounded border border-slate-300 bg-white hover:bg-slate-100 font-medium">Madeni Para</button>
+          <button data-diam="4.0" class="preset-btn text-[11px] px-2 py-1 rounded border border-slate-300 bg-white hover:bg-slate-100 font-medium">Kavanoz Kapağı</button>
+          <button data-diam="5.4" class="preset-btn text-[11px] px-2 py-1 rounded border border-slate-300 bg-white hover:bg-slate-100 font-medium">Tekerlek</button>
+        </div>
+      </div>
+
+      <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <!-- Sol/Orta: Canvas -->
+        <div class="lg:col-span-2 bg-white border border-slate-300 rounded-md flex flex-col min-h-0 overflow-hidden">
+          <div class="shrink-0 px-3 py-2 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-800">Cetvel Üzerinde 1 Tam Tur Yuvarlama</span>
+            <span class="text-[11px] font-mono-tech text-blue-700 font-semibold" id="piDiamLabel">Çap R = 4.0 cm</span>
+          </div>
+          <div class="flex-1 min-h-0 lab-canvas-bg p-3 flex items-center justify-center overflow-hidden">
+            <canvas id="piCanvas" class="w-full h-full max-h-[260px] block bg-white border border-slate-200 rounded"></canvas>
+          </div>
+          <div class="shrink-0 p-3 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center gap-3">
+            <div class="flex-1 min-w-[160px]">
+              <input id="piDiamSlider" type="range" min="2" max="6" step="0.2" value="4" class="w-full">
+            </div>
+            <button id="btnRollCircle" class="px-4 py-1.5 text-xs font-semibold rounded bg-red-600 text-white hover:bg-red-700 transition-colors">
+              Çemberi Yuvarla
+            </button>
+            <button id="btnClearPiTable" class="px-3 py-1.5 text-xs font-medium rounded border border-slate-300 bg-white hover:bg-slate-100">
+              Temizle
+            </button>
+          </div>
+        </div>
+
+        <!-- Sağ Panel: Dinamik Ölçüm Tablosu + Bilgi Notu -->
+        <div class="bg-white border border-slate-300 rounded-md flex flex-col min-h-0 overflow-hidden">
+          <div class="shrink-0 px-3 py-2 border-b border-slate-200 bg-slate-50">
+            <span class="text-xs font-semibold text-slate-800">Dinamik Ölçüm Tablosu</span>
+          </div>
+          <div class="flex-1 min-h-0 overflow-y-auto">
+            <table class="w-full text-left text-[11px] font-mono-tech">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 sticky top-0">
+                <tr>
+                  <th class="py-1.5 px-2.5">Çap (R)</th>
+                  <th class="py-1.5 px-2.5">Çevre (Ç)</th>
+                  <th class="py-1.5 px-2.5">Ç ÷ R</th>
+                </tr>
+              </thead>
+              <tbody id="piTableBody" class="divide-y divide-slate-100">
+                <tr class="text-slate-400">
+                  <td colspan="3" class="py-4 px-2 text-center font-sans">Ölçüm için "Çemberi Yuvarla"ya tıklayın.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="shrink-0 p-3 border-t border-slate-200 bg-red-50/60 text-[11px] text-slate-700 leading-snug">
+            <strong>Bilgi Notu:</strong> Her çemberde <strong>Ç ÷ R ≈ 3,14 (π)</strong> sabittir.<br>
+            <span class="font-mono-tech font-semibold">Ç = π · R = 2 · π · r</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== EKRAN 5: MERKEZ AÇI & YAY (MAT.6.4.6) ==================== -->
+    <section id="slide-4" class="slide-screen gap-2.5">
+      <div class="shrink-0 flex items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-mono-tech uppercase tracking-wider text-blue-700 font-semibold">Modül 4 · MAT.6.4.6</span>
+          <h2 class="text-base sm:text-lg font-semibold text-slate-900 leading-tight">Merkez Açı ve Yay Uzunluğu</h2>
+        </div>
+        <span id="arcAngleBadge" class="font-mono-tech text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-300 rounded px-2.5 py-1">m(AOB) = 90°</span>
+      </div>
+
+      <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <!-- Sol: SVG -->
+        <div class="bg-white border border-slate-300 rounded-md flex flex-col min-h-0 overflow-hidden">
+          <div class="shrink-0 px-3 py-2 border-b border-slate-200 bg-slate-50">
+            <span class="text-xs font-semibold text-slate-800">Daire Dilimi ve Gördüğü Yay</span>
+          </div>
+          <div class="flex-1 min-h-0 lab-canvas-bg p-3 flex items-center justify-center overflow-hidden">
+            <svg id="arcSvg" viewBox="0 0 300 300" class="w-full max-w-[260px] max-h-full h-auto"></svg>
+          </div>
+        </div>
+
+        <!-- Sağ: Kontroller ve Canlı Oran -->
+        <div class="bg-white border border-slate-300 rounded-md p-4 flex flex-col justify-between gap-3 overflow-y-auto">
+          <div class="space-y-3">
+            <div>
+              <div class="flex justify-between text-xs font-mono-tech mb-1">
+                <span>Merkez Açı (15° – 360°)</span>
+                <span id="arcAngleLabel" class="font-semibold text-amber-700">90°</span>
+              </div>
+              <input id="arcAngleSlider" type="range" min="15" max="360" step="5" value="90" class="w-full">
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <button data-angle="45" class="angle-preset px-2.5 py-1 text-[11px] font-mono-tech rounded border border-slate-300 bg-white hover:bg-slate-100">45°</button>
+                <button data-angle="60" class="angle-preset px-2.5 py-1 text-[11px] font-mono-tech rounded border border-slate-300 bg-white hover:bg-slate-100">60°</button>
+                <button data-angle="90" class="angle-preset px-2.5 py-1 text-[11px] font-mono-tech rounded border border-amber-500 bg-amber-50 text-amber-800 font-semibold">90°</button>
+                <button data-angle="120" class="angle-preset px-2.5 py-1 text-[11px] font-mono-tech rounded border border-slate-300 bg-white hover:bg-slate-100">120°</button>
+                <button data-angle="180" class="angle-preset px-2.5 py-1 text-[11px] font-mono-tech rounded border border-slate-300 bg-white hover:bg-slate-100">180°</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-mono-tech mb-1">
+                <span>Yarıçap (r)</span>
+                <span id="arcRadiusLabel" class="font-semibold text-blue-700">10 cm</span>
+              </div>
+              <input id="arcRadiusSlider" type="range" min="4" max="20" step="1" value="10" class="w-full">
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 font-mono-tech">
+              <div class="p-2.5 bg-slate-50 border border-slate-200 rounded">
+                <div class="text-[10px] font-sans text-slate-500">Tam Çembere Oran</div>
+                <div id="arcFraction" class="text-lg font-semibold text-slate-900">1 / 4</div>
+                <div id="arcPercent" class="text-[10px] text-slate-500">90° / 360° (%25)</div>
+              </div>
+              <div class="p-2.5 bg-slate-50 border border-slate-200 rounded">
+                <div class="text-[10px] font-sans text-slate-500">Yay Uzunluğu (π=3)</div>
+                <div id="arcLenPi3" class="text-lg font-semibold text-amber-700">15 cm</div>
+                <div id="arcLenPiReal" class="text-[10px] text-slate-500">π≈3,14: 15,71 cm</div>
+              </div>
+            </div>
+
+            <div class="p-2.5 bg-slate-900 text-slate-100 rounded font-mono-tech text-xs" id="arcFormulaTrace">
+              |AB| = 2 · 3 · 10 · (90 / 360) = 15 cm
+            </div>
+          </div>
+
+          <div class="border-l-4 border-l-amber-600 bg-amber-50/60 border border-slate-200 rounded-r p-2.5 text-[11px] text-slate-700 leading-snug">
+            <strong>Bilgi Notu:</strong> Merkez açının 360°'ye oranı ile gördüğü yayın çevresine oranı daima eşittir.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== EKRAN 6: FİNAL DEĞERLENDİRME TESTİ (10 SORU) ==================== -->
+    <section id="slide-5" class="slide-screen gap-2.5">
+      <div class="shrink-0 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-mono-tech uppercase tracking-wider text-blue-700 font-semibold">Final Değerlendirme</span>
+          <h2 class="text-base sm:text-lg font-semibold text-slate-900 leading-tight">10 Soruluk Konu Kontrol Testi</h2>
+        </div>
+        <!-- 1..10 Soru Kutucukları -->
+        <div id="qNumberStrip" class="flex flex-wrap items-center gap-1"></div>
+      </div>
+
+      <div class="flex-1 min-h-0 flex flex-col bg-white border border-slate-300 rounded-md overflow-hidden">
+        <!-- Tek Soru Alanı -->
+        <div id="singleQuizArea" class="flex-1 min-h-0 p-4 sm:p-6 flex flex-col justify-between overflow-y-auto"></div>
+
+        <!-- Alt Soru Gezinme Çubuğu -->
+        <div id="quizFooterNav" class="shrink-0 px-4 py-2.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
+          <button id="btnPrevQ" class="px-3 py-1.5 text-xs font-medium rounded border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed">
+            ← Önceki Soru
+          </button>
+          <span id="qCounterText" class="text-xs font-mono-tech text-slate-600">Soru 1 / 10</span>
+          <button id="btnNextQ" class="px-3 py-1.5 text-xs font-semibold rounded bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed">
+            Sonraki Soru →
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ALT SABİT NAVİGASYON ÇUBUĞU (← ÖNCEKİ | 1 / 6 | İLERLE →) -->
+  <footer class="shrink-0 bg-white/95 backdrop-blur border-t border-slate-300 z-20">
+    <div class="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
+      <button id="btnPrevSlide" class="px-4 py-2 text-xs sm:text-sm font-medium rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+        ← Önceki
+      </button>
+
+      <div class="flex flex-col items-center">
+        <span id="bottomSlideCounter" class="font-mono-tech text-xs font-semibold text-slate-800">1 / 6</span>
+        <span id="bottomSlideTitle" class="text-[11px] text-slate-500 hidden sm:block">Uzunluk ve Alan Birimleri</span>
+      </div>
+
+      <button id="btnNextSlide" class="px-5 py-2 text-xs sm:text-sm font-semibold rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+        İlerle →
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    // ==================== EKRAN (SLAYT) NAVİGASYONU ====================
+    const slideTitles = [
+      'Uzunluk ve Alan Birimleri',
+      'Paralelkenarın Alanı',
+      'Üçgenin Alanı ve Yükseklik Avı',
+      'Pi (π) Sayısını Keşfet',
+      'Merkez Açı ve Yay Uzunluğu',
+      'Final Değerlendirme Testi'
+    ];
+    let currentSlide = 0;
+
+    function goToSlide(index) {
+      if (index < 0 || index >= slideTitles.length) return;
+      currentSlide = index;
+
+      document.querySelectorAll('.slide-screen').forEach((el, i) => {
+        el.classList.toggle('active', i === index);
+      });
+
+      document.querySelectorAll('.step-tab').forEach((btn, i) => {
+        const active = i === index;
+        btn.classList.toggle('border-blue-600', active);
+        btn.classList.toggle('bg-blue-50', active);
+        btn.classList.toggle('text-blue-700', active);
+        btn.classList.toggle('border-transparent', !active);
+        btn.classList.toggle('text-slate-600', !active);
+      });
+
+      document.getElementById('topStepText').textContent = `${index + 1} / 6`;
+      document.getElementById('bottomSlideCounter').textContent = `${index + 1} / 6`;
+      document.getElementById('bottomSlideTitle').textContent = slideTitles[index];
+      document.getElementById('topProgressBar').style.width = `${((index + 1) / 6) * 100}%`;
+
+      document.getElementById('btnPrevSlide').disabled = index === 0;
+      document.getElementById('btnNextSlide').disabled = index === slideTitles.length - 1;
+      document.getElementById('btnNextSlide').textContent = index === slideTitles.length - 1 ? 'Tamamlandı' : 'İlerle →';
+
+      if (index === 3) {
+        requestAnimationFrame(() => {
+          resizePiCanvas();
+          drawPiScene(0);
+        });
+      }
+    }
+
+    document.getElementById('btnPrevSlide').addEventListener('click', () => goToSlide(currentSlide - 1));
+    document.getElementById('btnNextSlide').addEventListener('click', () => goToSlide(currentSlide + 1));
+    document.querySelectorAll('.step-tab').forEach(btn => {
+      btn.addEventListener('click', () => goToSlide(Number(btn.dataset.slide)));
+    });
+
+    // ==================== MODÜL 1: BİRİMLER ====================
+    function renderUnitGrid(n) {
+      const svg = document.getElementById('unitGridSvg');
+      const size = 210;
+      const ox = 38, oy = 26;
+      const step = size / n;
+      let html = `<rect x="${ox}" y="${oy}" width="${size}" height="${size}" fill="${n === 10 ? '#eff6ff' : '#dbeafe'}" stroke="#1d4ed8" stroke-width="2" />`;
+      for (let i = 1; i < n; i++) {
+        const x = ox + i * step;
+        const y = oy + i * step;
+        html += `<line x1="${x}" y1="${oy}" x2="${x}" y2="${oy + size}" stroke="#60a5fa" stroke-width="1" />`;
+        html += `<line x1="${ox}" y1="${y}" x2="${ox + size}" y2="${y}" stroke="#60a5fa" stroke-width="1" />`;
+      }
+      if (n > 1) {
+        html += `<rect x="${ox}" y="${oy}" width="${step}" height="${step}" fill="#2563eb" fill-opacity="0.75" />`;
+      }
+      html += `<text x="${ox + size / 2}" y="${oy - 9}" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#0f172a">1 m = 10 dm</text>`;
+      html += `<text x="${ox - 12}" y="${oy + size / 2}" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#0f172a" transform="rotate(-90 ${ox - 12} ${oy + size / 2})">1 m = 10 dm</text>`;
+      html += `<text x="${ox + size / 2}" y="${oy + size + 18}" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="600" fill="#1d4ed8">${n * n} adet kare</text>`;
+      svg.innerHTML = html;
+      document.getElementById('gridReadout').textContent = `${n} × ${n} = ${n * n} kare`;
+      document.getElementById('gridSliderVal').textContent = n === 10 ? '10 × 10 (100 dm²)' : `${n} × ${n} (${n * n} parça)`;
+    }
+    const gridSlider = document.getElementById('gridSlider');
+    gridSlider.addEventListener('input', (e) => renderUnitGrid(Number(e.target.value)));
+    document.getElementById('btnGrid1').addEventListener('click', () => { gridSlider.value = 1; renderUnitGrid(1); });
+    document.getElementById('btnGrid10').addEventListener('click', () => { gridSlider.value = 10; renderUnitGrid(10); });
+    renderUnitGrid(1);
+
+    const areaUnits = [
+      { name: 'km²', powerToM2: 6 },
+      { name: 'm²', powerToM2: 0 },
+      { name: 'dm²', powerToM2: -2 },
+      { name: 'cm²', powerToM2: -4 },
+      { name: 'mm²', powerToM2: -6 }
+    ];
+    function formatTrNumber(num) {
+      if (!isFinite(num)) return '0';
+      if (Math.abs(num) >= 1e9 || (Math.abs(num) > 0 && Math.abs(num) < 1e-6)) {
+        return num.toExponential(3).replace('.', ',');
+      }
+      return Number(num.toPrecision(10)).toLocaleString('tr-TR', { maximumFractionDigits: 8 });
+    }
+    function updateConverter() {
+      const val = parseFloat(document.getElementById('convValue').value) || 0;
+      const fromIdx = Number(document.getElementById('convFrom').value);
+      const toIdx = Number(document.getElementById('convTo').value);
+      const expDiff = areaUnits[fromIdx].powerToM2 - areaUnits[toIdx].powerToM2;
+      const result = val * Math.pow(10, expDiff);
+
+      document.getElementById('ladderSteps').innerHTML = areaUnits.map((u, idx) => {
+        const isFrom = idx === fromIdx;
+        const isTo = idx === toIdx;
+        const indent = idx * 14;
+        const cls = isFrom ? 'step-active' : isTo ? 'step-target' : 'bg-white border-slate-200 text-slate-700';
+        const badge = isFrom ? '<span class="text-[10px] font-sans bg-blue-600 text-white px-1.5 py-0.5 rounded">Başlangıç</span>' :
+                      isTo ? '<span class="text-[10px] font-sans bg-emerald-600 text-white px-1.5 py-0.5 rounded">Hedef</span>' : '';
+        return `<div style="margin-left:${indent}px" class="flex items-center justify-between px-2.5 py-1 border rounded font-mono-tech text-xs font-semibold ${cls}"><span>${u.name}</span>${badge}</div>`;
+      }).join('');
+
+      document.getElementById('convResultText').textContent = `${formatTrNumber(val)} ${areaUnits[fromIdx].name} = ${formatTrNumber(result)} ${areaUnits[toIdx].name}`;
+      let trace = fromIdx === toIdx ? 'Aynı birim seçildi.' :
+        expDiff > 0 ? `Aşağı inildi (× ${Math.pow(10, expDiff).toLocaleString('tr-TR')}). Virgül ${expDiff} basamak sağa kayar.` :
+        `Yukarı çıkıldı (÷ ${Math.pow(10, Math.abs(expDiff)).toLocaleString('tr-TR')}). Virgül ${Math.abs(expDiff)} basamak sola kayar.`;
+      document.getElementById('convStepsTrace').textContent = trace;
+    }
+    ['convValue', 'convFrom', 'convTo'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateConverter);
+      document.getElementById(id).addEventListener('change', updateConverter);
+    });
+    updateConverter();
+
+    // ==================== MODÜL 2A: PARALELKENAR ====================
+    function renderCutMove() {
+      const pct = Number(document.getElementById('cutMoveSlider').value);
+      const a = Number(document.getElementById('pBaseSlider').value);
+      const h = Number(document.getElementById('pHeightSlider').value);
+      const scale = 24, bw = a * scale, bh = h * scale, skew = 48;
+      const ox = (560 - (bw + skew)) / 2, oy = (220 - bh) / 2;
+      const tx = (pct / 100) * bw;
+
+      document.getElementById('pBaseVal').textContent = a;
+      document.getElementById('pHeightVal').textContent = h;
+      document.getElementById('pAreaVal').textContent = a * h;
+      document.getElementById('cutMovePct').textContent = `${pct}%`;
+      document.getElementById('pBaseSliderLabel').textContent = `${a} br`;
+      document.getElementById('pHeightSliderLabel').textContent = `${h} br`;
+
+      document.getElementById('cutMoveSvg').innerHTML = `
+        <polygon points="${ox + skew},${oy} ${ox + bw + skew},${oy} ${ox + bw},${oy + bh} ${ox + skew},${oy + bh}" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <g transform="translate(${tx}, 0)">
+          <polygon points="${ox + skew},${oy} ${ox + skew},${oy + bh} ${ox},${oy + bh}" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        </g>
+        <line x1="${ox + skew}" y1="${oy}" x2="${ox + skew}" y2="${oy + bh}" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,4"/>
+        <rect x="${ox + skew}" y="${oy + bh - 10}" width="10" height="10" fill="none" stroke="#dc2626" stroke-width="1.5"/>
+        <text x="${ox + skew - 10}" y="${oy + bh / 2}" text-anchor="end" font-family="JetBrains Mono" font-size="12" font-weight="600" fill="#dc2626">h=${h}</text>
+        <text x="${ox + skew + bw / 2}" y="${oy + bh + 20}" text-anchor="middle" font-family="JetBrains Mono" font-size="12" font-weight="600" fill="#1d4ed8">a=${a}</text>
+      `;
+    }
+    ['cutMoveSlider', 'pBaseSlider', 'pHeightSlider'].forEach(id => document.getElementById(id).addEventListener('input', renderCutMove));
+    document.getElementById('btnCutReset').addEventListener('click', () => { document.getElementById('cutMoveSlider').value = 0; renderCutMove(); });
+    document.getElementById('btnCutComplete').addEventListener('click', () => { document.getElementById('cutMoveSlider').value = 100; renderCutMove(); });
+    renderCutMove();
+
+    // ==================== MODÜL 2B: ÜÇGEN ====================
+    let showParallelogramPair = false;
+    function renderHeightHunt() {
+      const cx = Number(document.getElementById('apexSlider').value);
+      const ax = 180, bx = 380, yTop = 50, yBot = 175;
+      document.getElementById('apexXLabel').textContent = `x = ${cx}`;
+
+      let typeText = 'Dar Açılı Üçgen';
+      if (Math.abs(cx - ax) < 10 || Math.abs(cx - bx) < 10) typeText = 'Dik Açılı Üçgen';
+      else if (cx < ax - 10 || cx > bx + 10) typeText = 'Geniş Açılı Üçgen';
+      document.getElementById('apexTypeLabel').textContent = typeText;
+
+      const pairPolygon = showParallelogramPair
+        ? `<polygon points="${cx},${yTop} ${cx + (bx - ax)},${yTop} ${bx},${yBot}" fill="#d1fae5" fill-opacity="0.75" stroke="#059669" stroke-width="2" stroke-dasharray="5,3"/>
+           <text x="${cx + (bx - ax) * 0.55}" y="${yTop + 34}" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="600" fill="#047857">Eş Üçgen (20 br²)</text>`
+        : '';
+
+      document.getElementById('heightHuntSvg').innerHTML = `
+        <line x1="20" y1="${yTop}" x2="540" y2="${yTop}" stroke="#64748b" stroke-width="1.5" stroke-dasharray="6,4"/>
+        <text x="26" y="${yTop - 8}" font-family="JetBrains Mono" font-size="11" fill="#64748b">d₁</text>
+        <line x1="20" y1="${yBot}" x2="540" y2="${yBot}" stroke="#64748b" stroke-width="1.5"/>
+        <text x="26" y="${yBot - 8}" font-family="JetBrains Mono" font-size="11" fill="#64748b">d₂ (d₁ ∥ d₂)</text>
+        ${pairPolygon}
+        <polygon points="${ax},${yBot} ${bx},${yBot} ${cx},${yTop}" fill="#dbeafe" fill-opacity="0.85" stroke="#2563eb" stroke-width="2"/>
+        <line x1="${cx}" y1="${yTop}" x2="${cx}" y2="${yBot}" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3"/>
+        <rect x="${cx}" y="${yBot - 9}" width="9" height="9" fill="none" stroke="#dc2626" stroke-width="1.5"/>
+        <text x="${cx + 8}" y="${(yTop + yBot) / 2}" font-family="JetBrains Mono" font-size="11" font-weight="600" fill="#dc2626">h=5</text>
+        <circle cx="${cx}" cy="${yTop}" r="5" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+        <text x="${cx}" y="${yTop - 10}" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="600" fill="#0f172a">C</text>
+        <text x="${ax}" y="${yBot + 16}" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#0f172a">A</text>
+        <text x="${bx}" y="${yBot + 16}" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#0f172a">B</text>
+        <text x="${(ax + bx) / 2}" y="${yBot + 18}" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="600" fill="#1d4ed8">a = 8 br</text>
+      `;
+    }
+    document.getElementById('apexSlider').addEventListener('input', renderHeightHunt);
+    document.getElementById('btnToggleTriDouble').addEventListener('click', () => {
+      showParallelogramPair = !showParallelogramPair;
+      renderHeightHunt();
+    });
+    renderHeightHunt();
+
+    // ==================== MODÜL 3: Pİ SAYISI ====================
+    const piCanvas = document.getElementById('piCanvas');
+    const piCtx = piCanvas.getContext('2d');
+    let piMeasurements = [];
+    let piAnimId = null;
+
+    function resizePiCanvas() {
+      const rect = piCanvas.parentElement.getBoundingClientRect();
+      piCanvas.width = Math.max(300, rect.width - 24);
+      piCanvas.height = Math.max(180, Math.min(250, rect.height - 24));
+    }
+    function drawPiScene(progress) {
+      const w = piCanvas.width, h = piCanvas.height;
+      piCtx.clearRect(0, 0, w, h);
+      const diamCm = Number(document.getElementById('piDiamSlider').value);
+      const pxPerCm = Math.min(32, (w - 80) / (Math.PI * 6 + 1.5));
+      const rPx = (diamCm * pxPerCm) / 2;
+      const circumPx = diamCm * Math.PI * pxPerCm;
+      const groundY = h - 42, startX = 44;
+      const rolledPx = progress * circumPx;
+      const cx = startX + rolledPx, cy = groundY - rPx;
+
+      piCtx.strokeStyle = '#64748b';
+      piCtx.lineWidth = 1.5;
+      piCtx.beginPath(); piCtx.moveTo(startX - 14, groundY); piCtx.lineTo(w - 18, groundY); piCtx.stroke();
+      piCtx.fillStyle = '#64748b'; piCtx.font = '10px JetBrains Mono, monospace';
+      for (let cm = 0; cm <= 20; cm++) {
+        const x = startX + cm * pxPerCm;
+        if (x > w - 18) break;
+        const tall = cm % 5 === 0 ? 10 : 5;
+        piCtx.beginPath(); piCtx.moveTo(x, groundY); piCtx.lineTo(x, groundY + tall); piCtx.stroke();
+        if (cm % 5 === 0) piCtx.fillText(`${cm}`, x - 3, groundY + 22);
+      }
+      if (progress > 0) {
+        piCtx.strokeStyle = '#dc2626'; piCtx.lineWidth = 4;
+        piCtx.beginPath(); piCtx.moveTo(startX, groundY); piCtx.lineTo(startX + rolledPx, groundY); piCtx.stroke();
+      }
+      piCtx.save();
+      piCtx.translate(cx, cy);
+      piCtx.rotate(progress * Math.PI * 2);
+      piCtx.beginPath(); piCtx.arc(0, 0, rPx, 0, Math.PI * 2);
+      piCtx.fillStyle = '#eff6ff'; piCtx.fill();
+      piCtx.strokeStyle = '#2563eb'; piCtx.lineWidth = 3; piCtx.stroke();
+      piCtx.beginPath(); piCtx.moveTo(0, 0); piCtx.lineTo(0, rPx);
+      piCtx.strokeStyle = '#dc2626'; piCtx.lineWidth = 2; piCtx.stroke();
+      piCtx.beginPath(); piCtx.arc(0, rPx, 4, 0, Math.PI * 2); piCtx.fillStyle = '#dc2626'; piCtx.fill();
+      piCtx.restore();
+
+      if (progress >= 1) {
+        piCtx.fillStyle = '#dc2626'; piCtx.font = 'bold 12px JetBrains Mono, monospace';
+        piCtx.fillText(`Ç = ${(diamCm * Math.PI).toFixed(2).replace('.', ',')} cm`, Math.max(startX, startX + rolledPx / 2 - 42), groundY - 12);
+      }
+    }
+    function addPiMeasurement(diamCm) {
+      const circum = diamCm * Math.PI;
+      piMeasurements.push({ diam: diamCm, circum, ratio: circum / diamCm });
+      document.getElementById('piTableBody').innerHTML = piMeasurements.map(m => `
+        <tr>
+          <td class="py-1.5 px-2.5 text-blue-700 font-semibold">${m.diam.toFixed(1).replace('.', ',')}</td>
+          <td class="py-1.5 px-2.5 text-red-600 font-semibold">${m.circum.toFixed(2).replace('.', ',')}</td>
+          <td class="py-1.5 px-2.5 text-emerald-700 font-semibold">${m.ratio.toFixed(3).replace('.', ',')} ≈ π</td>
+        </tr>`).join('');
+    }
+    document.getElementById('piDiamSlider').addEventListener('input', (e) => {
+      document.getElementById('piDiamLabel').textContent = `Çap R = ${Number(e.target.value).toFixed(1)} cm`;
+      if (piAnimId) cancelAnimationFrame(piAnimId);
+      drawPiScene(0);
+    });
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('piDiamSlider').value = btn.dataset.diam;
+        document.getElementById('piDiamLabel').textContent = `Çap R = ${Number(btn.dataset.diam).toFixed(1)} cm`;
+        drawPiScene(0);
+      });
+    });
+    document.getElementById('btnRollCircle').addEventListener('click', () => {
+      if (piAnimId) cancelAnimationFrame(piAnimId);
+      const start = performance.now(), duration = 1000;
+      const diam = Number(document.getElementById('piDiamSlider').value);
+      function step(now) {
+        const p = Math.min(1, (now - start) / duration);
+        drawPiScene(p);
+        if (p < 1) piAnimId = requestAnimationFrame(step);
+        else addPiMeasurement(diam);
+      }
+      piAnimId = requestAnimationFrame(step);
+    });
+    document.getElementById('btnClearPiTable').addEventListener('click', () => {
+      piMeasurements = [];
+      document.getElementById('piTableBody').innerHTML = `<tr class="text-slate-400"><td colspan="3" class="py-4 px-2 text-center font-sans">Ölçüm için "Çemberi Yuvarla"ya tıklayın.</td></tr>`;
+    });
+    window.addEventListener('resize', () => {
+      if (currentSlide === 3) { resizePiCanvas(); drawPiScene(0); }
+    });
+
+    // ==================== MODÜL 4: MERKEZ AÇI & YAY ====================
+    function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+    function renderArcLab() {
+      const deg = Number(document.getElementById('arcAngleSlider').value);
+      const r = Number(document.getElementById('arcRadiusSlider').value);
+      document.getElementById('arcAngleBadge').textContent = `m(AOB) = ${deg}°`;
+      document.getElementById('arcAngleLabel').textContent = `${deg}°`;
+      document.getElementById('arcRadiusLabel').textContent = `${r} cm`;
+      const g = gcd(deg, 360);
+      document.getElementById('arcFraction').textContent = `${deg / g} / ${360 / g}`;
+      document.getElementById('arcPercent').textContent = `${deg}° / 360° (%${Math.round((deg / 360) * 100)})`;
+      const lenPi3 = (2 * 3 * r * deg) / 360;
+      const lenReal = (2 * Math.PI * r * deg) / 360;
+      document.getElementById('arcLenPi3').textContent = `${lenPi3.toFixed(1).replace('.', ',')} cm`;
+      document.getElementById('arcLenPiReal').textContent = `π≈3,14: ${lenReal.toFixed(2).replace('.', ',')} cm`;
+      document.getElementById('arcFormulaTrace').textContent = `|AB| = 2 · 3 · ${r} · (${deg} / 360) = ${lenPi3.toFixed(1).replace('.', ',')} cm`;
+
+      const cx = 150, cy = 150, rad = 105;
+      const startRad = -Math.PI / 2, endRad = startRad + (deg * Math.PI) / 180;
+      const x1 = cx + rad * Math.cos(startRad), y1 = cy + rad * Math.sin(startRad);
+      const x2 = cx + rad * Math.cos(endRad), y2 = cy + rad * Math.sin(endRad);
+      const largeArc = deg > 180 ? 1 : 0;
+
+      const sector = deg >= 360
+        ? `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="#fef3c7" stroke="#d97706" stroke-width="4"/>`
+        : `<path d="M ${cx} ${cy} L ${x1} ${y1} A ${rad} ${rad} 0 ${largeArc} 1 ${x2} ${y2} Z" fill="#fef3c7" fill-opacity="0.85" stroke="#2563eb" stroke-width="1.5"/>
+           <path d="M ${x1} ${y1} A ${rad} ${rad} 0 ${largeArc} 1 ${x2} ${y2}" fill="none" stroke="#d97706" stroke-width="5" stroke-linecap="round"/>`;
+
+      document.getElementById('arcSvg').innerHTML = `
+        <circle cx="${cx}" cy="${cy}" r="${rad}" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4,4"/>
+        ${sector}
+        <circle cx="${cx}" cy="${cy}" r="4" fill="#0f172a"/>
+        <circle cx="${x1}" cy="${y1}" r="4" fill="#2563eb"/>
+        <circle cx="${x2}" cy="${y2}" r="4" fill="#d97706"/>
+        <text x="${cx}" y="${cy + 16}" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="600" fill="#0f172a">O</text>
+        <text x="${x1}" y="${y1 - 10}" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="600" fill="#0f172a">A</text>
+        <text x="${x2 + 12 * Math.cos(endRad)}" y="${y2 + 14 * Math.sin(endRad)}" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="600" fill="#0f172a">B</text>
+      `;
+    }
+    document.getElementById('arcAngleSlider').addEventListener('input', renderArcLab);
+    document.getElementById('arcRadiusSlider').addEventListener('input', renderArcLab);
+    document.querySelectorAll('.angle-preset').forEach(btn => {
+      btn.addEventListener('click', () => { document.getElementById('arcAngleSlider').value = btn.dataset.angle; renderArcLab(); });
+    });
+    renderArcLab();
+
+    // ==================== MODÜL 5: FİNAL TESTİ (TEK SEFERDE 1 SORU) ====================
+    const quizQuestions = [
+      { id: 1, topic: 'Birimler', type: 'mc', q: 'Bir sınıfın zemini 45 m² olduğuna göre, bu alan kaç dm² dir?', options: ['450 dm²', '4 500 dm²', '45 000 dm²', '0,45 dm²'], answer: 1, explain: 'm² den dm² ye 1 basamak aşağı inilir. Alanda her basamakta 100 ile çarpıldığı için 45 × 100 = 4 500 dm² olur.' },
+      { id: 2, topic: 'Birimler', type: 'tf', q: 'Doğru / Yanlış: 30 000 cm² ile 3 m² birbirine eşittir.', options: ['Doğru', 'Yanlış'], answer: 0, explain: 'cm² den m² ye 2 basamak yukarı çıkılır (÷ 10 000). 30 000 ÷ 10 000 = 3 m² olduğundan ifade Doğrudur.' },
+      { id: 3, topic: 'Alan', type: 'mc', q: 'Taban uzunluğu 12 cm ve bu tabana ait yüksekliği 7 cm olan paralelkenarın alanı kaç cm² dir?', options: ['38 cm²', '42 cm²', '84 cm²', '168 cm²'], answer: 2, explain: 'Paralelkenarın alanı A = a · h formülüyle bulunur: 12 × 7 = 84 cm².' },
+      { id: 4, topic: 'Alan', type: 'input', q: 'Bir kilim deseninde tabanı 10 cm, yüksekliği 8 cm olan üçgen motifin alanı kaç cm² dir?', answer: '40', explain: 'Üçgenin alanı A = (a · h) ÷ 2 = (10 × 8) ÷ 2 = 40 cm² dir.' },
+      { id: 5, topic: 'Alan', type: 'tf', q: 'Doğru / Yanlış: İki paralel doğru arasındaki bir üçgenin tepe noktası üstteki doğru boyunca kaydırılırsa üçgenin alanı değişir.', options: ['Doğru', 'Yanlış'], answer: 1, explain: 'Yanlış! Taban uzunluğu ve iki paralel doğru arasındaki yükseklik değişmediği için üçgenin alanı sabit kalır.' },
+      { id: 6, topic: 'Pi & Çevre', type: 'mc', q: 'Çapı 20 cm olan bir çemberin çevresi kaç cm dir? (π = 3 alınız.)', options: ['30 cm', '60 cm', '120 cm', '40 cm'], answer: 1, explain: 'Ç = π · R formülüne göre 3 × 20 = 60 cm bulunur.' },
+      { id: 7, topic: 'Pi & Çevre', type: 'input', q: 'Yarıçapı 50 cm olan bir bisiklet tekeri 1 tam tur döndüğünde kaç cm yol alır? (π = 3 alınız.)', answer: '300', explain: 'Ç = 2 · π · r = 2 × 3 × 50 = 300 cm yol alır.' },
+      { id: 8, topic: 'Pi & Çevre', type: 'mc', q: 'Aşağıdakilerden hangisi tüm çemberlerde sabit bir değer olan pi (π) sayısına eşittir?', options: ['Çevre × Çap', 'Çevre ÷ Çap', 'Çap ÷ Yarıçap', 'Çevre ÷ Yarıçap'], answer: 1, explain: 'Her çemberde çevrenin çapa bölümü (Ç ÷ R) sabit olup π ≈ 3,14 değerini verir.' },
+      { id: 9, topic: 'Merkez Açı', type: 'mc', q: 'Çevresi 120 cm olan bir dönme dolapta 90° lik merkez açının gördüğü yayın uzunluğu kaç cm dir?', options: ['20 cm', '30 cm', '40 cm', '60 cm'], answer: 1, explain: '90° tam açının (360°) dörtte biridir. Bu nedenle yay uzunluğu 120 ÷ 4 = 30 cm olur.' },
+      { id: 10, topic: 'Merkez Açı', type: 'input', q: 'Bir saatte yelkovan 12 den 2 ye geldiğinde 60° lik merkez açı tarar. Yarıçapı 12 cm olan bu saatte yelkovanın ucunun aldığı yol kaç cm dir? (π = 3 alınız.)', answer: '12', explain: 'Çevre = 2 · 3 · 12 = 72 cm. 60° tam açının altıda biri (1/6) olduğundan yay uzunluğu 72 ÷ 6 = 12 cm dir.' }
+    ];
+
+    let currentQIdx = 0;
+    let userQuizState = {}; // { [id]: { isCorrect, val } }
+    let showingSummary = false;
+
+    function renderQStrip() {
+      document.getElementById('qNumberStrip').innerHTML = quizQuestions.map((q, idx) => {
+        const st = userQuizState[q.id];
+        let cls = 'border-slate-300 bg-white text-slate-600';
+        if (st) cls = st.isCorrect ? 'border-emerald-600 bg-emerald-100 text-emerald-800' : 'border-red-600 bg-red-100 text-red-800';
+        if (!showingSummary && idx === currentQIdx) cls += ' ring-2 ring-blue-500 font-bold';
+        return `<button onclick="jumpToQuestion(${idx})" class="w-6 h-6 text-[11px] font-mono-tech rounded border transition-all ${cls}">${idx + 1}</button>`;
+      }).join('');
+    }
+
+    function jumpToQuestion(idx) {
+      showingSummary = false;
+      currentQIdx = idx;
+      renderSingleQuestion();
+    }
+
+    function renderSingleQuestion() {
+      renderQStrip();
+      const area = document.getElementById('singleQuizArea');
+      const footer = document.getElementById('quizFooterNav');
+
+      if (showingSummary) {
+        footer.classList.add('hidden');
+        const totalOk = Object.values(userQuizState).filter(s => s.isCorrect).length;
+        const totalWrong = Object.keys(userQuizState).length - totalOk;
+        area.innerHTML = `
+          <div class="my-auto text-center space-y-4 max-w-md mx-auto">
+            <div class="text-xs font-mono-tech uppercase tracking-wider text-slate-500">Test Tamamlandı</div>
+            <div class="text-4xl font-mono-tech font-bold text-slate-900">${totalOk * 10} <span class="text-xl text-slate-400">/ 100</span></div>
+            <div class="flex justify-center gap-4 text-xs font-mono-tech">
+              <span class="px-3 py-1 rounded bg-emerald-100 text-emerald-800 font-semibold">Doğru: ${totalOk}</span>
+              <span class="px-3 py-1 rounded bg-red-100 text-red-800 font-semibold">Yanlış: ${totalWrong}</span>
+            </div>
+            <p class="text-xs text-slate-600">Yukarıdaki 1–10 kutucuklarına tıklayarak soruların çözümlerini tekrar inceleyebilirsin.</p>
+            <button onclick="resetQuiz()" class="px-5 py-2 text-xs font-semibold rounded bg-blue-600 text-white hover:bg-blue-700">
+              Testi Yeniden Başlat
+            </button>
+          </div>`;
+        return;
+      }
+
+      footer.classList.remove('hidden');
+      const q = quizQuestions[currentQIdx];
+      const st = userQuizState[q.id];
+
+      let bodyHtml = '';
+      if (q.type === 'mc' || q.type === 'tf') {
+        bodyHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4">` + q.options.map((opt, optIdx) => {
+          let cls = 'border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-400';
+          if (st && st.val === optIdx) {
+            cls = st.isCorrect ? 'border-emerald-600 bg-emerald-100 text-emerald-900 font-semibold' : 'border-red-600 bg-red-100 text-red-900 font-semibold';
+          }
+          return `<button onclick="submitChoice(${q.id}, ${optIdx})" class="text-left px-4 py-3 text-sm rounded border transition-colors ${cls}">
+            <span class="font-mono-tech font-semibold mr-2">${q.type === 'mc' ? ['A)','B)','C)','D)'][optIdx] : '•'}</span>${opt}
+          </button>`;
+        }).join('') + `</div>`;
+      } else {
+        bodyHtml = `
+          <div class="flex gap-2 mt-4 max-w-xs">
+            <input id="singleInputField" type="number" value="${st ? st.val : ''}" placeholder="Cevabınızı yazın"
+              class="flex-1 px-3 py-2 text-sm font-mono-tech border border-slate-300 rounded focus:outline-none focus:border-blue-600">
+            <button onclick="submitInput(${q.id})" class="px-4 py-2 text-xs font-semibold rounded bg-slate-900 text-white hover:bg-slate-800">
+              Kontrol Et
+            </button>
+          </div>`;
+      }
+
+      const fbHtml = st ? `
+        <div class="mt-4 p-3 rounded border text-xs leading-relaxed ${st.isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-red-50 border-red-200 text-red-900'}">
+          <strong>${st.isCorrect ? '✓ Doğru!' : '✕ Yanlış.'}</strong> ${q.explain}
+        </div>` : '';
+
+      area.innerHTML = `
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-mono-tech font-semibold text-blue-700">SORU ${currentQIdx + 1} · ${q.topic}</span>
+          </div>
+          <p class="text-base sm:text-lg font-medium text-slate-900 leading-snug">${q.q}</p>
+          ${bodyHtml}
+          ${fbHtml}
+        </div>`;
+
+      document.getElementById('qCounterText').textContent = `Soru ${currentQIdx + 1} / 10`;
+      document.getElementById('btnPrevQ').disabled = currentQIdx === 0;
+      const allAnswered = Object.keys(userQuizState).length === quizQuestions.length;
+      document.getElementById('btnNextQ').textContent = currentQIdx === 9 ? (allAnswered ? 'Sonucu Gör →' : 'Sonucu Gör') : 'Sonraki Soru →';
+      document.getElementById('btnNextQ').disabled = false;
+    }
+
+    function submitChoice(qId, optIdx) {
+      const q = quizQuestions.find(item => item.id === qId);
+      userQuizState[qId] = { isCorrect: optIdx === q.answer, val: optIdx };
+      renderSingleQuestion();
+    }
+    function submitInput(qId) {
+      const q = quizQuestions.find(item => item.id === qId);
+      const val = document.getElementById('singleInputField').value.trim();
+      userQuizState[qId] = { isCorrect: val === q.answer, val };
+      renderSingleQuestion();
+    }
+    function resetQuiz() {
+      userQuizState = {};
+      currentQIdx = 0;
+      showingSummary = false;
+      renderSingleQuestion();
+    }
+    document.getElementById('btnPrevQ').addEventListener('click', () => {
+      if (currentQIdx > 0) { currentQIdx--; renderSingleQuestion(); }
+    });
+    document.getElementById('btnNextQ').addEventListener('click', () => {
+      if (currentQIdx < 9) { currentQIdx++; renderSingleQuestion(); }
+      else { showingSummary = true; renderSingleQuestion(); }
+    });
+
+    renderSingleQuestion();
+  </script>
+</body>
+</html>

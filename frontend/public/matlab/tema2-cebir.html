@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6. Sınıf Matematik Lab: Cebirsel Düşünme ve Değişimler (2. Tema)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fdf8f3;
+    --surface: #ffffff;
+    --surface-soft: #f8f5f0;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e8e0d5;
+    --navy: #312e81;
+    --indigo: #6366f1;
+    --indigo-soft: #eef2ff;
+    --emerald: #10b981;
+    --emerald-soft: #ecfdf5;
+    --amber: #f59e0b;
+    --amber-soft: #fffbeb;
+    --rose: #f43f5e;
+    --rose-soft: #fff1f2;
+    --radius: 22px;
+    --radius-sm: 12px;
+    --shadow: 0 18px 42px rgba(49, 46, 129, 0.08), 0 4px 12px rgba(15, 23, 42, 0.04);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100vh; width: 100%; overflow: hidden;
+    font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background:
+      radial-gradient(circle at 12% 18%, rgba(99, 102, 241, 0.10), transparent 32%),
+      radial-gradient(circle at 88% 82%, rgba(245, 158, 11, 0.12), transparent 34%),
+      radial-gradient(circle at 75% 15%, rgba(16, 185, 129, 0.09), transparent 28%),
+      var(--bg);
+    color: var(--text);
+  }
+  button, input, select { font-family: inherit; font-size: 0.94rem; }
+  .app-shell { display: flex; flex-direction: column; height: 100vh; width: 100%; }
+
+  /* Modern Glassy Top Bar */
+  .topbar {
+    height: 64px; flex-shrink: 0;
+    background: linear-gradient(110deg, #312e81 0%, #4f46e5 55%, #0d9488 100%);
+    color: #fff; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 22px; gap: 12px; box-shadow: 0 8px 24px rgba(49, 46, 129, 0.18); z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand-badge {
+    width: 38px; height: 38px; border-radius: 14px;
+    background: rgba(255,255,255,0.22); backdrop-filter: blur(6px);
+    display: grid; place-items: center; font-weight: 900; font-size: 1rem; flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.35);
+    transition: transform 0.25s ease;
+  }
+  .brand-badge:hover { transform: rotate(-6deg) scale(1.06); }
+  .brand-title { font-size: 1.06rem; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }
+  .brand-sub { font-size: 0.74rem; opacity: 0.9; white-space: nowrap; font-weight: 600; }
+  .top-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .star-pill {
+    background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.32);
+    padding: 6px 14px; border-radius: 999px; font-size: 0.86rem; font-weight: 800;
+    transition: transform 0.2s ease;
+  }
+  .star-pill.bump { animation: starPop 0.45s cubic-bezier(.17,.89,.32,1.49); }
+  .support-toggle {
+    display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.38);
+    background: rgba(255,255,255,0.14); color: #fff; font-size: 0.83rem; font-weight: 800;
+    transition: all 0.2s ease;
+  }
+  .support-toggle:hover { background: rgba(255,255,255,0.24); transform: translateY(-1px); }
+  .support-toggle.active { background: #fbbf24; border-color: #fde68a; color: #1e293b; box-shadow: 0 4px 12px rgba(251,191,36,0.35); }
+
+  /* Sesli Anlatım */
+  .voice-bar {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28);
+    padding: 4px 9px; border-radius: 999px;
+  }
+  .voice-btn {
+    border: none; background: transparent; color: #fff; font-weight: 800; font-size: 0.78rem;
+    padding: 3px 6px; border-radius: 999px; cursor: pointer;
+  }
+  .voice-btn:hover { background: rgba(255,255,255,0.22); }
+  .voice-rate {
+    background: rgba(15,23,42,0.35); color: #fff; border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 999px; padding: 2px 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+  }
+  .voice-rate option { color: #0f172a; }
+  .sound-wave { display: inline-flex; align-items: center; gap: 2px; height: 14px; width: 18px; opacity: 0.35; }
+  .sound-wave.playing { opacity: 1; }
+  .sound-wave span { display: block; width: 3px; height: 4px; background: #fbbf24; border-radius: 2px; }
+  .sound-wave.playing span:nth-child(1) { animation: wave 0.7s ease-in-out infinite 0s; }
+  .sound-wave.playing span:nth-child(2) { animation: wave 0.7s ease-in-out infinite 0.18s; }
+  .sound-wave.playing span:nth-child(3) { animation: wave 0.7s ease-in-out infinite 0.36s; }
+  @keyframes wave { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+
+  /* Animasyonlar */
+  @keyframes floatY { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+  .hero-float { display: inline-block; animation: floatY 3s ease-in-out infinite; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes starPop {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.25) rotate(-5deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+  @keyframes popValue {
+    0% { transform: scale(0.95); opacity: 0.7; }
+    60% { transform: scale(1.06); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes pulseNode {
+    0% { box-shadow: 0 0 0 0 rgba(99,102,241,0.5); transform: scale(1.03); }
+    70% { box-shadow: 0 0 0 12px rgba(99,102,241,0); transform: scale(1.04); }
+    100% { box-shadow: 0 0 0 0 rgba(99,102,241,0); transform: scale(1); }
+  }
+  .pop-anim { animation: popValue 0.28s cubic-bezier(.17,.89,.32,1.25); }
+
+  /* Main Stage */
+  .stage {
+    flex: 1; min-height: 0; padding: 16px 22px;
+    display: flex; justify-content: center; align-items: stretch; overflow: hidden;
+  }
+  .step-card {
+    display: none; width: 100%; max-width: 1180px; height: 100%;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); flex-direction: column; overflow: hidden;
+    animation: fadeIn 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .step-card.active { display: flex; }
+  .step-head {
+    flex-shrink: 0; padding: 14px 24px; border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #ffffff 0%, #faf7f2 100%);
+    display: flex; flex-wrap: wrap;
+    justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .step-tag {
+    display: inline-block; font-size: 0.72rem; font-weight: 900; text-transform: uppercase;
+    letter-spacing: 0.04em; padding: 3px 10px; border-radius: 999px;
+    background: var(--indigo-soft); color: var(--indigo); margin-bottom: 4px;
+  }
+  .step-head h2 { margin: 0; font-size: 1.24rem; font-weight: 900; color: var(--navy); letter-spacing: -0.01em; }
+  .step-head p { margin: 0; font-size: 0.86rem; color: var(--muted); font-weight: 600; }
+  .step-body { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 24px; }
+
+  /* Footer Wizard */
+  .footer-bar {
+    height: 64px; flex-shrink: 0; background: #fff; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 22px; gap: 12px;
+    z-index: 20; box-shadow: 0 -2px 12px rgba(15,23,42,0.04);
+  }
+  .step-indicator { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .step-indicator span { font-size: 0.82rem; font-weight: 800; color: var(--navy); }
+  .dots { display: flex; gap: 8px; }
+  .dot { width: 10px; height: 10px; border-radius: 999px; background: #cbd5e1; cursor: pointer; transition: all 0.22s; }
+  .dot.done { background: var(--emerald); }
+  .dot.active { width: 28px; background: var(--indigo); }
+
+  /* Buttons */
+  .btn {
+    border: 1px solid var(--border); background: #fff; color: var(--text);
+    padding: 9px 15px; border-radius: var(--radius-sm); font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+  }
+  .btn:hover:not(:disabled) { background: var(--surface-soft); transform: translateY(-2px); box-shadow: 0 6px 14px rgba(15,23,42,0.08); }
+  .btn:active:not(:disabled) { transform: translateY(0px) scale(0.98); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: linear-gradient(135deg, #6366f1, #4f46e5); border-color: #4f46e5; color: #fff; box-shadow: 0 6px 16px rgba(79,70,229,0.28); }
+  .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #4f46e5, #4338ca); }
+  .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); border-color: #059669; color: #fff; box-shadow: 0 6px 16px rgba(16,185,129,0.25); }
+  .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); border-color: #d97706; color: #fff; }
+  .btn-sm { padding: 6px 11px; font-size: 0.82rem; }
+  .btn-nav { padding: 10px 20px; font-size: 0.94rem; border-radius: 14px; }
+
+  /* Grids & Panels */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 860px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .brand-sub { display: none; }
+  }
+  .panel {
+    background: var(--surface-soft); border: 1px solid var(--border); border-radius: 16px;
+    padding: 15px 16px; transition: box-shadow 0.22s ease, transform 0.22s ease;
+  }
+  .panel:hover { box-shadow: 0 8px 20px rgba(49, 46, 129, 0.05); }
+  .panel h3 { margin: 0 0 10px; font-size: 1rem; font-weight: 900; color: var(--navy); }
+  .control-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
+  input[type="number"], select {
+    padding: 6px 10px; border: 1px solid var(--border); border-radius: 10px;
+    font-weight: 700; background: #fff; color: var(--text);
+  }
+  input[type="range"] { accent-color: var(--indigo); cursor: pointer; }
+
+  .hint-box {
+    display: none; background: var(--amber-soft); border: 1px dashed #f59e0b;
+    color: #78350f; padding: 9px 13px; border-radius: 12px; margin-bottom: 12px; font-size: 0.85rem;
+  }
+  body.support-on .hint-box { display: block; }
+
+  .hero-box {
+    background: linear-gradient(125deg, #eef2ff 0%, #fef3c7 52%, #ecfdf5 100%);
+    border: 1px solid #e2d9f3; border-radius: 20px; padding: 24px 28px; margin-bottom: 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    box-shadow: 0 10px 26px rgba(99, 102, 241, 0.08);
+  }
+  .hero-box h2 { margin: 0 0 6px; font-size: 1.6rem; font-weight: 900; color: var(--navy); letter-spacing: -0.02em; }
+  .hero-box p { margin: 0; color: var(--muted); max-width: 680px; font-weight: 600; }
+  .goal-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .goal-card:hover { transform: translateY(-4px); border-color: #c7d2fe; box-shadow: 0 12px 24px rgba(49, 46, 129, 0.08); }
+  .goal-card strong { display: block; color: var(--indigo); margin-bottom: 5px; font-size: 0.9rem; font-weight: 900; }
+  .goal-card p { margin: 0; font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+
+  /* Algebra Chips & Cards */
+  .expr-display {
+    font-size: 2rem; font-weight: 900; color: var(--indigo);
+    background: linear-gradient(180deg, #ffffff 0%, #eef2ff 100%);
+    border: 2px solid #c7d2fe; border-radius: 16px; padding: 14px; text-align: center; margin-bottom: 10px;
+    box-shadow: inset 0 2px 6px rgba(99,102,241,0.08);
+  }
+  .poly-svg-wrap {
+    display: flex; justify-content: center; align-items: center;
+    background: #fff; border: 1px solid var(--border); border-radius: 14px;
+    padding: 8px; margin-bottom: 10px; height: 148px;
+  }
+  #polyShape { transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+
+  .anatomy-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .anat-box {
+    background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 9px; text-align: center;
+  }
+  .anat-box span { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 800; }
+  .anat-box strong { font-size: 1.05rem; color: var(--navy); }
+
+  /* Pattern Table */
+  .pat-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; font-size: 0.86rem; }
+  .pat-table th, .pat-table td { border: 1px solid var(--border); padding: 7px 10px; text-align: center; }
+  .pat-table th { background: var(--indigo-soft); color: var(--navy); font-weight: 900; }
+
+  /* Flowchart */
+  .flow-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0; }
+  .flow-node {
+    width: 100%; max-width: 300px; text-align: center; padding: 10px 14px;
+    border-radius: 14px; border: 2px solid var(--border); background: #fff;
+    font-weight: 800; font-size: 0.88rem; transition: all 0.25s;
+  }
+  .flow-node.oval { border-radius: 999px; background: var(--indigo-soft); border-color: #c7d2fe; color: var(--navy); }
+  .flow-node.active {
+    border-color: var(--indigo); background: var(--indigo); color: #fff;
+    animation: pulseNode 0.9s ease;
+  }
+  .flow-arrow { font-size: 1.1rem; color: var(--muted); line-height: 1; font-weight: 900; }
+
+  /* Quiz */
+  .q-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 11px 13px; margin-bottom: 8px; }
+  .q-card.correct { background: var(--emerald-soft); border-color: #6ee7b7; }
+  .q-card.wrong { background: var(--rose-soft); border-color: #fda4af; }
+  .q-opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+  .q-opt { padding: 5px 12px; border: 1px solid var(--border); background: #fff; border-radius: 9px; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+  .q-opt.selected { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  .q-fb { font-size: 0.8rem; font-weight: 700; margin-top: 6px; }
+  .match-row { display: grid; grid-template-columns: 105px 1fr; gap: 8px; align-items: center; padding: 6px; border-bottom: 1px dashed var(--border); font-size: 0.84rem; }
+  .tree-box { background: var(--indigo-soft); border: 2px solid #c7d2fe; border-radius: 14px; padding: 12px; text-align: center; }
+
+  /* Floating Calc */
+  .calc-fab {
+    position: fixed; right: 20px; bottom: 76px; z-index: 60;
+    display: none; background: #fbbf24; color: #0f172a; border: none;
+    border-radius: 999px; padding: 10px 16px; font-weight: 800;
+    box-shadow: 0 6px 20px rgba(15,23,42,0.22); cursor: pointer;
+  }
+  body.support-on .calc-fab { display: inline-flex; align-items: center; gap: 6px; }
+  .calc-panel {
+    position: fixed; right: 20px; bottom: 126px; z-index: 65; width: 236px;
+    background: #fff; border: 1px solid var(--border); border-radius: 16px;
+    box-shadow: 0 14px 36px rgba(15,23,42,0.2); padding: 10px; display: none;
+  }
+  .calc-panel.open { display: block; }
+  .calc-display { width: 100%; text-align: right; font-size: 1.15rem; font-weight: 800; padding: 6px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-soft); margin-bottom: 6px; }
+  .calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .calc-keys button { padding: 8px 2px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-weight: 800; cursor: pointer; }
+  .calc-keys button.op { background: var(--indigo-soft); color: var(--indigo); }
+  .calc-keys button.eq { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+
+  .toast {
+    position: fixed; left: 50%; top: 72px; transform: translateX(-50%) translateY(-12px);
+    background: #1e293b; color: #fff; padding: 9px 18px; border-radius: 999px;
+    font-size: 0.84rem; font-weight: 800; opacity: 0; pointer-events: none; transition: all 0.25s; z-index: 80;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- ÜST ÇUBUK -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">6M</div>
+      <div>
+        <div class="brand-title">6. Sınıf Matematik Lab: Cebirsel Düşünme (2. Tema)</div>
+        <div class="brand-sub">Türkiye Yüzyılı Maarif Modeli • Animasyonlu &amp; Sesli Keşif</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="voice-bar" aria-label="Sesli Anlatım">
+        <div class="sound-wave" id="soundWave"><span></span><span></span><span></span></div>
+        <button class="voice-btn" id="voicePlayBtn" type="button" title="Bu adımı dinle">🔊 Dinle</button>
+        <button class="voice-btn" id="voicePauseBtn" type="button" title="Duraklat / Devam">⏸</button>
+        <button class="voice-btn" id="voiceStopBtn" type="button" title="Sustur">⏹</button>
+        <select class="voice-rate" id="voiceRate" title="Hız">
+          <option value="0.9">0.9x</option>
+          <option value="1" selected>1.0x</option>
+          <option value="1.15">1.15x</option>
+        </select>
+      </div>
+      <div class="star-pill">⭐ <span id="starCount">0</span> Yıldız</div>
+      <button class="support-toggle" id="supportToggle" type="button">🧰 Destek: <span id="supportLabel">Kapalı</span></button>
+    </div>
+  </header>
+
+  <!-- ORTA SAHNE -->
+  <main class="stage">
+
+    <!-- ADIM 1: HOŞ GELDİN -->
+    <section class="step-card active" data-step="0">
+      <div class="step-head">
+        <div>
+          <span class="step-tag">Adım 1 • Başlangıç</span>
+          <h2>Cebirsel Düşünme ve Değişimler Laboratuvarı</h2>
+          <p>Bilinmeyen nicelikleri, örüntüleri, çokgen açılarını ve cebirsel algoritmaları keşfet.</p>
+        </div>
+      </div>
+      <div class="step-body">
+        <div class="hero-box">
+          <div>
+            <h2>Harflerin Matematiğine Hoş Geldin! <span class="hero-float">✨</span></h2>
+            <p>Günlük hayatta değişen sayıları <strong>x, y, n</strong> gibi değişkenlerle ifade edeceğiz. Alt çubuktaki <strong>İleri →</strong> butonuyla tüm atölyeleri adım adım tamamla!</p>
+            <label style="display:inline-flex; align-items:center; gap:7px; margin-top:10px; font-size:0.85rem; font-weight:800; color:var(--indigo); cursor:pointer;">
+              <input type="checkbox" id="autoNarrateChk" style="width:16px; height:16px; accent-color:var(--indigo);">
+              Adım değiştirince otomatik sesli anlatım başlat (tr-TR)
+            </label>
+          </div>
+          <button class="btn btn-emerald btn-nav" type="button" onclick="goStep(1)">Başlayalım! →</button>
+        </div>
+
+        <div class="hint-box"><strong>💡 İpucu:</strong> Destek Modu açık! Her adımda bu sarı ipucu kutularını ve sağ altta mini hesap makinesini kullanabilirsin.</div>
+
+        <div class="grid-3">
+          <div class="goal-card">
+            <strong>MAT.6.2.1 • Atölye 1</strong>
+            <p>Gerçek yaşam durumlarını cebirsel ifadeye çevir; terim, katsayı, sabit terim ve değer bulmayı keşfet.</p>
+          </div>
+          <div class="goal-card">
+            <strong>MAT.6.2.2 • Atölye 2</strong>
+            <p>Sayı/şekil örüntülerini kurala dök ve düzgün çokgenlerin iç-dış açı genellemesini incele.</p>
+          </div>
+          <div class="goal-card">
+            <strong>MAT.6.2.3 • Atölye 3</strong>
+            <p>Cebirsel ifadeler içeren algoritmaları animasyonlu akış şeması üzerinde çalıştır ve yorumla.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADIM 2: MAT.6.2.1 -->
+    <section class="step-card" data-step="1">
+      <div class="step-head">
+        <div>
+          <span class="step-tag">MAT.6.2.1 • Atölye 1</span>
+          <h2>Cebirsel İfade &amp; Değişken Atölyesi</h2>
+          <p>Gerçek yaşam senaryosunu seç, değişken değerini kaydırarak sonucun nasıl değiştiğini gözlemle.</p>
+        </div>
+        <button class="btn btn-emerald btn-sm" type="button" onclick="awardStep(1)">Rozet Al (+1 ⭐)</button>
+      </div>
+      <div class="step-body">
+        <div class="hint-box"><strong>💡 İpucu:</strong> Bir cebirsel ifadede değişkenin önündeki sayıya <strong>katsayı</strong>, değişken içermeyen sayıya <strong>sabit terim</strong> denir. Çarpma işareti olarak nokta (.) kullanılır.</div>
+        <div class="grid-2">
+          <div class="panel">
+            <h3>🎭 Gerçek Yaşam Senaryosu</h3>
+            <div class="control-bar">
+              <select id="m1Scenario" style="width:100%;">
+                <option value="simit">Kantin: Tanesi 9 TL olan simitten m tane + 5 TL ayran → 9.m + 5</option>
+                <option value="kutup">Kütüphane: 4 kutuda her biri x kitap + 12 yedek → 4.x + 12</option>
+                <option value="tasarruf">Tasarruf: Haftada 15 TL biriktir, 20 TL harca → 15.n - 20</option>
+                <option value="cevre">Dikdörtgen Çevresi: 2 kısa (x) + 2 uzun (6) → 2.x + 12</option>
+              </select>
+            </div>
+            <div class="expr-display" id="m1Expr">9·m + 5</div>
+            <div class="anatomy-grid">
+              <div class="anat-box"><span>Değişken</span><strong id="m1Var">m</strong></div>
+              <div class="anat-box"><span>Katsayı</span><strong id="m1Coef">9</strong></div>
+              <div class="anat-box"><span>Sabit Terim</span><strong id="m1Const">+5</strong></div>
+            </div>
+            <p id="m1Text" style="margin:0; font-size:0.86rem; color:var(--muted); font-weight:600;"></p>
+          </div>
+
+          <div class="panel">
+            <h3>🎚️ Değişkene Değer Ver &amp; Canlı Hesapla</h3>
+            <div class="control-bar">
+              <label for="m1Slider"><strong id="m1VarName">m</strong> değeri:</label>
+              <input type="range" id="m1Slider" min="1" max="15" value="4" style="flex:1;">
+              <strong id="m1VarVal" style="font-size:1.15rem; color:var(--indigo);">4</strong>
+            </div>
+            <div style="background:#fff; border:1px solid var(--border); border-radius:14px; padding:16px; text-align:center; margin-bottom:12px;">
+              <div style="font-size:0.84rem; color:var(--muted); font-weight:700;" id="m1CalcStep">9 · 4 + 5</div>
+              <div style="font-size:2rem; font-weight:900; color:var(--emerald);" id="m1CalcRes">= 41</div>
+            </div>
+            <table class="pat-table" id="m1Table">
+              <thead><tr><th>Değişken</th><th>İşlem</th><th>Sonuç</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADIM 3: MAT.6.2.2 -->
+    <section class="step-card" data-step="2">
+      <div class="step-head">
+        <div>
+          <span class="step-tag">MAT.6.2.2 • Atölye 2</span>
+          <h2>Örüntü &amp; Çokgen Açıları Atölyesi</h2>
+          <p>Sayı örüntülerinin cebirsel kuralını bul ve düzgün çokgenlerin iç-dış açılarını genelle.</p>
+        </div>
+        <button class="btn btn-emerald btn-sm" type="button" onclick="awardStep(2)">Rozet Al (+1 ⭐)</button>
+      </div>
+      <div class="step-body">
+        <div class="hint-box"><strong>💡 İpucu:</strong> Düzgün n kenarlı bir çokgende dış açılar toplamı her zaman 360°’dir; bu yüzden bir dış açı <strong>360° ÷ n</strong> olarak bulunur.</div>
+        <div class="grid-2">
+          <div class="panel">
+            <h3>🔢 Sayı Örüntüsü Kural Kurucu (a·n + b)</h3>
+            <div class="control-bar">
+              <label>Artış (a):</label><input type="number" id="patA" value="3" min="1" max="10" style="width:62px;">
+              <label>Sabit (b):</label><input type="number" id="patB" value="-1" min="-10" max="20" style="width:62px;">
+              <label>Hedef n:</label><input type="number" id="patN" value="10" min="1" max="50" style="width:62px;">
+            </div>
+            <div style="font-weight:900; color:var(--indigo); margin-bottom:8px;" id="patRuleText">Genel kural: 3·n - 1</div>
+            <table class="pat-table" id="patTable">
+              <thead><tr><th>Adım (n)</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th id="patTargetHead">10</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="panel">
+            <h3>🔷 Düzgün Çokgenlerde Açı Genellemesi</h3>
+            <div class="control-bar">
+              <label for="polyN">Kenar sayısı (n):</label>
+              <input type="range" id="polyN" min="3" max="12" value="5">
+              <strong id="polyNVal" style="color:var(--indigo);">5</strong>
+            </div>
+            <div class="poly-svg-wrap" aria-hidden="true">
+              <svg id="polySvg" viewBox="0 0 120 120" width="128" height="128">
+                <polygon id="polyShape" fill="rgba(99,102,241,0.16)" stroke="#4f46e5" stroke-width="3" stroke-linejoin="round" points=""></polygon>
+                <text id="polyCenterText" x="60" y="65" text-anchor="middle" font-size="16" font-weight="900" fill="#312e81">n=5</text>
+              </svg>
+            </div>
+            <div class="grid-3" style="margin-bottom:8px;">
+              <div class="anat-box"><span>İç Açı Toplamı</span><strong id="polySum">540°</strong></div>
+              <div class="anat-box"><span>1 Dış Açı</span><strong id="polyExt">72°</strong></div>
+              <div class="anat-box"><span>1 İç Açı</span><strong id="polyInt">108°</strong></div>
+            </div>
+            <div style="font-size:0.83rem; background:#fff; border:1px solid var(--border); border-radius:10px; padding:8px 10px; font-weight:700;" id="polyFormula"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADIM 4: MAT.6.2.3 -->
+    <section class="step-card" data-step="3">
+      <div class="step-head">
+        <div>
+          <span class="step-tag">MAT.6.2.3 • Atölye 3</span>
+          <h2>Cebirsel Algoritma &amp; Akış Şeması</h2>
+          <p>Örüntünün n. adımını hesaplayan algoritmayı animasyonlu çalıştır ve izleme tablosunu incele.</p>
+        </div>
+        <button class="btn btn-emerald btn-sm" type="button" onclick="awardStep(3)">Rozet Al (+1 ⭐)</button>
+      </div>
+      <div class="step-body">
+        <div class="hint-box"><strong>💡 İpucu:</strong> Akış şeması bir problemi adım adım çözer. Adım sayısı (<strong>n</strong>) girdisi işleme girer ve kurala göre terim çıktısı üretilir.</div>
+        <div class="grid-2">
+          <div class="panel">
+            <h3>▶️ Animasyonlu Akış Şeması (2, 5, 8, 11, ...)</h3>
+            <div class="control-bar">
+              <label for="algN">Girdi (n):</label>
+              <input type="number" id="algN" value="6" min="1" max="30" style="width:70px;">
+              <button class="btn btn-primary btn-sm" type="button" onclick="runAlgoAnim()">▶ Algoritmayı Çalıştır</button>
+            </div>
+            <div class="flow-wrap" id="flowWrap">
+              <div class="flow-node oval" data-node="0">BAŞLA</div>
+              <div class="flow-arrow">↓</div>
+              <div class="flow-node" data-node="1">Girdi: Adım sayısı (n) oku</div>
+              <div class="flow-arrow">↓</div>
+              <div class="flow-node" data-node="2">İşlem: terim = 3 · n − 1</div>
+              <div class="flow-arrow">↓</div>
+              <div class="flow-node" data-node="3" id="flowOutNode">Çıktı: Sonucu yazdır</div>
+              <div class="flow-arrow">↓</div>
+              <div class="flow-node oval" data-node="4">BİTİR</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>📋 İzleme Tablosu (1’den n’e)</h3>
+            <div id="algStatus" style="font-weight:800; color:var(--indigo); margin-bottom:8px; font-size:0.86rem;">Başlatmak için butona tıkla.</div>
+            <div style="max-height:260px; overflow-y:auto;">
+              <table class="pat-table" id="algTraceTable">
+                <thead><tr><th>Adım (n)</th><th>3 · n − 1</th><th>Çıktı (Terim)</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADIM 5: ÖĞRENME KONTROLÜ -->
+    <section class="step-card" data-step="4">
+      <div class="step-head">
+        <div>
+          <span class="step-tag">Adım 5 • Değerlendirme</span>
+          <h2>Öğrenme Kontrolü</h2>
+          <p>Doğru/Yanlış, çoktan seçmeli, eşleştirme ve tanılayıcı dallanmış ağaç ile kendini test et.</p>
+        </div>
+        <button class="btn btn-amber btn-sm" type="button" id="resetQuizBtn">Tekrar Dene</button>
+      </div>
+      <div class="step-body">
+        <div class="grid-2">
+          <div>
+            <h3 style="margin:0 0 8px; font-size:0.95rem; color:var(--navy);">✅ Sorular</h3>
+            <div id="quizContainer"></div>
+          </div>
+          <div>
+            <h3 style="margin:0 0 8px; font-size:0.95rem; color:var(--navy);">🔗 Eşleştirme</h3>
+            <div class="panel" id="matchContainer" style="margin-bottom:12px;"></div>
+            <h3 style="margin:0 0 8px; font-size:0.95rem; color:var(--navy);">🌿 Tanılayıcı Dallanmış Ağaç</h3>
+            <div class="tree-box" id="diagTreeBox"></div>
+            <div id="finalReport" style="display:none; margin-top:12px; padding:12px; border-radius:12px; text-align:center; font-weight:900; background:var(--emerald-soft); border:1px solid #6ee7b7; color:#065f46;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- SABİT ALT ÇUBUK -->
+  <footer class="footer-bar">
+    <button class="btn btn-nav" id="prevBtn" type="button">← Geri</button>
+    <div class="step-indicator">
+      <span id="stepText">Adım 1 / 5</span>
+      <div class="dots" id="stepDots"></div>
+    </div>
+    <button class="btn btn-primary btn-nav" id="nextBtn" type="button">İleri →</button>
+  </footer>
+</div>
+
+<!-- HESAP MAKİNESİ -->
+<button class="calc-fab" id="calcFab" type="button">🧮 Hesap Makinesi</button>
+<div class="calc-panel" id="calcPanel">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+    <strong style="font-size:0.82rem;">Mini Hesap Makinesi</strong>
+    <button class="btn btn-sm" style="padding:1px 7px;" id="calcCloseBtn" type="button">✕</button>
+  </div>
+  <input class="calc-display" id="calcDisplay" type="text" readonly value="0">
+  <div class="calc-keys">
+    <button type="button" onclick="calcKey('7')">7</button><button type="button" onclick="calcKey('8')">8</button><button type="button" onclick="calcKey('9')">9</button><button class="op" type="button" onclick="calcKey('/')">÷</button>
+    <button type="button" onclick="calcKey('4')">4</button><button type="button" onclick="calcKey('5')">5</button><button type="button" onclick="calcKey('6')">6</button><button class="op" type="button" onclick="calcKey('*')">×</button>
+    <button type="button" onclick="calcKey('1')">1</button><button type="button" onclick="calcKey('2')">2</button><button type="button" onclick="calcKey('3')">3</button><button class="op" type="button" onclick="calcKey('-')">−</button>
+    <button type="button" onclick="calcKey('C')">C</button><button type="button" onclick="calcKey('0')">0</button><button class="eq" type="button" onclick="calcKey('=')">=</button><button class="op" type="button" onclick="calcKey('+')">+</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'mat6_tema2_v1';
+const TOTAL_STEPS = 5;
+let state = { step: 0, stars: 0, badges: {}, support: false, autoNarrate: false, voiceRate: 1 };
+let quizAns = {}, quizGraded = false;
+
+function loadState() {
+  try { const r = localStorage.getItem(STORAGE_KEY); if (r) state = Object.assign(state, JSON.parse(r)); } catch (e) {}
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  updateShellUI();
+}
+function toast(msg) {
+  const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// Navigation
+function buildDots() {
+  const h = document.getElementById('stepDots'); h.innerHTML = '';
+  for (let i = 0; i < TOTAL_STEPS; i++) {
+    const d = document.createElement('div'); d.className = 'dot'; d.onclick = () => goStep(i); h.appendChild(d);
+  }
+}
+function goStep(n) {
+  stopSpeech();
+  state.step = Math.max(0, Math.min(TOTAL_STEPS - 1, n));
+  saveState();
+  if (state.autoNarrate) setTimeout(() => speakStep(state.step), 250);
+}
+function updateShellUI() {
+  document.querySelectorAll('.step-card').forEach((c, i) => c.classList.toggle('active', i === state.step));
+  document.querySelectorAll('#stepDots .dot').forEach((d, i) => {
+    d.classList.toggle('active', i === state.step);
+    d.classList.toggle('done', !!state.badges[i] && i !== state.step);
+  });
+  document.getElementById('stepText').textContent = `Adım ${state.step + 1} / ${TOTAL_STEPS}`;
+  document.getElementById('prevBtn').disabled = state.step === 0;
+  document.getElementById('nextBtn').textContent = state.step === TOTAL_STEPS - 1 ? (quizGraded ? 'Başa Dön ↺' : 'Testi Bitir ✓') : 'İleri →';
+  document.getElementById('starCount').textContent = state.stars;
+  const sup = document.getElementById('supportToggle');
+  sup.classList.toggle('active', !!state.support);
+  document.getElementById('supportLabel').textContent = state.support ? 'Açık' : 'Kapalı';
+  document.body.classList.toggle('support-on', !!state.support);
+}
+document.getElementById('prevBtn').addEventListener('click', () => { if (state.step > 0) goStep(state.step - 1); });
+document.getElementById('nextBtn').addEventListener('click', () => {
+  if (state.step < TOTAL_STEPS - 1) goStep(state.step + 1);
+  else if (!quizGraded) gradeAll();
+  else goStep(0);
+});
+document.getElementById('supportToggle').addEventListener('click', () => {
+  state.support = !state.support; if (!state.support) document.getElementById('calcPanel').classList.remove('open'); saveState();
+});
+function awardStep(idx) {
+  if (!state.badges[idx]) {
+    state.badges[idx] = true; state.stars += 1; saveState();
+    const pill = document.querySelector('.star-pill');
+    if (pill) { pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump'); }
+    toast('Harika! +1 yıldız kazandın ⭐');
+  } else toast('Bu atölyenin rozetini zaten aldın!');
+}
+
+// Voice (Web Speech API)
+const NARRATIONS = [
+  "İşlemlerle cebirsel düşünme ve değişimler laboratuvarına hoş geldin! İleri butonuna basarak atölyelere başlayabilirsin.",
+  "Cebirsel ifade ve değişken atölyesindesin. Bir gerçek yaşam senaryosu seç ve kaydırıcıyla değişken değerini değiştirerek sonucun nasıl değiştiğini izle.",
+  "Örüntü ve çokgen açıları atölyesi. Sayı örüntüsünün kuralını belirle veya düzgün çokgenin kenar sayısını değiştirerek iç ve dış açıları incele.",
+  "Cebirsel algoritma ve akış şeması stüdyosu. Algoritmayı çalıştır butonuna basarak adımların animasyonlu olarak nasıl işlendiğini izle.",
+  "Öğrenme kontrolü zamanı! Soruları cevapla ve testi bitir butonuna basarak puanını gör."
+];
+let paused = false;
+function setWave(on) { document.getElementById('soundWave').classList.toggle('playing', on); }
+function stopSpeech() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); paused = false; setWave(false); }
+function speakStep(i) {
+  if (!('speechSynthesis' in window)) return toast('Tarayıcı sesli anlatımı desteklemiyor.');
+  stopSpeech();
+  const u = new SpeechSynthesisUtterance(NARRATIONS[i] || '');
+  u.lang = 'tr-TR'; u.rate = Number(state.voiceRate) || 1;
+  const v = window.speechSynthesis.getVoices().find(x => (x.lang || '').toLowerCase().startsWith('tr'));
+  if (v) u.voice = v;
+  u.onstart = () => setWave(true); u.onend = () => setWave(false); u.onerror = () => setWave(false);
+  window.speechSynthesis.speak(u);
+}
+document.getElementById('voicePlayBtn').addEventListener('click', () => speakStep(state.step));
+document.getElementById('voiceStopBtn').addEventListener('click', stopSpeech);
+document.getElementById('voicePauseBtn').addEventListener('click', () => {
+  if (!('speechSynthesis' in window)) return;
+  if (window.speechSynthesis.speaking && !paused) { window.speechSynthesis.pause(); paused = true; setWave(false); }
+  else if (paused) { window.speechSynthesis.resume(); paused = false; setWave(true); }
+});
+document.getElementById('voiceRate').addEventListener('change', e => { state.voiceRate = Number(e.target.value); saveState(); });
+document.getElementById('autoNarrateChk').addEventListener('change', e => { state.autoNarrate = e.target.checked; saveState(); });
+
+// Calc
+let calcExpr = '';
+document.getElementById('calcFab').addEventListener('click', () => document.getElementById('calcPanel').classList.toggle('open'));
+document.getElementById('calcCloseBtn').addEventListener('click', () => document.getElementById('calcPanel').classList.remove('open'));
+function calcKey(k) {
+  const d = document.getElementById('calcDisplay');
+  if (k === 'C') { calcExpr = ''; d.value = '0'; return; }
+  if (k === '=') {
+    try { if (/^[0-9+\-*/. ]+$/.test(calcExpr) && calcExpr.length) { const r = Function('"use strict";return (' + calcExpr + ')')(); calcExpr = String(Math.round(r*1000)/1000); d.value = calcExpr; } }
+    catch { d.value = 'Hata'; calcExpr = ''; }
+    return;
+  }
+  calcExpr += k; d.value = calcExpr.replace(/\*/g,'×').replace(/\//g,'÷');
+}
+
+// ATÖLYE 1 (MAT.6.2.1)
+const SCENARIOS = {
+  simit: { expr: '9·m + 5', v: 'm', a: 9, b: 5, text: '9 TL olan simitten m tane alınıp 5 TL ayran eklendiğinde toplam ücret.' },
+  kutup: { expr: '4·x + 12', v: 'x', a: 4, b: 12, text: 'Her birinde x kitap olan 4 kutuya 12 yedek kitap eklendiğinde toplam kitap.' },
+  tasarruf: { expr: '15·n − 20', v: 'n', a: 15, b: -20, text: 'Haftada 15 TL biriktirilip 20 TL harcandığında n hafta sonra kalan para.' },
+  cevre: { expr: '2·x + 12', v: 'x', a: 2, b: 12, text: 'Kısa kenarı x br, uzun kenarı 6 br olan dikdörtgenin çevresi.' }
+};
+function renderM1() {
+  const s = SCENARIOS[document.getElementById('m1Scenario').value];
+  const val = Number(document.getElementById('m1Slider').value);
+  const exprEl = document.getElementById('m1Expr');
+  exprEl.textContent = s.expr;
+  exprEl.classList.remove('pop-anim'); void exprEl.offsetWidth; exprEl.classList.add('pop-anim');
+  document.getElementById('m1Var').textContent = s.v;
+  document.getElementById('m1Coef').textContent = s.a;
+  document.getElementById('m1Const').textContent = s.b >= 0 ? `+${s.b}` : s.b;
+  document.getElementById('m1Text').textContent = s.text;
+  document.getElementById('m1VarName').textContent = s.v;
+  document.getElementById('m1VarVal').textContent = val;
+  const res = s.a * val + s.b;
+  document.getElementById('m1CalcStep').textContent = `${s.a} · ${val} ${s.b >= 0 ? '+' : '−'} ${Math.abs(s.b)}`;
+  document.getElementById('m1CalcRes').textContent = `= ${res}`;
+  const tb = document.querySelector('#m1Table tbody');
+  tb.innerHTML = [1, 2, 3, val].map(x => `<tr><td>${s.v} = ${x}</td><td>${s.a}·${x} ${s.b>=0?'+':'−'} ${Math.abs(s.b)}</td><td><strong>${s.a*x+s.b}</strong></td></tr>`).join('');
+}
+document.getElementById('m1Scenario').addEventListener('change', renderM1);
+document.getElementById('m1Slider').addEventListener('input', renderM1);
+
+// ATÖLYE 2 (MAT.6.2.2)
+function renderPat() {
+  const a = Number(document.getElementById('patA').value) || 1;
+  const b = Number(document.getElementById('patB').value) || 0;
+  const tn = Number(document.getElementById('patN').value) || 10;
+  document.getElementById('patRuleText').textContent = `Genel kural: ${a}·n ${b >= 0 ? '+' : '−'} ${Math.abs(b)}`;
+  document.getElementById('patTargetHead').textContent = tn;
+  document.querySelector('#patTable tbody').innerHTML = `<tr><td><strong>Terim</strong></td>${[1,2,3,4,5,tn].map(n => `<td>${a*n+b}</td>`).join('')}</tr>`;
+}
+['patA','patB','patN'].forEach(id => document.getElementById(id).addEventListener('input', renderPat));
+
+function renderPoly() {
+  const n = Number(document.getElementById('polyN').value);
+  const sum = (n - 2) * 180;
+  const ext = Math.round((360 / n) * 10) / 10;
+  const intr = Math.round((180 - ext) * 10) / 10;
+  document.getElementById('polyNVal').textContent = n;
+  document.getElementById('polySum').textContent = `${sum}°`;
+  document.getElementById('polyExt').textContent = `${ext}°`;
+  document.getElementById('polyInt').textContent = `${intr}°`;
+  document.getElementById('polyFormula').textContent = `(${n} − 2) · 180° = ${sum}°  •  Dış açı = 360° ÷ ${n} = ${ext}°`;
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const ang = (Math.PI * 2 * i) / n - Math.PI / 2;
+    pts.push(`${(60 + 46 * Math.cos(ang)).toFixed(1)},${(60 + 46 * Math.sin(ang)).toFixed(1)}`);
+  }
+  const shape = document.getElementById('polyShape');
+  const txt = document.getElementById('polyCenterText');
+  if (shape) shape.setAttribute('points', pts.join(' '));
+  if (txt) txt.textContent = `n=${n}`;
+}
+document.getElementById('polyN').addEventListener('input', renderPoly);
+
+// ATÖLYE 3 (MAT.6.2.3)
+let algTimers = [];
+function runAlgoAnim() {
+  algTimers.forEach(t => clearTimeout(t)); algTimers = [];
+  const n = Math.max(1, Math.min(30, Number(document.getElementById('algN').value) || 6));
+  document.getElementById('algN').value = n;
+  const nodes = document.querySelectorAll('#flowWrap .flow-node');
+  nodes.forEach(x => x.classList.remove('active'));
+  const tb = document.querySelector('#algTraceTable tbody'); tb.innerHTML = '';
+  const st = document.getElementById('algStatus');
+  const res = 3 * n - 1;
+  const seq = [
+    [0, 'Algoritma başlatıldı...'],
+    [1, `Girdi okundu: n = ${n}`],
+    [2, `Hesaplanıyor: 3 · ${n} − 1 = ${res}`],
+    [3, `Çıktı üretildi: ${res}`],
+    [4, `Algoritma tamamlandı! ${n}. terim = ${res}`]
+  ];
+  document.getElementById('flowOutNode').textContent = `Çıktı: Sonucu yazdır (${res})`;
+  seq.forEach(([idx, msg], i) => {
+    algTimers.push(setTimeout(() => {
+      nodes.forEach(x => x.classList.remove('active'));
+      nodes[idx].classList.add('active');
+      st.textContent = msg;
+      if (idx === 3) {
+        tb.innerHTML = Array.from({length: n}, (_, k) => {
+          const step = k + 1;
+          return `<tr><td>${step}</td><td>3·${step} − 1</td><td><strong>${3*step-1}</strong></td></tr>`;
+        }).join('');
+      }
+    }, i * 700));
+  });
+}
+
+// QUIZ
+const QUIZ = [
+  { id: 'q1', q: 'D/Y: "4·x + 7" ifadesinde sabit terim 7’dir.', opts: ['Doğru', 'Yanlış'], a: 0, exp: 'Değişken içermeyen terim (7) sabit terimdir.' },
+  { id: 'q2', q: 'D/Y: "3·a" ifadesinin katsayısı a’dır.', opts: ['Doğru', 'Yanlış'], a: 1, exp: 'Katsayı değişkenin önündeki sayıdır, yani 3’tür.' },
+  { id: 'q3', q: 'Genel kuralı 2·n + 3 olan örüntünün 6. terimi kaçtır?', opts: ['12', '15', '18', '21'], a: 1, exp: '2·6 + 3 = 15.' },
+  { id: 'q4', q: 'Düzgün altıgende bir dış açının ölçüsü kaç derecedir?', opts: ['45°', '60°', '90°', '120°'], a: 1, exp: '360° ÷ 6 = 60°.' }
+];
+const MATCHES = [
+  { id: 'm1', label: 'Katsayı (5x+2)', ans: '5' },
+  { id: 'm2', label: '3n−1 (n=4)', ans: '11' },
+  { id: 'm3', label: 'Dış açı (n=4)', ans: '90°' }
+];
+function renderQuiz() {
+  const qc = document.getElementById('quizContainer'); qc.innerHTML = '';
+  QUIZ.forEach((it, i) => {
+    const d = document.createElement('div'); d.className = 'q-card'; d.id = 'card-' + it.id;
+    d.innerHTML = `<div style="font-size:0.86rem;"><strong>${i+1}.</strong> ${it.q}</div>
+      <div class="q-opts">${it.opts.map((o,j)=>`<button class="q-opt" type="button" data-i="${j}">${o}</button>`).join('')}</div>
+      <div class="q-fb" id="fb-${it.id}"></div>`;
+    d.querySelectorAll('.q-opt').forEach(b => b.addEventListener('click', () => {
+      d.querySelectorAll('.q-opt').forEach(x => x.classList.remove('selected'));
+      b.classList.add('selected'); quizAns[it.id] = Number(b.dataset.i);
+    }));
+    qc.appendChild(d);
+  });
+  const mc = document.getElementById('matchContainer'); mc.innerHTML = '';
+  const opts = ['5', '11', '90°'];
+  MATCHES.forEach(m => {
+    const r = document.createElement('div'); r.className = 'match-row'; r.id = 'row-' + m.id;
+    r.innerHTML = `<strong>${m.label}</strong><select id="sel-${m.id}"><option value="">Seçiniz...</option>${opts.map(o=>`<option value="${o}">${o}</option>`).join('')}</select>`;
+    mc.appendChild(r);
+  });
+}
+const DIAG = {
+  root: { q: 'n kenarlı düzgün çokgende dış açı 360° ÷ n ile bulunur.', d: 'n2', y: 'n3' },
+  n2: { q: '4·a ile a+a+a+a denk ifadelerdir.', d: 'e1', y: 'e2' },
+  n3: { q: 'x+8 ifadesinde sabit terim x’tir.', d: 'e3', y: 'e4' }
+};
+let diagKey = 'root';
+function renderDiag() {
+  const b = document.getElementById('diagTreeBox');
+  if (diagKey.startsWith('e')) {
+    const n = diagKey.replace('e','');
+    b.innerHTML = `<strong>${n}. Çıkış:</strong> ${n==='1' ? '🏆 Doğru yoldan ulaştın!' : 'Kararlarını tekrar gözden geçir.'}<br>
+      <button class="btn btn-sm" style="margin-top:6px;" type="button" onclick="diagKey='root'; renderDiag();">Tekrar</button>`;
+    return;
+  }
+  const nd = DIAG[diagKey];
+  b.innerHTML = `<p style="margin:0 0 8px; font-weight:700; font-size:0.86rem;">"${nd.q}"</p>
+    <div style="display:flex; justify-content:center; gap:8px;">
+      <button class="btn btn-emerald btn-sm" type="button" onclick="diagKey='${nd.d}'; renderDiag();">D</button>
+      <button class="btn btn-amber btn-sm" type="button" onclick="diagKey='${nd.y}'; renderDiag();">Y</button>
+    </div>`;
+}
+function gradeAll() {
+  let c = 0, t = 0;
+  QUIZ.forEach(it => {
+    t++; const ok = quizAns[it.id] === it.a; if (ok) c++;
+    const card = document.getElementById('card-' + it.id);
+    card.classList.toggle('correct', ok); card.classList.toggle('wrong', !ok);
+    document.getElementById('fb-' + it.id).textContent = (ok ? '✅ ' : '❌ ') + it.exp;
+  });
+  MATCHES.forEach(m => {
+    t++; const ok = document.getElementById('sel-' + m.id).value === m.ans; if (ok) c++;
+    document.getElementById('row-' + m.id).style.background = ok ? 'var(--emerald-soft)' : 'var(--rose-soft)';
+  });
+  const r = document.getElementById('finalReport');
+  r.style.display = 'block'; r.textContent = `Başarın: ${c} / ${t} (%${Math.round(c/t*100)})`;
+  quizGraded = true;
+  if (!state.badges[4]) { state.badges[4] = true; state.stars += 2; toast('Test tamamlandı! +2 yıldız ⭐'); }
+  saveState();
+}
+document.getElementById('resetQuizBtn').addEventListener('click', () => {
+  quizAns = {}; quizGraded = false; diagKey = 'root';
+  document.getElementById('finalReport').style.display = 'none';
+  renderQuiz(); renderDiag(); updateShellUI();
+});
+
+// INIT
+loadState();
+document.getElementById('autoNarrateChk').checked = !!state.autoNarrate;
+document.getElementById('voiceRate').value = String(state.voiceRate || 1);
+buildDots();
+updateShellUI();
+renderM1();
+renderPat();
+renderPoly();
+renderQuiz();
+renderDiag();
+</script>
+</body>
+</html>

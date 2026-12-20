@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6. Sınıf Matematik Lab: Geometrik Şekiller (3. Tema)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fdf8f3;
+    --surface: #ffffff;
+    --surface-soft: #f8f5f0;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e8e0d5;
+    --navy: #312e81;
+    --indigo: #6366f1;
+    --indigo-soft: #eef2ff;
+    --emerald: #10b981;
+    --emerald-soft: #ecfdf5;
+    --amber: #f59e0b;
+    --amber-soft: #fffbeb;
+    --rose: #f43f5e;
+    --rose-soft: #fff1f2;
+    --radius: 22px;
+    --radius-sm: 12px;
+    --shadow: 0 18px 42px rgba(49, 46, 129, 0.08), 0 4px 12px rgba(15, 23, 42, 0.04);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100vh; width: 100%; overflow: hidden;
+    font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background:
+      radial-gradient(circle at 12% 18%, rgba(99, 102, 241, 0.10), transparent 32%),
+      radial-gradient(circle at 88% 82%, rgba(245, 158, 11, 0.12), transparent 34%),
+      radial-gradient(circle at 75% 15%, rgba(16, 185, 129, 0.09), transparent 28%),
+      var(--bg);
+    color: var(--text);
+  }
+  button, input, select { font-family: inherit; font-size: 0.94rem; }
+  .app-shell { display: flex; flex-direction: column; height: 100vh; width: 100%; }
+
+  /* Top Bar */
+  .topbar {
+    height: 64px; flex-shrink: 0;
+    background: linear-gradient(110deg, #312e81 0%, #4f46e5 55%, #0d9488 100%);
+    color: #fff; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 22px; gap: 12px; box-shadow: 0 8px 24px rgba(49, 46, 129, 0.18); z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand-badge {
+    width: 38px; height: 38px; border-radius: 14px;
+    background: rgba(255,255,255,0.22); backdrop-filter: blur(6px);
+    display: grid; place-items: center; font-weight: 900; font-size: 1rem; flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.35);
+    transition: transform 0.25s ease;
+  }
+  .brand-badge:hover { transform: rotate(-6deg) scale(1.06); }
+  .brand-title { font-size: 1.06rem; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-sub { font-size: 0.74rem; opacity: 0.9; white-space: nowrap; font-weight: 600; }
+  .top-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .star-pill {
+    background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.32);
+    padding: 6px 14px; border-radius: 999px; font-size: 0.86rem; font-weight: 800;
+  }
+  .star-pill.bump { animation: starPop 0.45s cubic-bezier(.17,.89,.32,1.49); }
+  .support-toggle {
+    display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.38);
+    background: rgba(255,255,255,0.14); color: #fff; font-size: 0.83rem; font-weight: 800;
+  }
+  .support-toggle.active { background: #fbbf24; border-color: #fde68a; color: #1e293b; }
+
+  /* Voice Bar */
+  .voice-bar {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28);
+    padding: 4px 9px; border-radius: 999px;
+  }
+  .voice-btn { border: none; background: transparent; color: #fff; font-weight: 800; font-size: 0.78rem; padding: 3px 6px; border-radius: 999px; cursor: pointer; }
+  .voice-btn:hover { background: rgba(255,255,255,0.22); }
+  .voice-rate { background: rgba(15,23,42,0.35); color: #fff; border: 1px solid rgba(255,255,255,0.28); border-radius: 999px; padding: 2px 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+  .voice-rate option { color: #0f172a; }
+  .sound-wave { display: inline-flex; align-items: center; gap: 2px; height: 14px; width: 18px; opacity: 0.35; }
+  .sound-wave.playing { opacity: 1; }
+  .sound-wave span { display: block; width: 3px; height: 4px; background: #fbbf24; border-radius: 2px; }
+  .sound-wave.playing span:nth-child(1) { animation: wave 0.7s ease-in-out infinite 0s; }
+  .sound-wave.playing span:nth-child(2) { animation: wave 0.7s ease-in-out infinite 0.18s; }
+  .sound-wave.playing span:nth-child(3) { animation: wave 0.7s ease-in-out infinite 0.36s; }
+  @keyframes wave { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+  @keyframes floatY { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+  .hero-float { display: inline-block; animation: floatY 3s ease-in-out infinite; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes starPop { 0% { transform: scale(1); } 45% { transform: scale(1.25) rotate(-5deg); } 100% { transform: scale(1) rotate(0deg); } }
+
+  /* Stage */
+  .stage { flex: 1; min-height: 0; padding: 16px 22px; display: flex; justify-content: center; align-items: stretch; overflow: hidden; }
+  .step-card {
+    display: none; width: 100%; max-width: 1180px; height: 100%;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); flex-direction: column; overflow: hidden;
+    animation: fadeIn 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .step-card.active { display: flex; }
+  .step-head {
+    flex-shrink: 0; padding: 14px 24px; border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #ffffff 0%, #faf7f2 100%);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .step-tag {
+    display: inline-block; font-size: 0.72rem; font-weight: 900; text-transform: uppercase;
+    letter-spacing: 0.04em; padding: 3px 10px; border-radius: 999px;
+    background: var(--indigo-soft); color: var(--indigo); margin-bottom: 4px;
+  }
+  .step-head h2 { margin: 0; font-size: 1.24rem; font-weight: 900; color: var(--navy); }
+  .step-head p { margin: 0; font-size: 0.86rem; color: var(--muted); font-weight: 600; }
+  .step-body { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 24px; }
+
+  /* Footer */
+  .footer-bar {
+    height: 64px; flex-shrink: 0; background: #fff; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 22px; gap: 12px;
+    z-index: 20; box-shadow: 0 -2px 12px rgba(15,23,42,0.04);
+  }
+  .step-indicator { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .step-indicator span { font-size: 0.82rem; font-weight: 800; color: var(--navy); }
+  .dots { display: flex; gap: 8px; }
+  .dot { width: 10px; height: 10px; border-radius: 999px; background: #cbd5e1; cursor: pointer; transition: all 0.22s; }
+  .dot.done { background: var(--emerald); }
+  .dot.active { width: 28px; background: var(--indigo); }
+
+  /* Buttons */
+  .btn {
+    border: 1px solid var(--border); background: #fff; color: var(--text);
+    padding: 9px 15px; border-radius: var(--radius-sm); font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: transform 0.16s ease, box-shadow 0.16s ease; box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+  }
+  .btn:hover:not(:disabled) { background: var(--surface-soft); transform: translateY(-2px); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: linear-gradient(135deg, #6366f1, #4f46e5); border-color: #4f46e5; color: #fff; }
+  .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); border-color: #059669; color: #fff; }
+  .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); border-color: #d97706; color: #fff; }
+  .btn-sm { padding: 6px 11px; font-size: 0.82rem; }
+  .btn-nav { padding: 10px 20px; font-size: 0.94rem; border-radius: 14px; }
+
+  /* Layout */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 860px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } .brand-sub { display: none; } }
+  .panel { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 16px; padding: 15px 16px; }
+  .panel h3 { margin: 0 0 10px; font-size: 1rem; font-weight: 900; color: var(--navy); }
+  .control-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
+  input[type="number"], select { padding: 6px 10px; border: 1px solid var(--border); border-radius: 10px; font-weight: 700; background: #fff; }
+  input[type="range"] { accent-color: var(--indigo); cursor: pointer; }
+
+  .hint-box { display: none; background: var(--amber-soft); border: 1px dashed #f59e0b; color: #78350f; padding: 9px 13px; border-radius: 12px; margin-bottom: 12px; font-size: 0.85rem; }
+  body.support-on .hint-box { display: block; }
+
+  .hero-box {
+    background: linear-gradient(125deg, #eef2ff 0%, #fef3c7 52%, #ecfdf5 100%);
+    border: 1px solid #e2d9f3; border-radius: 20px; padding: 24px 28px; margin-bottom: 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .hero-box h2 { margin: 0 0 6px; font-size: 1.55rem; font-weight: 900; color: var(--navy); }
+  .hero-box p { margin: 0; color: var(--muted); max-width: 680px; font-weight: 600; }
+  .goal-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 16px; transition: transform 0.2s ease; }
+  .goal-card:hover { transform: translateY(-4px); border-color: #c7d2fe; }
+  .goal-card strong { display: block; color: var(--indigo); margin-bottom: 5px; font-size: 0.9rem; font-weight: 900; }
+  .goal-card p { margin: 0; font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+
+  .svg-stage {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px;
+    padding: 10px; display: flex; justify-content: center; align-items: center;
+    margin-bottom: 10px;
+  }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .chip-btn {
+    border: 1px solid var(--border); background: #fff; padding: 6px 12px; border-radius: 999px;
+    font-weight: 800; font-size: 0.82rem; cursor: pointer;
+  }
+  .chip-btn.active { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+
+  .prop-list { margin: 0; padding-left: 18px; font-size: 0.88rem; color: var(--text); font-weight: 600; line-height: 1.7; }
+  .anat-box { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+  .anat-box span { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 800; }
+  .anat-box strong { font-size: 1.05rem; color: var(--navy); }
+
+  /* Quiz */
+  .q-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 11px 13px; margin-bottom: 8px; }
+  .q-card.correct { background: var(--emerald-soft); border-color: #6ee7b7; }
+  .q-card.wrong { background: var(--rose-soft); border-color: #fda4af; }
+  .q-opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+  .q-opt { padding: 5px 12px; border: 1px solid var(--border); background: #fff; border-radius: 9px; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+  .q-opt.selected { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  .q-fb { font-size: 0.8rem; font-weight: 700; margin-top: 6px; }
+  .match-row { display: grid; grid-template-columns: 120px 1fr; gap: 8px; align-items: center; padding: 6px; border-bottom: 1px dashed var(--border); font-size: 0.84rem; }
+  .tree-box { background: var(--indigo-soft); border: 2px solid #c7d2fe; border-radius: 14px; padding: 12px; text-align: center; }
+
+  /* Calc */
+  .calc-fab { position: fixed; right: 20px; bottom: 76px; z-index: 60; display: none; background: #fbbf24; color: #0f172a; border: none; border-radius: 999px; padding: 10px 16px; font-weight: 800; box-shadow: 0 6px 20px rgba(15,23,42,0.22); cursor: pointer; }
+  body.support-on .calc-fab { display: inline-flex; align-items: center; gap: 6px; }
+  .calc-panel { position: fixed; right: 20px; bottom: 126px; z-index: 65; width: 236px; background: #fff; border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 14px 36px rgba(15,23,42,0.2); padding: 10px; display: none; }
+  .calc-panel.open { display: block; }
+  .calc-display { width: 100%; text-align: right; font-size: 1.15rem; font-weight: 800; padding: 6px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-soft); margin-bottom: 6px; }
+  .calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .calc-keys button { padding: 8px 2px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-weight: 800; cursor: pointer; }
+  .calc-keys button.op { background: var(--indigo-soft); color: var(--indigo); }
+  .calc-keys button.eq { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+
+  .toast { position: fixed; left: 50%; top: 72px; transform: translateX(-50%) translateY(-12px); background: #1e293b; color: #fff; padding: 9px 18px; border-radius: 999px; font-size: 0.84rem; font-weight: 800; opacity: 0; pointer-events: none; transition: all 0.25s; z-index: 80; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- ÜST ÇUBUK -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">6M</div>
+      <div>
+        <div class="brand-title">6. Sınıf Matematik Lab: Geometrik Şekiller (3. Tema)</div>
+        <div class="brand-sub">Türkiye Yüzyılı Maarif Modeli • Animasyonlu &amp; Sesli Keşif</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="voice-bar" aria-label="Sesli Anlatım">
+        <div class="sound-wave" id="soundWave"><span></span><span></span><span></span></div>
+        <button class="voice-btn" id="voicePlayBtn" type="button" title="Bu adımı dinle">🔊 Dinle</button>
+        <button class="voice-btn" id="voicePauseBtn" type="button" title="Duraklat / Devam">⏸</button>
+        <button class="voice-btn" id="voiceStopBtn" type="button" title="Sustur">⏹</button>
+        <select class="voice-rate" id="voiceRate" title="Hız">
+          <option value="0.9">0.9x</option>
+          <option value="1" selected>1.0x</option>
+          <option value="1.15">1.15x</option>
+        </select>
+      </div>
+      <div class="star-pill">⭐ <span id="starCount">0</span> Yıldız</div>
+      <button class="support-toggle" id="supportToggle" type="button">🧰 Destek: <span id="supportLabel">Kapalı</span></button>
+    </div>
+  </header>
+
+  <!-- ORTA SAHNE -->
+  <main class="stage">
+
+    <!-- ADIM 1: HOŞ GELDİN -->
+    <section class="step-card active" data-step="0">
+      <div class="step-head">
+        <div>
+          <span class="step-tag">Adım 1 • Başlangıç</span>
+          <h2>Geometrik Şekiller Laboratuvarı</h2>
+          <p>Paralel doğrular, kesen açılar, üçgenler ve özel dörtgenlerin köşegen dünyasını keşfet.</p>
+        </div>
+      </div>
+      <div class="step-body">
+        <div class="hero-box">
+          <div>
+            <h2>Açılar ve Dörtgenler Dünyasına Hoş Geldin! <span class="hero-float">📐</span></h2>
+            <p>İki paralel doğrunun bir kesenle yaptığı <strong>yöndeş, iç ters ve dış ters</strong> açıları, özel dörtgenlerin <strong>köşegen</strong> özelliklerini ve açı problemlerini adım adım keşfet!</p>
+            <label style="display:inline-flex; align-items:center; gap:7px; margin-top:10px; font-size:0.85rem; font-weight:800; color:var(--indigo); cursor:pointer;">
+              <input type="checkbox" id="autoNarrateChk" style="width:16px; height:16px; accent-color:var(--indigo);">
+              Adım değiştirince otomatik sesli anlatım başlat (tr-TR)
+            </label>
+          </div>
+          <button class="btn btn-emerald btn-nav" type="button" onclick="goStep(1)">Başlayalım! →</button>
+        </div>
+        <div class="hint-box"><strong>💡 İpucu:</strong> Destek Modu açık! Her adımda bu sarı ipucu kutularını ve sağ altta mini hesap makinesini kullanabilirsin.</div>
+        <div class="grid-3">
+          <div class="goal-card">
+            <strong>MAT.6.3.1 • Atölye 1</strong>
+            <p>İki paralel doğru ve bir kesenle oluşan yöndeş, iç ters ve dış ters açıları canlı ölç.</p>
+          </div>
+          <div class="goal-card">
+            <strong>MAT.6.3.2 &amp; 3.3 • Atölye 2</strong>
+            <p>Yamuk, paralelkenar, eşkenar dörtgen, dikdörtgen ve karenin açı, kenar ve köşegen özelliklerini incele.</p>
+          </div>
+          <div class="goal-card">
+            <strong>MAT.6.3.4 • Atölye 3</strong>
+            <p>Üçgen ve dörtgenlerin açılarıyla ilgili etkileşimli problemleri çöz ve öğrenmeni kontrol et.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADIM 2: MAT.6.3.1 PARALEL DOĞRULAR & KESEN -->
+    <section class="step-card" data-step="1">
+      <div class="step-head">
+        <div>
+          <span class="step-tag">MAT.6.3.1 • Atölye 1</span>
+          <h2>Paralel Doğrular ve Kesen Açılar</h2>
+          <p>Kesen doğrunun eğimini kaydır, yöndeş / iç ters / dış ters açı çiftlerinin eşliğini gözlemle.</p>
+        </div>
+        <button class="btn btn-emerald btn-sm" type="button" onclick="awardStep(1)">Rozet Al (+1 ⭐)</button>
+      </div>
+      <div class="step-body">
+        <div class="hint-box"><strong>💡 İpucu:</strong> İki paralel doğru bir kesenle kesildiğinde oluşan <strong>yöndeş, iç ters ve dış ters</strong> açılar birbirine <strong>eş</strong> olur!</div>
+        <div class="grid-2">
+          <div class="panel">
+            <h3>📏 Canlı Paralel Doğru Modeli (d₁ ∥ d₂)</h3>
+            <div class="control-bar">
+              <label for="transAngle">Kesen açısı:</label>
+              <input type="range" id="transAngle" min="20" max="160" value="60" style="flex:1;">
+              <strong id="transAngleVal" style="color:var(--indigo);">60° (Dar)</strong>
+            </div>
+            <div class="chip-row" id="angleModeChips">
+              <button class="chip-btn active" type="button" data-mode="yondes">Yöndeş (a = e)</button>
+              <button class="chip-btn" type="button" data-mode="icters">İç Ters (c = f)</button>
+              <button class="chip-btn" type="button" data-mode="disters">Dış Ters (a = h)</button>
+            </div>
+            <div class="svg-stage">
+              <svg id="parallelSvg" viewBox="0 0 360 220" width="100%" height="210">
+                <line x1="20" y1="65" x2="340" y2="65" stroke="#312e81" stroke-width="3" stroke-linecap="round"/>
+                <line x1="20" y1="155" x2="340" y2="155" stroke="#312e81" stroke-width="3" stroke-linecap="round"/>
+                <text x="24" y="55" font-size="12" font-weight="900" fill="#312e81">d₁</text>
+                <text x="24" y="145" font-size="12" font-weight="900" fill="#312e81">d₂</text>
+                <!-- Paralellik okları -->
+                <path d="M 308 61 L 316 65 L 308 69" fill="none" stroke="#312e81" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M 308 151 L 316 155 L 308 159" fill="none" stroke="#312e81" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Kesen doğru -->
+                <line id="transLine" x1="120" y1="10" x2="240" y2="210" stroke="#6366f1" stroke-width="3" stroke-linecap="round"/>
+                <!-- Gerçek açı dilimleri (yaylar) -->
+                <path id="arc1" fill="rgba(16,185,129,0.28)" stroke="#059669" stroke-width="2.2"/>
+                <path id="arc2" fill="rgba(16,185,129,0.28)" stroke="#059669" stroke-width="2.2"/>
+                <!-- Kesişim noktaları -->
+                <circle id="ptTop" cx="180" cy="65" r="4" fill="#312e81"/>
+                <circle id="ptBot" cx="180" cy="155" r="4" fill="#312e81"/>
+                <!-- Açı etiketleri -->
+                <text id="lbl1" x="180" y="42" text-anchor="middle" dominant-baseline="middle" font-size="12.5" font-weight="900" fill="#065f46">60°</text>
+                <text id="lbl2" x="180" y="182" text-anchor="middle" dominant-baseline="middle" font-size="12.5" font-weight="900" fill="#065f46">60°</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>📌 Açı Sınıflandırma Özeti</h3>
+            <div class="grid-3" style="margin-bottom:12px;">
+              <div class="anat-box"><span id="pTypeLabel">Dar Açı</span><strong id="pAcute">60°</strong></div>
+              <div class="anat-box"><span id="pCompLabel">Geniş Açı</span><strong id="pObtuse">120°</strong></div>
+              <div class="anat-box"><span>Toplam</span><strong>180°</strong></div>
+            </div>
+            <ul class="prop-list" id="angleExplainList">
+              <li><strong>Dar açı:</strong> Ölçüsü 0° ile 90° arasındadır.</li>
+              <li><strong>Dik açı:</strong> Ölçüsü tam <strong>90°</strong>’dir.</li>
+              <li><strong>Geniş açı:</strong> Ölçüsü 90° ile 180° arasındadır.</li>
+              <li><strong>Yöndeş / İç Ters / Dış Ters:</strong> Paralel doğrularda ölçüleri birbirine <strong>eş</strong>tir.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADIM 3: MAT.6.3.2 & MAT.6.3.3 DÖRTGENLER & KÖŞEGEN -->
+    <section class="step-card" data-step="2">
+      <div class="step-head">
+        <div>
+          <span class="step-tag">MAT.6.3.2 &amp; 6.3.3 • Atölye 2</span>
+          <h2>Özel Dörtgenler ve Köşegen Stüdyosu</h2>
+          <p>Dörtgeni seç; kenar, iç açı ve birbirini ortalayan köşegen özelliklerini canlı SVG üzerinde keşfet.</p>
+        </div>
+        <button class="btn btn-emerald btn-sm" type="button" onclick="awardStep(2)">Rozet Al (+1 ⭐)</button>
+      </div>
+      <div class="step-body">
+        <div class="hint-box"><strong>💡 İpucu:</strong> Tüm dörtgenlerin iç açıları toplamı <strong>360°</strong>’dir. Köşegenleri birbirini <strong>dik ortalayan ve eşit</strong> olan tek dörtgen <strong>kare</strong>dir.</div>
+        <div class="chip-row" id="quadChips">
+          <button class="chip-btn active" type="button" data-q="kare">Kare</button>
+          <button class="chip-btn" type="button" data-q="dikdortgen">Dikdörtgen</button>
+          <button class="chip-btn" type="button" data-q="eskenar">Eşkenar Dörtgen</button>
+          <button class="chip-btn" type="button" data-q="paralelkenar">Paralelkenar</button>
+          <button class="chip-btn" type="button" data-q="yamuk">Yamuk</button>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <h3 id="quadTitle">Kare</h3>
+            <div class="svg-stage">
+              <svg id="quadSvg" viewBox="0 0 260 180" width="100%" height="190">
+                <polygon id="quadPoly" fill="rgba(99,102,241,0.14)" stroke="#4f46e5" stroke-width="3" stroke-linejoin="round"></polygon>
+                <line id="diag1" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6,4"></line>
+                <line id="diag2" stroke="#10b981" stroke-width="2.5" stroke-dasharray="6,4"></line>
+              </svg>
+            </div>
+            <label style="font-size:0.85rem; font-weight:800; color:var(--navy); display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="checkbox" id="showDiagChk" checked style="accent-color:var(--indigo);"> Köşegenleri göster
+            </label>
+          </div>
+          <div class="panel">
+            <h3>🔍 Kenar, Açı ve Köşegen Özellikleri</h3>
+            <div class="grid-3" style="margin-bottom:10px;">
+              <div class="anat-box"><span>İç Açı Top.</span><strong>360°</strong></div>
+              <div class="anat-box"><span>Köşegen Eşit?</span><strong id="qDiagEq">Evet</strong></div>
+              <div class="anat-box"><span>Dik Kesişir?</span><strong id="qDiagPerp">Evet</strong></div>
+            </div>
+            <ul class="prop-list" id="quadProps"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADIM 4: MAT.6.3.4 PROBLEM ATÖLYESİ -->
+    <section class="step-card" data-step="3">
+      <div class="step-head">
+        <div>
+          <span class="step-tag">MAT.6.3.4 • Atölye 3</span>
+          <h2>Üçgen ve Dörtgen Açı Problemleri</h2>
+          <p>Üçgen (180°) ve dörtgen (360°) iç açı toplamlarını kullanarak bilinmeyen açıları bul.</p>
+        </div>
+        <button class="btn btn-emerald btn-sm" type="button" onclick="awardStep(3)">Rozet Al (+1 ⭐)</button>
+      </div>
+      <div class="step-body">
+        <div class="hint-box"><strong>💡 İpucu:</strong> Üçgende iç açılar toplamı <strong>180°</strong>, dörtgende ise <strong>360°</strong>’dir. Verilen açıları toplayıp toplamdan çıkar!</div>
+        <div class="grid-2">
+          <div class="panel">
+            <h3>🔺 Problem 1: Üçgende Eksik Açı</h3>
+            <p style="font-size:0.88rem; font-weight:600;">Bir ABC üçgeninde m(Â) = <strong>65°</strong> ve m(B̂) = <strong>48°</strong> ise m(Ĉ) kaç derecedir?</p>
+            <div class="control-bar">
+              <input type="number" id="prob1Ans" placeholder="°" style="width:90px;">
+              <button class="btn btn-primary btn-sm" type="button" onclick="checkProb(1, 67, '180° − (65° + 48°) = 67°')">Kontrol Et</button>
+            </div>
+            <div id="prob1Fb" style="font-size:0.85rem; font-weight:800;"></div>
+          </div>
+          <div class="panel">
+            <h3>🔷 Problem 2: Paralelkenarda Komşu Açı</h3>
+            <p style="font-size:0.88rem; font-weight:600;">Bir paralelkenarın dar açısı <strong>72°</strong> ise ardışık (komşu) geniş açısı kaç derecedir?</p>
+            <div class="control-bar">
+              <input type="number" id="prob2Ans" placeholder="°" style="width:90px;">
+              <button class="btn btn-primary btn-sm" type="button" onclick="checkProb(2, 108, 'Paralelkenarda ardışık açılar bütünlerdir: 180° − 72° = 108°')">Kontrol Et</button>
+            </div>
+            <div id="prob2Fb" style="font-size:0.85rem; font-weight:800;"></div>
+          </div>
+          <div class="panel">
+            <h3>🔶 Problem 3: Yamukta Eksik Açı</h3>
+            <p style="font-size:0.88rem; font-weight:600;">Bir yamuğun üç iç açısı <strong>80°, 100° ve 115°</strong> ise dördüncü açısı kaç derecedir?</p>
+            <div class="control-bar">
+              <input type="number" id="prob3Ans" placeholder="°" style="width:90px;">
+              <button class="btn btn-primary btn-sm" type="button" onclick="checkProb(3, 65, '360° − (80° + 100° + 115°) = 65°')">Kontrol Et</button>
+            </div>
+            <div id="prob3Fb" style="font-size:0.85rem; font-weight:800;"></div>
+          </div>
+          <div class="panel">
+            <h3>💎 Problem 4: Eşkenar Dörtgen Köşegeni</h3>
+            <p style="font-size:0.88rem; font-weight:600;">Eşkenar dörtgende köşegenlerin kesişme açısı kaç derecedir?</p>
+            <div class="control-bar">
+              <input type="number" id="prob4Ans" placeholder="°" style="width:90px;">
+              <button class="btn btn-primary btn-sm" type="button" onclick="checkProb(4, 90, 'Eşkenar dörtgende köşegenler birbirini dik (90°) ortalar.')">Kontrol Et</button>
+            </div>
+            <div id="prob4Fb" style="font-size:0.85rem; font-weight:800;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADIM 5: ÖĞRENME KONTROLÜ -->
+    <section class="step-card" data-step="4">
+      <div class="step-head">
+        <div>
+          <span class="step-tag">Adım 5 • Değerlendirme</span>
+          <h2>Öğrenme Kontrolü</h2>
+          <p>Doğru/Yanlış, çoktan seçmeli, eşleştirme ve tanılayıcı dallanmış ağaç ile kendini test et.</p>
+        </div>
+        <button class="btn btn-amber btn-sm" type="button" id="resetQuizBtn">Tekrar Dene</button>
+      </div>
+      <div class="step-body">
+        <div class="grid-2">
+          <div>
+            <h3 style="margin:0 0 8px; font-size:0.95rem; color:var(--navy);">✅ Sorular</h3>
+            <div id="quizContainer"></div>
+          </div>
+          <div>
+            <h3 style="margin:0 0 8px; font-size:0.95rem; color:var(--navy);">🔗 Eşleştirme</h3>
+            <div class="panel" id="matchContainer" style="margin-bottom:12px;"></div>
+            <h3 style="margin:0 0 8px; font-size:0.95rem; color:var(--navy);">🌿 Tanılayıcı Dallanmış Ağaç</h3>
+            <div class="tree-box" id="diagTreeBox"></div>
+            <div id="finalReport" style="display:none; margin-top:12px; padding:12px; border-radius:12px; text-align:center; font-weight:900; background:var(--emerald-soft); border:1px solid #6ee7b7; color:#065f46;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- SABİT ALT ÇUBUK -->
+  <footer class="footer-bar">
+    <button class="btn btn-nav" id="prevBtn" type="button">← Geri</button>
+    <div class="step-indicator">
+      <span id="stepText">Adım 1 / 5</span>
+      <div class="dots" id="stepDots"></div>
+    </div>
+    <button class="btn btn-primary btn-nav" id="nextBtn" type="button">İleri →</button>
+  </footer>
+</div>
+
+<!-- HESAP MAKİNESİ -->
+<button class="calc-fab" id="calcFab" type="button">🧮 Hesap Makinesi</button>
+<div class="calc-panel" id="calcPanel">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+    <strong style="font-size:0.82rem;">Mini Hesap Makinesi</strong>
+    <button class="btn btn-sm" style="padding:1px 7px;" id="calcCloseBtn" type="button">✕</button>
+  </div>
+  <input class="calc-display" id="calcDisplay" type="text" readonly value="0">
+  <div class="calc-keys">
+    <button type="button" onclick="calcKey('7')">7</button><button type="button" onclick="calcKey('8')">8</button><button type="button" onclick="calcKey('9')">9</button><button class="op" type="button" onclick="calcKey('/')">÷</button>
+    <button type="button" onclick="calcKey('4')">4</button><button type="button" onclick="calcKey('5')">5</button><button type="button" onclick="calcKey('6')">6</button><button class="op" type="button" onclick="calcKey('*')">×</button>
+    <button type="button" onclick="calcKey('1')">1</button><button type="button" onclick="calcKey('2')">2</button><button type="button" onclick="calcKey('3')">3</button><button class="op" type="button" onclick="calcKey('-')">−</button>
+    <button type="button" onclick="calcKey('C')">C</button><button type="button" onclick="calcKey('0')">0</button><button class="eq" type="button" onclick="calcKey('=')">=</button><button class="op" type="button" onclick="calcKey('+')">+</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'mat6_tema3_v1';
+const TOTAL_STEPS = 5;
+let state = { step: 0, stars: 0, badges: {}, support: false, autoNarrate: false, voiceRate: 1 };
+let quizAns = {}, quizGraded = false;
+
+function loadState() {
+  try { const r = localStorage.getItem(STORAGE_KEY); if (r) state = Object.assign(state, JSON.parse(r)); } catch (e) {}
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  updateShellUI();
+}
+function toast(msg) {
+  const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// Navigation
+function buildDots() {
+  const h = document.getElementById('stepDots'); h.innerHTML = '';
+  for (let i = 0; i < TOTAL_STEPS; i++) {
+    const d = document.createElement('div'); d.className = 'dot'; d.onclick = () => goStep(i); h.appendChild(d);
+  }
+}
+function goStep(n) {
+  stopSpeech();
+  state.step = Math.max(0, Math.min(TOTAL_STEPS - 1, n));
+  saveState();
+  if (state.autoNarrate) setTimeout(() => speakStep(state.step), 250);
+}
+function updateShellUI() {
+  document.querySelectorAll('.step-card').forEach((c, i) => c.classList.toggle('active', i === state.step));
+  document.querySelectorAll('#stepDots .dot').forEach((d, i) => {
+    d.classList.toggle('active', i === state.step);
+    d.classList.toggle('done', !!state.badges[i] && i !== state.step);
+  });
+  document.getElementById('stepText').textContent = `Adım ${state.step + 1} / ${TOTAL_STEPS}`;
+  document.getElementById('prevBtn').disabled = state.step === 0;
+  document.getElementById('nextBtn').textContent = state.step === TOTAL_STEPS - 1 ? (quizGraded ? 'Başa Dön ↺' : 'Testi Bitir ✓') : 'İleri →';
+  document.getElementById('starCount').textContent = state.stars;
+  const sup = document.getElementById('supportToggle');
+  sup.classList.toggle('active', !!state.support);
+  document.getElementById('supportLabel').textContent = state.support ? 'Açık' : 'Kapalı';
+  document.body.classList.toggle('support-on', !!state.support);
+}
+document.getElementById('prevBtn').addEventListener('click', () => { if (state.step > 0) goStep(state.step - 1); });
+document.getElementById('nextBtn').addEventListener('click', () => {
+  if (state.step < TOTAL_STEPS - 1) goStep(state.step + 1);
+  else if (!quizGraded) gradeAll();
+  else goStep(0);
+});
+document.getElementById('supportToggle').addEventListener('click', () => {
+  state.support = !state.support; if (!state.support) document.getElementById('calcPanel').classList.remove('open'); saveState();
+});
+function awardStep(idx) {
+  if (!state.badges[idx]) {
+    state.badges[idx] = true; state.stars += 1; saveState();
+    const pill = document.querySelector('.star-pill');
+    if (pill) { pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump'); }
+    toast('Harika! +1 yıldız kazandın ⭐');
+  } else toast('Bu atölyenin rozetini zaten aldın!');
+}
+
+// Voice (Web Speech API)
+const NARRATIONS = [
+  "Geometrik şekiller laboratuvarına hoş geldin! İleri butonuna basarak paralel doğruları, özel dörtgenleri ve açı problemlerini keşfedebilirsin.",
+  "Paralel doğrular ve kesen açılar atölyesindesin. Kaydırıcıyla dar açıyı değiştirerek yöndeş, iç ters ve dış ters açı çiftlerinin eşitliğini gözlemle.",
+  "Özel dörtgenler ve köşegen stüdyosu. Kare, dikdörtgen, eşkenar dörtgen, paralelkenar ve yamuğu seçerek köşegen özelliklerini karşılaştır.",
+  "Üçgen ve dörtgen açı problemleri atölyesi. Üçgende iç açı toplamının yüz seksen, dörtgende ise üç yüz altmış derece olduğunu kullanarak eksik açıları bul.",
+  "Öğrenme kontrolü zamanı! Soruları cevapla ve testi bitir butonuna basarak puanını gör."
+];
+let paused = false;
+function setWave(on) { document.getElementById('soundWave').classList.toggle('playing', on); }
+function stopSpeech() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); paused = false; setWave(false); }
+function speakStep(i) {
+  if (!('speechSynthesis' in window)) return toast('Tarayıcı sesli anlatımı desteklemiyor.');
+  stopSpeech();
+  const u = new SpeechSynthesisUtterance(NARRATIONS[i] || '');
+  u.lang = 'tr-TR'; u.rate = Number(state.voiceRate) || 1;
+  const v = window.speechSynthesis.getVoices().find(x => (x.lang || '').toLowerCase().startsWith('tr'));
+  if (v) u.voice = v;
+  u.onstart = () => setWave(true); u.onend = () => setWave(false); u.onerror = () => setWave(false);
+  window.speechSynthesis.speak(u);
+}
+document.getElementById('voicePlayBtn').addEventListener('click', () => speakStep(state.step));
+document.getElementById('voiceStopBtn').addEventListener('click', stopSpeech);
+document.getElementById('voicePauseBtn').addEventListener('click', () => {
+  if (!('speechSynthesis' in window)) return;
+  if (window.speechSynthesis.speaking && !paused) { window.speechSynthesis.pause(); paused = true; setWave(false); }
+  else if (paused) { window.speechSynthesis.resume(); paused = false; setWave(true); }
+});
+document.getElementById('voiceRate').addEventListener('change', e => { state.voiceRate = Number(e.target.value); saveState(); });
+document.getElementById('autoNarrateChk').addEventListener('change', e => { state.autoNarrate = e.target.checked; saveState(); });
+
+// Calc
+let calcExpr = '';
+document.getElementById('calcFab').addEventListener('click', () => document.getElementById('calcPanel').classList.toggle('open'));
+document.getElementById('calcCloseBtn').addEventListener('click', () => document.getElementById('calcPanel').classList.remove('open'));
+function calcKey(k) {
+  const d = document.getElementById('calcDisplay');
+  if (k === 'C') { calcExpr = ''; d.value = '0'; return; }
+  if (k === '=') {
+    try { if (/^[0-9+\-*/. ]+$/.test(calcExpr) && calcExpr.length) { const r = Function('"use strict";return (' + calcExpr + ')')(); calcExpr = String(Math.round(r*1000)/1000); d.value = calcExpr; } }
+    catch { d.value = 'Hata'; calcExpr = ''; }
+    return;
+  }
+  calcExpr += k; d.value = calcExpr.replace(/\*/g,'×').replace(/\//g,'÷');
+}
+
+// ATÖLYE 1: PARALEL DOĞRULAR & KESEN
+let angleMode = 'yondes';
+function makeSectorPath(cx, cy, r, startDeg, endDeg) {
+  const s = (startDeg * Math.PI) / 180;
+  const e = (endDeg * Math.PI) / 180;
+  const x1 = cx + r * Math.cos(s), y1 = cy + r * Math.sin(s);
+  const x2 = cx + r * Math.cos(e), y2 = cy + r * Math.sin(e);
+  const large = Math.abs(endDeg - startDeg) > 180 ? 1 : 0;
+  return `M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z`;
+}
+function getAngleType(d) {
+  if (d < 90) return 'Dar Açı';
+  if (d === 90) return 'Dik Açı';
+  return 'Geniş Açı';
+}
+function renderParallel() {
+  const deg = Number(document.getElementById('transAngle').value);
+  const obt = 180 - deg;
+  const mainType = getAngleType(deg);
+  const compType = getAngleType(obt);
+  document.getElementById('transAngleVal').textContent = `${deg}° (${mainType})`;
+  document.getElementById('pTypeLabel').textContent = mainType;
+  document.getElementById('pAcute').textContent = `${deg}°`;
+  document.getElementById('pCompLabel').textContent = compType;
+  document.getElementById('pObtuse').textContent = `${obt}°`;
+
+  const rad = (deg * Math.PI) / 180;
+  const cx = 180, cy = 110, len = 115;
+  const dx = Math.cos(rad) * len, dy = Math.sin(rad) * len;
+  const tl = document.getElementById('transLine');
+  tl.setAttribute('x1', cx + dx); tl.setAttribute('y1', cy - dy);
+  tl.setAttribute('x2', cx - dx); tl.setAttribute('y2', cy + dy);
+
+  const tanVal = Math.tan(rad);
+  const offset = Math.abs(tanVal) > 1e6 ? 0 : 45 / tanVal;
+  const xTop = cx + offset, yTop = 65;
+  const xBot = cx - offset, yBot = 155;
+
+  document.getElementById('ptTop').setAttribute('cx', xTop);
+  document.getElementById('ptTop').setAttribute('cy', yTop);
+  document.getElementById('ptBot').setAttribute('cx', xBot);
+  document.getElementById('ptBot').setAttribute('cy', yBot);
+
+  const R = 30;
+  const labelR = 46;
+  let a1Start, a1End, a2Start, a2End, mid1, mid2;
+  let colorFill = 'rgba(16,185,129,0.28)', colorStroke = '#059669', textColor = '#065f46';
+
+  if (angleMode === 'yondes') {
+    // Sağ-üst dar açılar (-deg .. 0)
+    a1Start = -deg; a1End = 0;
+    a2Start = -deg; a2End = 0;
+    mid1 = -deg / 2; mid2 = -deg / 2;
+    colorFill = 'rgba(16,185,129,0.28)'; colorStroke = '#059669'; textColor = '#065f46';
+  } else if (angleMode === 'icters') {
+    // İç bölgede ters yönler: üstte sol-alt (180-deg .. 180), altta sağ-üst (-deg .. 0)
+    a1Start = 180 - deg; a1End = 180;
+    a2Start = -deg; a2End = 0;
+    mid1 = 180 - deg / 2; mid2 = -deg / 2;
+    colorFill = 'rgba(245,158,11,0.28)'; colorStroke = '#d97706'; textColor = '#92400e';
+  } else {
+    // Dış bölgede ters yönler: üstte sağ-üst (-deg .. 0), altta sol-alt (180-deg .. 180)
+    a1Start = -deg; a1End = 0;
+    a2Start = 180 - deg; a2End = 180;
+    mid1 = -deg / 2; mid2 = 180 - deg / 2;
+    colorFill = 'rgba(244,63,94,0.24)'; colorStroke = '#e11d48'; textColor = '#9f1239';
+  }
+
+  const arc1 = document.getElementById('arc1');
+  const arc2 = document.getElementById('arc2');
+  arc1.setAttribute('d', makeSectorPath(xTop, yTop, R, a1Start, a1End));
+  arc2.setAttribute('d', makeSectorPath(xBot, yBot, R, a2Start, a2End));
+  arc1.setAttribute('fill', colorFill); arc1.setAttribute('stroke', colorStroke);
+  arc2.setAttribute('fill', colorFill); arc2.setAttribute('stroke', colorStroke);
+
+  const l1 = document.getElementById('lbl1'), l2 = document.getElementById('lbl2');
+  const m1 = (mid1 * Math.PI) / 180, m2 = (mid2 * Math.PI) / 180;
+  l1.setAttribute('x', (xTop + labelR * Math.cos(m1)).toFixed(1));
+  l1.setAttribute('y', (yTop + labelR * Math.sin(m1)).toFixed(1));
+  l2.setAttribute('x', (xBot + labelR * Math.cos(m2)).toFixed(1));
+  l2.setAttribute('y', (yBot + labelR * Math.sin(m2)).toFixed(1));
+  l1.setAttribute('fill', textColor);
+  l2.setAttribute('fill', textColor);
+  l1.textContent = `${deg}°`;
+  l2.textContent = `${deg}°`;
+}
+document.getElementById('transAngle').addEventListener('input', renderParallel);
+document.querySelectorAll('#angleModeChips .chip-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#angleModeChips .chip-btn').forEach(x => x.classList.remove('active'));
+    btn.classList.add('active');
+    angleMode = btn.dataset.mode;
+    renderParallel();
+  });
+});
+
+// ATÖLYE 2: DÖRTGENLER & KÖŞEGEN
+const QUADS = {
+  kare: {
+    name: 'Kare', pts: [[70,30],[190,30],[190,150],[70,150]], eq: 'Evet', perp: 'Evet',
+    props: ['4 kenarı da birbirine eşittir.', '4 iç açısı da 90°’dir.', 'Köşegenleri eşit uzunluktadır, birbirini dik ortalar ve açıortaydır.']
+  },
+  dikdortgen: {
+    name: 'Dikdörtgen', pts: [[45,45],[215,45],[215,135],[45,135]], eq: 'Evet', perp: 'Hayır',
+    props: ['Karşılıklı kenarları paralel ve eşit uzunluktadır.', '4 iç açısı da 90°’dir.', 'Köşegenleri eşit uzunluktadır ve birbirini ortalar.']
+  },
+  eskenar: {
+    name: 'Eşkenar Dörtgen', pts: [[130,22],[215,90],[130,158],[45,90]], eq: 'Hayır', perp: 'Evet',
+    props: ['4 kenarı da birbirine eşittir.', 'Karşılıklı açıları birbirine eşittir.', 'Köşegenleri birbirini dik ortalar.']
+  },
+  paralelkenar: {
+    name: 'Paralelkenar', pts: [[75,45],[220,45],[185,135],[40,135]], eq: 'Hayır', perp: 'Hayır',
+    props: ['Karşılıklı kenarları paralel ve eşit uzunluktadır.', 'Ardışık açıları bütünlerdir (toplamı 180°).', 'Köşegenleri birbirini ortalar.']
+  },
+  yamuk: {
+    name: 'Yamuk', pts: [[85,45],[175,45],[225,135],[35,135]], eq: 'Her zaman değil', perp: 'Hayır',
+    props: ['En az bir çift paralel kenarı (alt ve üst taban) vardır.', 'Paralel kenarların arasındaki yan açılar bütünlerdir (180°).', 'İç açıları toplamı 360°’dir.']
+  }
+};
+let currentQuad = 'kare';
+function renderQuad() {
+  const q = QUADS[currentQuad];
+  document.getElementById('quadTitle').textContent = q.name;
+  document.getElementById('qDiagEq').textContent = q.eq;
+  document.getElementById('qDiagPerp').textContent = q.perp;
+  document.getElementById('quadProps').innerHTML = q.props.map(p => `<li>${p}</li>`).join('');
+  document.getElementById('quadPoly').setAttribute('points', q.pts.map(p => p.join(',')).join(' '));
+  const showD = document.getElementById('showDiagChk').checked;
+  const d1 = document.getElementById('diag1'), d2 = document.getElementById('diag2');
+  d1.style.display = showD ? 'block' : 'none';
+  d2.style.display = showD ? 'block' : 'none';
+  d1.setAttribute('x1', q.pts[0][0]); d1.setAttribute('y1', q.pts[0][1]);
+  d1.setAttribute('x2', q.pts[2][0]); d1.setAttribute('y2', q.pts[2][1]);
+  d2.setAttribute('x1', q.pts[1][0]); d2.setAttribute('y1', q.pts[1][1]);
+  d2.setAttribute('x2', q.pts[3][0]); d2.setAttribute('y2', q.pts[3][1]);
+}
+document.querySelectorAll('#quadChips .chip-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#quadChips .chip-btn').forEach(x => x.classList.remove('active'));
+    btn.classList.add('active');
+    currentQuad = btn.dataset.q;
+    renderQuad();
+  });
+});
+document.getElementById('showDiagChk').addEventListener('change', renderQuad);
+
+// ATÖLYE 3: PROBLEMLER
+function checkProb(num, ans, exp) {
+  const val = Number(document.getElementById(`prob${num}Ans`).value);
+  const fb = document.getElementById(`prob${num}Fb`);
+  if (val === ans) {
+    fb.style.color = 'var(--emerald)';
+    fb.textContent = `✅ Doğru! ${exp}`;
+  } else {
+    fb.style.color = 'var(--rose)';
+    fb.textContent = `❌ Tekrar dene! İpucu: ${exp}`;
+  }
+}
+
+// QUIZ
+const QUIZ = [
+  { id: 'q1', q: 'D/Y: İki paralel doğru bir kesenle kesildiğinde iç ters açılar eş olur.', opts: ['Doğru', 'Yanlış'], a: 0, exp: 'Paralel doğrularda yöndeş, iç ters ve dış ters açılar eşittir.' },
+  { id: 'q2', q: 'D/Y: Dikdörtgenin köşegenleri her zaman birbirini dik ortalar.', opts: ['Doğru', 'Yanlış'], a: 1, exp: 'Dikdörtgende köşegenler eşittir ama dik kesişmesi şart değildir.' },
+  { id: 'q3', q: 'Bir üçgenin iki iç açısı 55° ve 75° ise üçüncü açısı kaçtır?', opts: ['40°', '50°', '60°', '70°'], a: 1, exp: '180° − (55° + 75°) = 50°.' },
+  { id: 'q4', q: 'Köşegenleri eşit ve birbirini dik ortalayan dörtgen hangisidir?', opts: ['Yamuk', 'Paralelkenar', 'Kare', 'Eşkenar Dörtgen'], a: 2, exp: 'Hem eşit hem dik ortalayan köşegenler kareye aittir.' }
+];
+const MATCHES = [
+  { id: 'm1', label: 'Yöndeş açılar', ans: 'Aynı yöne bakar, eştir' },
+  { id: 'm2', label: 'Eşkenar dörtgen', ans: 'Köşegenleri dik ortalar' },
+  { id: 'm3', label: 'Yamuk', ans: 'En az 1 çift paralel kenar' }
+];
+function renderQuiz() {
+  const qc = document.getElementById('quizContainer'); qc.innerHTML = '';
+  QUIZ.forEach((it, i) => {
+    const d = document.createElement('div'); d.className = 'q-card'; d.id = 'card-' + it.id;
+    d.innerHTML = `<div style="font-size:0.86rem;"><strong>${i+1}.</strong> ${it.q}</div>
+      <div class="q-opts">${it.opts.map((o,j)=>`<button class="q-opt" type="button" data-i="${j}">${o}</button>`).join('')}</div>
+      <div class="q-fb" id="fb-${it.id}"></div>`;
+    d.querySelectorAll('.q-opt').forEach(b => b.addEventListener('click', () => {
+      d.querySelectorAll('.q-opt').forEach(x => x.classList.remove('selected'));
+      b.classList.add('selected'); quizAns[it.id] = Number(b.dataset.i);
+    }));
+    qc.appendChild(d);
+  });
+  const mc = document.getElementById('matchContainer'); mc.innerHTML = '';
+  const opts = ['Aynı yöne bakar, eştir', 'Köşegenleri dik ortalar', 'En az 1 çift paralel kenar'];
+  MATCHES.forEach(m => {
+    const r = document.createElement('div'); r.className = 'match-row'; r.id = 'row-' + m.id;
+    r.innerHTML = `<strong>${m.label}</strong><select id="sel-${m.id}"><option value="">Seçiniz...</option>${opts.map(o=>`<option value="${o}">${o}</option>`).join('')}</select>`;
+    mc.appendChild(r);
+  });
+}
+const DIAG = {
+  root: { q: 'Üçgenin iç açıları toplamı 180°’dir.', d: 'n2', y: 'n3' },
+  n2: { q: 'Paralelkenarda köşegenler birbirini ortalar.', d: 'e1', y: 'e2' },
+  n3: { q: 'Yamuğun iç açıları toplamı 180°’dir.', d: 'e3', y: 'e4' }
+};
+let diagKey = 'root';
+function renderDiag() {
+  const b = document.getElementById('diagTreeBox');
+  if (diagKey.startsWith('e')) {
+    const n = diagKey.replace('e','');
+    b.innerHTML = `<strong>${n}. Çıkış:</strong> ${n==='1' ? '🏆 Doğru yoldan ulaştın!' : 'Kararlarını tekrar gözden geçir.'}<br>
+      <button class="btn btn-sm" style="margin-top:6px;" type="button" onclick="diagKey='root'; renderDiag();">Tekrar</button>`;
+    return;
+  }
+  const nd = DIAG[diagKey];
+  b.innerHTML = `<p style="margin:0 0 8px; font-weight:700; font-size:0.86rem;">"${nd.q}"</p>
+    <div style="display:flex; justify-content:center; gap:8px;">
+      <button class="btn btn-emerald btn-sm" type="button" onclick="diagKey='${nd.d}'; renderDiag();">D</button>
+      <button class="btn btn-amber btn-sm" type="button" onclick="diagKey='${nd.y}'; renderDiag();">Y</button>
+    </div>`;
+}
+function gradeAll() {
+  let c = 0, t = 0;
+  QUIZ.forEach(it => {
+    t++; const ok = quizAns[it.id] === it.a; if (ok) c++;
+    const card = document.getElementById('card-' + it.id);
+    card.classList.toggle('correct', ok); card.classList.toggle('wrong', !ok);
+    document.getElementById('fb-' + it.id).textContent = (ok ? '✅ ' : '❌ ') + it.exp;
+  });
+  MATCHES.forEach(m => {
+    t++; const ok = document.getElementById('sel-' + m.id).value === m.ans; if (ok) c++;
+    document.getElementById('row-' + m.id).style.background = ok ? 'var(--emerald-soft)' : 'var(--rose-soft)';
+  });
+  const r = document.getElementById('finalReport');
+  r.style.display = 'block'; r.textContent = `Başarın: ${c} / ${t} (%${Math.round(c/t*100)})`;
+  quizGraded = true;
+  if (!state.badges[4]) { state.badges[4] = true; state.stars += 2; toast('Test tamamlandı! +2 yıldız ⭐'); }
+  saveState();
+}
+document.getElementById('resetQuizBtn').addEventListener('click', () => {
+  quizAns = {}; quizGraded = false; diagKey = 'root';
+  document.getElementById('finalReport').style.display = 'none';
+  renderQuiz(); renderDiag(); updateShellUI();
+});
+
+// INIT
+loadState();
+document.getElementById('autoNarrateChk').checked = !!state.autoNarrate;
+document.getElementById('voiceRate').value = String(state.voiceRate || 1);
+buildDots();
+updateShellUI();
+renderParallel();
+renderQuad();
+renderQuiz();
+renderDiag();
+</script>
+</body>
+</html>

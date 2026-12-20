@@ -125,3 +125,64 @@
   font-weight: 700;
   color: var(--subject-sci-ink);
 }
+
+.labTypeSwitcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-top: var(--space-1);
+}
+
+.labTypeBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 2.6rem;
+  padding: 0 1.05rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease;
+}
+
+.labTypeBtn:hover {
+  background: var(--surface);
+}
+
+.labTypeBtnActiveFen,
+.labTypeBtnActiveFen:hover {
+  border-color: var(--subject-sci);
+  background: var(--subject-sci-soft);
+  color: var(--subject-sci-ink);
+}
+
+.labTypeBtnActiveMath,
+.labTypeBtnActiveMath:hover {
+  border-color: var(--subject-math);
+  background: var(--subject-math-soft);
+  color: var(--subject-math);
+}
+
+.expBtnMath:hover {
+  border-color: var(--subject-math);
+  background: var(--paper);
+}
+
+.expBtnMathActive,
+.expBtnMathActive:hover {
+  border-color: var(--subject-math);
+  background: var(--subject-math-soft);
+  color: var(--ink);
+}
+
+.expGradeMath {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--subject-math);
+}

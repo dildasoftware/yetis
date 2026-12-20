@@ -19,6 +19,7 @@ import {
   IconWifi,
 } from '../components/Icons';
 import { FenLabFrame } from '../components/FenLabFrame';
+import { MathLabFrame } from '../components/MathLabFrame';
 import { SimulationCard } from '../components/SimulationCard';
 import { StatusBadge } from '../components/StatusBadge';
 import { useApi } from '../hooks/useApi';
@@ -30,6 +31,7 @@ import {
   type CurriculumOutcome,
 } from '../lib/curriculum';
 import { fenlabForOutcome, type FenLabExperiment } from '../lib/fenlab';
+import { matlabForOutcome, type MathLabItem } from '../lib/matlab';
 import { strings } from '../lib/strings';
 import styles from './StudentLessons.module.css';
 
@@ -54,12 +56,14 @@ const COURSES: CourseMeta[] = [
 
 type LabItem =
   | { kind: 'phet'; id: string; title: string; link: ContentLink }
-  | { kind: 'fenlab'; id: string; title: string; experiment: FenLabExperiment };
+  | { kind: 'fenlab'; id: string; title: string; experiment: FenLabExperiment }
+  | { kind: 'matlab'; id: string; title: string; lab: MathLabItem };
 
 function hasAnyLab(outcomeId: string): boolean {
   return (
     linksForOutcome(outcomeId).some((x) => x.kind === 'simulation_embed') ||
-    fenlabForOutcome(outcomeId).length > 0
+    fenlabForOutcome(outcomeId).length > 0 ||
+    matlabForOutcome(outcomeId).length > 0
   );
 }
 
@@ -186,8 +190,14 @@ function TopicDetail({
       title: experiment.title,
       experiment,
     }));
-    // PhET her zaman önde kalır; çevrimdışı FenLab deneyleri ardından gelir.
-    return [...phetItems, ...fenlabItems];
+    const matlabItems: LabItem[] = matlabForOutcome(outcome.id).map((lab) => ({
+      kind: 'matlab',
+      id: `matlab-${lab.id}`,
+      title: lab.title,
+      lab,
+    }));
+    // PhET her zaman önde kalır; çevrimdışı FenLab ve MatLab atölyeleri ardından gelir.
+    return [...phetItems, ...fenlabItems, ...matlabItems];
   }, [allLinks, outcome.id]);
   const activeLab = labItems[Math.min(selectedLabIndex, Math.max(0, labItems.length - 1))];
   const checkedSet = new Set(checkedIndices);
@@ -300,9 +310,13 @@ function TopicDetail({
             <h4 className={styles.panelTitle}>{l.labTitle}</h4>
             <Link
               className={styles.allLabLink}
-              to={`/student/${encodeURIComponent(studentId)}/lab`}
+              to={
+                outcome.subject === 'MATH'
+                  ? `/student/${encodeURIComponent(studentId)}/lab?tab=math`
+                  : `/student/${encodeURIComponent(studentId)}/lab`
+              }
             >
-              <span>{l.labOpenAll}</span>
+              <span>{outcome.subject === 'MATH' ? l.labOpenAllMath : l.labOpenAll}</span>
               <IconArrowRight size={14} />
             </Link>
           </div>
@@ -333,7 +347,11 @@ function TopicDetail({
                       className={`${styles.labSwitchBtn} ${idx === selectedLabIndex ? styles.labSwitchActive : ''}`}
                       onClick={() => setSelectedLabIndex(idx)}
                     >
-                      {item.kind === 'fenlab' ? l.fenlabSwitcherTitle(item.title) : item.title}
+                      {item.kind === 'fenlab'
+                        ? l.fenlabSwitcherTitle(item.title)
+                        : item.kind === 'matlab'
+                          ? l.matlabSwitcherTitle(item.title)
+                          : item.title}
                     </button>
                   ))}
                 </div>
@@ -343,9 +361,13 @@ function TopicDetail({
                 <div className={styles.labViewport}>
                   <SimulationCard link={activeLab.link} online={navigator.onLine !== false} />
                 </div>
-              ) : (
+              ) : activeLab.kind === 'fenlab' ? (
                 <div className={styles.fenlabViewport}>
                   <FenLabFrame experiment={activeLab.experiment} />
+                </div>
+              ) : (
+                <div className={styles.fenlabViewport}>
+                  <MathLabFrame key={activeLab.id} lab={activeLab.lab} />
                 </div>
               )}
             </div>
@@ -739,6 +761,7 @@ export default function StudentLessons() {
                     const links = linksForOutcome(item.id);
                     const hasPhet = links.some((x) => x.kind === 'simulation_embed');
                     const hasFenlab = fenlabForOutcome(item.id).length > 0;
+                    const hasMatlab = matlabForOutcome(item.id).length > 0;
                     const hasVideo = links.some((x) => x.kind !== 'simulation_embed');
                     const hasHomework = packages.some((p) => p.outcome_id === item.id);
                     const selected = activeOutcome?.id === item.id;
@@ -770,7 +793,7 @@ export default function StudentLessons() {
                             {hasHomework ? <span className={styles.hwBadge}>{l.hasHomework}</span> : null}
                           </div>
                           <span className={styles.topicName}>{item.shortTitle}</span>
-                          {hasVideo || hasPhet || hasFenlab ? (
+                          {hasVideo || hasPhet || hasFenlab || hasMatlab ? (
                             <div className={styles.topicIcons}>
                               {hasVideo ? (
                                 <span className={styles.microTag} data-kind="video">
@@ -788,6 +811,12 @@ export default function StudentLessons() {
                                 <span className={styles.microTag} data-kind="fenlab">
                                   <IconLab size={11} />
                                   <span>{l.hasFenlab}</span>
+                                </span>
+                              ) : null}
+                              {hasMatlab ? (
+                                <span className={styles.microTag} data-kind="matlab">
+                                  <IconLab size={11} />
+                                  <span>{l.hasMatlab}</span>
                                 </span>
                               ) : null}
                             </div>
