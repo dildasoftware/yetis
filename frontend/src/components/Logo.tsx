@@ -25,14 +25,7 @@ export function Logo({ fill = 0.5, size = 40, withName = false, name }: LogoProp
           height={fillHeight}
           className={styles.fill}
         />
-        <rect
-          x="3"
-          y="3"
-          width="46"
-          height="46"
-          rx="13"
-          className={ratio < 1 ? styles.outlineDashed : styles.outline}
-        />
+        <rect x="3" y="3" width="46" height="46" rx="13" className={styles.outline} />
         <path d="M15 27 l7 7 l14 -15" className={styles.check} />
       </svg>
       {withName && name ? <span className={styles.name}>{name}</span> : null}
