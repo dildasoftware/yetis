@@ -75,6 +75,21 @@ describe('TeacherToday', () => {
     expect(within(row).getAllByRole('cell')[0]).toHaveAttribute('title', strings.subjects.MATH);
   });
 
+  it('keeps the actionable lesson first even when it is missing from the timetable', async () => {
+    const classroom = school as ClassResponse;
+    vi.mocked(getClass).mockResolvedValue({
+      ...classroom,
+      timetable: [{ ...classroom.timetable[0], day: 'MON', period: 1, slot_id: 'MON-1-6A' }],
+    });
+    renderToday();
+    const lessons = await screen.findByRole('region', { name: t.allLessonsTitle });
+    await within(lessons).findByText(t.everyonePresent);
+    const rows = within(lessons).getAllByRole('article');
+    expect(rows).toHaveLength(2);
+    expect(within(rows[0]).getByLabelText(t.noteLabel)).toBeVisible();
+    expect(within(rows[1]).getByText(t.everyonePresent)).toBeVisible();
+  });
+
   it('derives the next steps from the data', async () => {
     renderToday();
     expect(await screen.findByText(t.todoNote(2))).toBeInTheDocument();

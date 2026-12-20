@@ -1,19 +1,20 @@
 import { LivePinField } from '../components/LivePinField';
 import { useState } from 'react';
-import { useOutletContext } from 'react-router-dom';
+import { useOutletContext, useSearchParams } from 'react-router-dom';
 import { AttendancePanel } from '../components/AttendancePanel';
 import { WeekSchedule } from '../components/WeekSchedule';
-import { getDashboard, getMissed } from '../api/client';
-import type { DashboardRow, MissedResponse, MissedSlot } from '../api/types';
+import { getClass, getDashboard, getMissed } from '../api/client';
+import type { DashboardRow, LessonSlot, MissedResponse, MissedSlot } from '../api/types';
 import { LessonSlotRow } from '../components/LessonSlotRow';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
 import { useApi } from '../hooks/useApi';
-import { DEMO_CLASS_ID, DEMO_DATE } from '../lib/demo';
+import { DEMO_CLASS_ID, lessonDateFromQuery } from '../lib/demo';
 import { strings } from '../lib/strings';
 import styles from './TeacherToday.module.css';
 
 const t = strings.pages.teacherToday;
 const MAX_TODOS = 3;
+const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 
 interface Todo {
   key: string;
@@ -66,11 +67,34 @@ function countStudents(slots: MissedSlot[]) {
   return new Set(slots.flatMap((slot) => slot.absent_students.map((student) => student.id))).size;
 }
 
+function PresentSlotRow({ slot }: { slot: LessonSlot }) {
+  const timeRange = t.periodTimes[slot.period];
+  return (
+    <article className={styles.presentRow} data-subject={slot.subject}>
+      <span className={styles.presentPeriod} aria-hidden="true">
+        {slot.period}
+      </span>
+      <div className={styles.presentCopy}>
+        <h3 className={styles.presentSubject}>{strings.subjects[slot.subject]}</h3>
+        {timeRange ? <p className={styles.presentMeta}>{timeRange}</p> : null}
+      </div>
+      <span className={styles.presentPill}>{t.everyonePresent}</span>
+    </article>
+  );
+}
+
 function Todos({ todos }: { todos: Todo[] }) {
   return (
     <section className={styles.todos} aria-labelledby="todo-title">
       <h2 id="todo-title" className={styles.sectionTitle}>
-        {t.todoTitle}
+        {todos.length > 0 ? (
+          <>
+            <span className="visually-hidden">{t.todoTitle}</span>
+            <span>{t.todoCountTitle(todos.length)}</span>
+          </>
+        ) : (
+          t.todoTitle
+        )}
       </h2>
       {todos.length === 0 ? (
         <p className={styles.todoNone}>{t.todoNone}</p>
@@ -95,22 +119,28 @@ function Todos({ todos }: { todos: Todo[] }) {
   );
 }
 
-function TodayContent({ data }: { data: MissedResponse }) {
-  if (data.slots.length === 0) {
-    return <EmptyState title={t.empty}>{t.emptyHint}</EmptyState>;
-  }
+function TodayContent({ data, timetable }: { data: MissedResponse; timetable: LessonSlot[] }) {
+  const day = WEEKDAYS[new Date(data.date + 'T12:00:00Z').getUTCDay()];
+  const missedIds = new Set(data.slots.map((slot) => slot.slot_id));
+  const presentSlots = timetable
+    .filter((slot) => slot.day === day && !missedIds.has(slot.slot_id))
+    .sort((a, b) => a.period - b.period);
   return (
     <div className={styles.lessonLayout}>
       <section className={styles.lessons} aria-labelledby="lessons-title">
         <h2 id="lessons-title" className={styles.sectionTitle}>
-          {t.lessonsTitle}
+          {t.allLessonsTitle}
         </h2>
         {data.slots.map((slot) => (
           <LessonSlotRow key={slot.slot_id} slot={slot} date={data.date} />
         ))}
+        {presentSlots.map((slot) => (
+          <PresentSlotRow key={slot.slot_id} slot={slot} />
+        ))}
+        {data.slots.length === 0 && <EmptyState title={t.empty}>{t.emptyHint}</EmptyState>}
       </section>
-      <Todos todos={deriveTodos(data)} />
-      <WeekSchedule date={data.date} />
+      {data.slots.length > 0 && <Todos todos={deriveTodos(data)} />}
+      {timetable.length > 0 && <WeekSchedule date={data.date} slots={timetable} />}
     </div>
   );
 }
@@ -126,7 +156,7 @@ function caughtUpRatio(rows: DashboardRow[]) {
 function TodayHeader({ data, children }: { data: MissedResponse; children: React.ReactNode }) {
   return (
     <header className={styles.hero}>
-      <div>
+      <div className={styles.heroMain}>
         <h1 className={styles.title}>
           {data.slots.length ? (
             <>
@@ -156,6 +186,8 @@ function Lessons({
   const [data, setData] = useState(initial);
   const flags = useOutletContext<Record<string, boolean>>();
   const board = useApi(() => getDashboard(data.class_id, data.date), [data.class_id, data.date]);
+  const school = useApi(() => getClass(data.class_id), [data.class_id]);
+  const timetable = school.state.status === 'ready' ? school.state.data.timetable : [];
   const reviewing = data.slots.filter((slot) => slot.package?.status === 'review').length;
   return (
     <>
@@ -200,25 +232,26 @@ function Lessons({
           />
         </div>
       )}
-      <TodayContent data={data} />
+      <TodayContent data={data} timetable={timetable} />
     </>
   );
 }
 export default function TeacherToday() {
-  const [date, setDate] = useState(DEMO_DATE);
+  const [params, setParams] = useSearchParams();
+  const date = lessonDateFromQuery(params);
   const [attendanceOpen, setAttendanceOpen] = useState(false);
   const flags = useOutletContext<Record<string, boolean>>();
   const { state, retry } = useApi(() => getMissed(DEMO_CLASS_ID, date), [date]);
   return (
     <div className={styles.page}>
-      <div className={styles.toolbar}>
-        <label>
+      <div className={styles.utilityBar}>
+        <label className={styles.datePicker}>
           {strings.journey.lessonDate}{' '}
           <input
             type="date"
             value={date}
             onChange={(e) => {
-              if (e.target.value) setDate(e.target.value);
+              if (e.target.value) setParams({ date: e.target.value });
             }}
           />
         </label>

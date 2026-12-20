@@ -1,7 +1,7 @@
 .logo {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 0.6rem;
 }
 .box {
   fill: var(--primary);
@@ -9,14 +9,10 @@
 .fill {
   fill: var(--sun);
 }
-.outline,
-.outlineDashed {
+.outline {
   fill: none;
-  stroke: var(--ink);
+  stroke: #1e1b4b;
   stroke-width: 3;
-}
-.outlineDashed {
-  stroke-dasharray: 7 5;
 }
 .check {
   fill: none;
@@ -28,6 +24,6 @@
 .name {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: var(--text-xl);
-  letter-spacing: -0.02em;
+  font-size: 1.35rem;
+  letter-spacing: -0.025em;
 }

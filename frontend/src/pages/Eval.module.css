@@ -1,0 +1,92 @@
+.page {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.hero {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  background: var(--primary-gradient);
+  color: var(--on-primary);
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.5vw, 2.4rem);
+}
+
+.lead {
+  margin: 0;
+  color: #e9e7ff;
+  max-width: 48ch;
+}
+
+.stack {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.card {
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  display: grid;
+  gap: var(--space-4);
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.grid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
+}
+
+.kpi {
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  display: grid;
+  gap: 6px;
+}
+
+.kpi dt {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.kpi dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.kpi .details {
+  font: inherit;
+  color: var(--ink);
+}
+.track {
+  display: block;
+  position: relative;
+  height: 0.4rem;
+  margin-top: 0.4rem;
+  border-radius: 1rem;
+  background: var(--surface);
+}
+.track span {
+  position: absolute;
+  min-width: 2px;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+}

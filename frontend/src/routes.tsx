@@ -8,6 +8,7 @@ import NotFound from './pages/NotFound';
 import PackageReview from './pages/PackageReview';
 import ParentMessage from './pages/ParentMessage';
 import PrintA4 from './pages/PrintA4';
+import StudentLessons from './pages/StudentLessons';
 import StudentPackage from './pages/StudentPackage';
 import StudentPackages from './pages/StudentPackages';
 import TeacherToday from './pages/TeacherToday';
@@ -24,6 +25,7 @@ export const routes: RouteObject[] = [
       { path: '/teacher/dashboard', element: <Dashboard /> },
       { path: '/teacher/warmup/:class/:subject', element: <Warmup /> },
       { path: '/student/:id', element: <StudentPackages /> },
+      { path: '/student/:id/lessons', element: <StudentLessons /> },
       { path: '/student/:id/package/:pid', element: <StudentPackage /> },
       { path: '/student/:id/journey', element: <Journey /> },
       { path: '/oyun', element: <Journey /> },

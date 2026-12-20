@@ -11,6 +11,10 @@
 .mark[data-state='stuck'] {
   color: var(--stuck);
 }
+.mark[data-state='guidance'] {
+  color: var(--guidance);
+}
+
 .frame {
   fill: none;
   stroke: currentColor;
@@ -20,10 +24,13 @@
   stroke-dasharray: 6 4;
 }
 .mark[data-state='stuck'] .frame {
-  stroke-width: 5;
+  stroke-width: 4;
 }
 .fill {
   fill: currentColor;
+}
+.vividBg {
+  fill: #ffffff;
 }
 .tick {
   fill: none;
@@ -39,4 +46,41 @@
 }
 .dot {
   fill: currentColor;
+}
+
+/* Koyu lacivert kartlar (Home tasarım sistemi kartı) */
+.mark[data-surface='dark'][data-state='not_started'] {
+  color: #cbd5e1;
+}
+.mark[data-surface='dark'][data-state='in_progress'] {
+  color: #38bdf8;
+}
+.mark[data-surface='dark'][data-state='done'] {
+  color: #10b981;
+}
+.mark[data-surface='dark'][data-state='done'] .tick {
+  stroke: #0b2e24;
+}
+.mark[data-surface='dark'][data-state='stuck'] {
+  color: #f97316;
+}
+.mark[data-surface='dark'][data-state='guidance'] {
+  color: #c4b5fd;
+}
+
+/* Canlı renkli KPI kartları (Dashboard) */
+.mark[data-surface='vivid'][data-state='done'] .fill {
+  fill: #ffffff;
+}
+.mark[data-surface='vivid'][data-state='done'] .frame {
+  stroke: #ffffff;
+}
+.mark[data-surface='vivid'][data-state='done'] .tick {
+  stroke: var(--done);
+}
+.mark[data-surface='vivid'][data-state='stuck'] {
+  color: var(--ink);
+}
+.mark[data-surface='vivid'][data-state='guidance'] .frame {
+  stroke: #ffffff;
 }
