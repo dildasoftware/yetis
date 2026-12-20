@@ -83,6 +83,17 @@ describe('student path', () => {
     );
   });
 
+  it('renders the Beceri Adası game frame at the bottom of Telafilerim', async () => {
+    const g = strings.pages.studentPackages.game;
+    renderAt('/student/S6A-01');
+    expect(await screen.findByRole('region', { name: g.title })).toBeVisible();
+    expect(screen.getByTitle(g.frameTitle)).toHaveAttribute('src', '/games/beceri-adasi.html');
+    expect(screen.getByRole('link', { name: new RegExp(g.openFullscreen) })).toHaveAttribute(
+      'href',
+      '/games/beceri-adasi.html',
+    );
+  });
+
   it('shows the hint after the first wrong answer and steps after the second', async () => {
     const user = userEvent.setup();
     await reachQuestions(user);

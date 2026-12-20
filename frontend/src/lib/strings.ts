@@ -560,6 +560,15 @@ export const strings = {
       openVideo: 'Eğitim videosu',
       openLab: 'Lab',
       openHomework: 'Ödev',
+      game: {
+        eyebrow: 'Eğitsel Oyun',
+        title: 'Beceri Adası: Keşif',
+        lead: 'Batı ve Doğu adalarını gez, 6 ortaokul ders kristalini çözerek ahşap köprüyü onar ve puan topla.',
+        offlineBadge: 'İnternetsiz çalışır',
+        controlsBadge: 'WASD / Ok tuşları + E',
+        openFullscreen: 'Tam ekranda aç',
+        frameTitle: 'Beceri Adası: Keşif oyunu',
+      },
     },
     studentLessons: {
       eyebrow: '6. Sınıf · MEB Müfredatı',
