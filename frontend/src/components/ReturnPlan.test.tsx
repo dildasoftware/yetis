@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { expect, it, vi } from 'vitest';
 import { getReturnPlan } from '../api/client';
@@ -36,4 +37,10 @@ it('links only approved package steps in the selected five-week plan', async () 
   expect(within(list).getByText(strings.returnPlan.waiting)).toBeVisible();
   expect(within(list).getByText(strings.returnPlan.school)).toBeVisible();
   expect(within(list).queryByRole('button')).not.toBeInTheDocument();
+
+  vi.mocked(getReturnPlan).mockResolvedValueOnce([]);
+  await userEvent.click(screen.getByRole('button', { name: strings.returnPlan.apply }));
+  expect(await screen.findByText(strings.returnPlan.empty)).toBeVisible();
+  expect(getReturnPlan).toHaveBeenCalledTimes(2);
+  expect(getReturnPlan).toHaveBeenLastCalledWith('S6A-01', '2026-11-10', '2026-12-14');
 });

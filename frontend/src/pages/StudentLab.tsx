@@ -3,6 +3,9 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { FenLabFrame } from '../components/FenLabFrame';
 import { IconArrowLeft, IconLab, IconMath } from '../components/Icons';
 import { MathLabFrame } from '../components/MathLabFrame';
+import { SimulationCard } from '../components/SimulationCard';
+import { useOnline } from '../hooks/useOnline';
+import { CATALOG_LINKS } from '../lib/curriculum';
 import { DEMO_STUDENT_ID } from '../lib/demo';
 import { FENLAB_EXPERIMENTS, findFenLabExperiment, type FenLabExperiment } from '../lib/fenlab';
 import { MATHLAB_THEMES, findMathLabTheme, type MathLabItem } from '../lib/matlab';
@@ -13,13 +16,19 @@ const s = strings.pages.studentLab;
 const DEFAULT_EXPERIMENT = FENLAB_EXPERIMENTS[0];
 const DEFAULT_MATH_THEME = MATHLAB_THEMES[0];
 
-type LabTab = 'fen' | 'math';
+const phetLabs = CATALOG_LINKS.filter(
+  (link) => link.kind === 'simulation_embed' && link.provider === 'PhET',
+);
+type LabTab = 'fen' | 'math' | 'phet';
 
 export default function StudentLab() {
   const { id = DEMO_STUDENT_ID } = useParams();
   const studentId = id || DEMO_STUDENT_ID;
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab: LabTab = searchParams.get('tab') === 'math' ? 'math' : 'fen';
+  const tab = searchParams.get('tab');
+  const activeTab: LabTab = tab === 'math' || tab === 'phet' ? tab : 'fen';
+  const online = useOnline();
+  const activePhet = phetLabs.find((link) => link.id === searchParams.get('exp')) ?? phetLabs[0];
 
   const activeExperiment: FenLabExperiment =
     findFenLabExperiment(searchParams.get('exp')) ?? DEFAULT_EXPERIMENT;
@@ -105,10 +114,36 @@ export default function StudentLab() {
             <IconMath size={16} />
             <span>{s.mathTab}</span>
           </button>
+          <button
+            type="button"
+            aria-pressed={activeTab === 'phet'}
+            className={`${styles.labTypeBtn} ${activeTab === 'phet' ? styles.labTypeBtnActiveFen : ''}`}
+            onClick={() => selectLabTab('phet')}
+          >
+            <IconLab size={16} />
+            <span>{s.phetTab}</span>
+          </button>
         </div>
       </header>
 
-      {activeTab === 'fen' ? (
+      {activeTab === 'phet' ? (
+        <section className={styles.header} aria-label={s.phetTab}>
+          <label className={styles.phetSelector}>
+            {s.phetSelect}
+            <select
+              value={activePhet.id}
+              onChange={(event) => selectExperiment(event.target.value)}
+            >
+              {phetLabs.map((link) => (
+                <option key={link.id} value={link.id}>
+                  {link.title}
+                </option>
+              ))}
+            </select>
+          </label>
+          <SimulationCard link={activePhet} online={online} />
+        </section>
+      ) : activeTab === 'fen' ? (
         <>
           <div className={styles.selector} role="tablist" aria-label={s.selectorLabel}>
             {FENLAB_EXPERIMENTS.map((exp, index) => {

@@ -19,6 +19,7 @@ def main():
             DB_PATH=str(root / "bootstrap.sqlite"),
             FEATURE_OFFLINE="0",
             FEATURE_JOURNEY="1",
+            FEATURE_RETURN_PLAN="1",
             FEATURE_TTS="1",
             LIVE_PIN="",
             AI_API_KEY="",

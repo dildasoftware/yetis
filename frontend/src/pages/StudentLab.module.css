@@ -29,6 +29,19 @@
   gap: var(--space-4);
 }
 
+.phetSelector {
+  display: grid;
+  gap: var(--space-1);
+  font-weight: 700;
+}
+
+.phetSelector select {
+  width: min(100%, 24rem);
+  border-radius: var(--radius-md);
+  padding: 0.6rem;
+  font: inherit;
+}
+
 .backLink {
   display: inline-flex;
   align-items: center;
