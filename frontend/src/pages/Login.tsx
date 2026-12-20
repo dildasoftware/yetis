@@ -32,7 +32,15 @@ function RoleIcon({ role }: { role: SchoolRole }) {
   );
 }
 
-function Credentials({ role, setup }: { role: SchoolRole; setup: boolean }) {
+function Credentials({
+  role,
+  setup,
+  quickDemo,
+}: {
+  role: SchoolRole;
+  setup: boolean;
+  quickDemo: boolean;
+}) {
   const navigate = useNavigate();
   const [code, setCode] = useState('');
   const [pin, setPin] = useState('');
@@ -72,7 +80,7 @@ function Credentials({ role, setup }: { role: SchoolRole; setup: boolean }) {
       </Link>
       <RoleIcon role={role} />
       <h1>{copy[role]}</h1>
-      <p>{copy.descriptions[role]}</p>
+      <p>{quickDemo ? copy.quickDemo[role] : copy.descriptions[role]}</p>
       <form onSubmit={submit}>
         {role !== 'teacher' && (
           <label>
@@ -92,7 +100,7 @@ function Credentials({ role, setup }: { role: SchoolRole; setup: boolean }) {
             id="school-pin"
             type={visible ? 'text' : 'password'}
             autoComplete={first ? 'new-password' : 'current-password'}
-            minLength={6}
+            minLength={quickDemo ? 1 : 6}
             maxLength={128}
             required
             value={pin}
@@ -253,6 +261,7 @@ export default function Login() {
               key={role}
               role={role}
               setup={state.status === 'ready' && state.data.setup}
+              quickDemo={state.status === 'ready' && state.data.quick_demo === true}
             />
           ) : (
             <>

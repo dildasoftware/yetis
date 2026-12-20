@@ -33,6 +33,11 @@ export const strings = {
   },
   login: {
     choose: 'Yetiş’e giriş',
+    quickDemo: {
+      teacher: 'Demoyu açmak için Yetiş PIN’i alanına 1 yaz.',
+      student: 'Demoyu açmak için öğrenci koduna ve Yetiş PIN’ine 1 yaz.',
+      parent: 'Demoyu açmak için çocuğunun öğrenci koduna ve Yetiş PIN’ine 1 yaz.',
+    },
     register: 'Kayıt ol',
     registerHelp:
       'Öğretmeninden aldığın tek kullanımlık davet koduyla öğrenci veya veli hesabını aç.',
