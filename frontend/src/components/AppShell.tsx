@@ -8,12 +8,25 @@ import styles from './AppShell.module.css';
 import { Logo } from './Logo';
 import { ModeIndicator } from './ModeBadge';
 import { ReadingControls } from './ReadingControls';
-import { RoleSwitch } from './RoleSwitch';
+import { useContext, useState } from 'react';
+import { logoutTeacher } from '../api/client';
+import { SchoolIdentity, schoolHome } from '../lib/schoolSession';
 
 interface NavItem {
   to: string;
   label: string;
-  icon: 'today' | 'review' | 'board' | 'warmup' | 'ladder' | 'chart' | 'lessons' | 'courses' | 'journey' | 'message';
+  icon:
+    | 'today'
+    | 'review'
+    | 'board'
+    | 'warmup'
+    | 'ladder'
+    | 'chart'
+    | 'lessons'
+    | 'courses'
+    | 'lab'
+    | 'journey'
+    | 'message';
   end?: boolean;
 }
 
@@ -26,6 +39,7 @@ const ICONS: Record<NavItem['icon'], string> = {
   chart: 'M5 20 V13 M11 20 V6 M17 20 V10 M21 20 V3',
   lessons: 'M4 6 h16 M4 12 h16 M4 18 h10',
   courses: 'M4 5 h7 v15 H4 z M13 5 h7 v15 h-7 z',
+  lab: 'M9 3 h6 M10 3 v6 l-5 9 a2 2 0 0 0 1.7 3 h10.6 a2 2 0 0 0 1.7 -3 l-5 -9 v-6 M7.5 16 h9',
   journey: 'M12 3 l2.5 5.5 L20 11 l-5.5 2.5 L12 19 l-2.5 -5.5 L4 11 l5.5 -2.5 z',
   message: 'M4 5 h16 v11 H9 l-5 4 z',
 };
@@ -72,6 +86,7 @@ function teacherNavItems(flags: Record<string, boolean>): NavItem[] {
       icon: 'ladder',
     });
   }
+  items.push({ to: '/lab', label: strings.nav.fenlab, icon: 'lab' });
   items.push({ to: '/eval', label: strings.nav.eval, icon: 'chart' });
   return items;
 }
@@ -81,6 +96,7 @@ function studentNavItems(studentId: string, flags: Record<string, boolean>): Nav
   const items: NavItem[] = [
     { to: base, label: strings.nav.myLessons, icon: 'lessons', end: true },
     { to: `${base}/lessons`, label: strings.nav.courses, icon: 'courses' },
+    { to: `${base}/lab`, label: strings.nav.fenlab, icon: 'lab' },
   ];
   if (flags.journey) {
     items.push({ to: `${base}/journey`, label: strings.nav.journey, icon: 'journey' });
@@ -94,8 +110,7 @@ function RoleNav({ flags }: { flags: Record<string, boolean> }) {
   return (
     <nav aria-label={strings.nav.label} className={styles.nav}>
       {items.map((item) => {
-        const isReview =
-          item.icon === 'review' && pathname.startsWith('/teacher/package/');
+        const isReview = item.icon === 'review' && pathname.startsWith('/teacher/package/');
         return (
           <NavLink
             key={item.to}
@@ -136,6 +151,17 @@ function StudentNav({ studentId, flags }: { studentId: string; flags: Record<str
 
 /** Üst çubuk + öğretmen için koyu lacivert yan menü + öğrenci için sade ortaokul üst menüsü. */
 export function AppShell() {
+  const identity = useContext(SchoolIdentity);
+  const [exitError, setExitError] = useState(false);
+  const home = identity ? schoolHome(identity) : '/';
+  async function signOut() {
+    try {
+      await logoutTeacher();
+      window.location.replace('/');
+    } catch {
+      setExitError(true);
+    }
+  }
   const { state } = useApi(getHealth, []);
   const flags = state.status === 'ready' ? state.data.features : {};
   const { pathname, search } = useLocation();
@@ -159,13 +185,21 @@ export function AppShell() {
           </span>
         ) : null}
         {!isHome ? (
-          <Link to="/" className={styles.brand}>
+          <Link to={home} className={styles.brand}>
             <Logo withName name={strings.app.name} size={36} />
           </Link>
         ) : null}
         {isStudent ? <StudentNav studentId={studentId} flags={flags} /> : null}
         <div className={styles.roles}>
-          <RoleSwitch current={role} />
+          {identity?.role && (
+            <>
+              <span>{strings.roles[identity.role]}</span>{' '}
+              <button type="button" onClick={signOut}>
+                {strings.login.exit}
+              </button>
+            </>
+          )}
+          {exitError && <span role="alert">{strings.login.exitError}</span>}
         </div>
         <div className={styles.tools}>
           {isStudent ? <ReadingControls /> : null}
@@ -174,7 +208,7 @@ export function AppShell() {
       </header>
       {hasSideNav && role ? (
         <aside className={styles.side}>
-          <Link className={styles.sideBrand} to="/">
+          <Link className={styles.sideBrand} to={home}>
             <Logo withName name={strings.app.name} size={36} />
           </Link>
           <RoleNav flags={flags} />

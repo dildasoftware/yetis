@@ -295,6 +295,17 @@ export default function StudentPackages() {
             </Link>
           </section>
 
+          <section className={styles.fenlabCard}>
+            <h2 className={styles.fenlabTitle}>{s.fenlabCtaTitle}</h2>
+            <p className={styles.fenlabDesc}>{s.fenlabCtaDesc}</p>
+            <Link
+              className={styles.fenlabBtn}
+              to={`/student/${encodeURIComponent(id)}/lab`}
+            >
+              {s.fenlabCtaBtn} →
+            </Link>
+          </section>
+
           {flags?.journey ? (
             <Link
               className={styles.journeyBtn}

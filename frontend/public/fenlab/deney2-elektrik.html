@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basit Elektrik Devresi & Parlaklık | FenLab Dijital İkiz</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-shell" id="appShell"></div>
+
+    <script src="common.js"></script>
+    <script>
+
+const circuitState = { switchClosed: false, batteries: 2, bulbs: 1, wire: 'copper' };
+
+function getCircuitSVG() {
+    const wireCol = circuitState.wire === 'copper' ? '#f59e0b' : '#94a3b8';
+    let batSvg = '';
+    const startX = 140 - (circuitState.batteries - 1) * 22;
+    for (let i = 0; i < circuitState.batteries; i++) {
+        const bx = startX + i * 44;
+        batSvg += `
+            <rect x="${bx}" y="254" width="38" height="22" rx="4" fill="#1e293b" stroke="#22d3ee" stroke-width="1.5"/>
+            <rect x="${bx+3}" y="257" width="32" height="4" rx="2" fill="#22d3ee" opacity="0.22"/>
+            <rect x="${bx+38}" y="260" width="4" height="10" rx="1" fill="#fbbf24"/>
+            <text x="${bx+19}" y="270" text-anchor="middle" fill="#e2e8f0" font-size="9" font-weight="700">1.5V</text>
+        `;
+    }
+    let bulbSvg = '';
+    const bulbStart = 250 - (circuitState.bulbs - 1) * 55;
+    for (let i = 0; i < circuitState.bulbs; i++) {
+        const cx = bulbStart + i * 110;
+        bulbSvg += `
+            <circle id="bulbGlow${i}" cx="${cx}" cy="84" r="42" fill="url(#glowGrad)" opacity="0"/>
+            <circle id="bulbGlass${i}" cx="${cx}" cy="84" r="24" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+            <path d="M${cx-15} 74 A20 20 0 0 1 ${cx-4} 64" fill="none" stroke="#e0f2fe" stroke-width="2.4" stroke-opacity="0.5" stroke-linecap="round"/>
+            <path d="M${cx-6} 96 L${cx-6} 86 L${cx-2} 78 L${cx+2} 86 L${cx+6} 78 L${cx+6} 96" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linejoin="round"/>
+            <rect x="${cx-8}" y="104" width="16" height="4" rx="1.5" fill="#94a3b8"/>
+            <rect x="${cx-8}" y="109" width="16" height="4" rx="1.5" fill="#64748b"/>
+            <rect x="${cx-8}" y="114" width="16" height="4" rx="1.5" fill="#94a3b8"/>
+        `;
+    }
+    return `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 340">
+        <defs>
+            <radialGradient id="glowGrad">
+                <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+                <stop offset="50%" stop-color="#facc15" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#facc15" stop-opacity="0"/>
+            </radialGradient>
+        </defs>
+        <rect x="85" y="107" width="330" height="158" rx="18" fill="none" stroke="${wireCol}" stroke-width="5"/>
+        <rect id="cFlowPath" x="85" y="107" width="330" height="158" rx="18" fill="none" stroke="#22d3ee" stroke-width="3" opacity="0"/>
+        ${batSvg}
+        ${bulbSvg}
+        <g id="cSwitch" class="svg-hit" onclick="toggleSwitch()" role="button" tabindex="0" aria-label="Anahtar">
+            <title>Anahtarı aç / kapat</title>
+            <rect x="296" y="240" width="74" height="46" fill="transparent"/>
+            <rect x="303" y="254" width="60" height="22" rx="4" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
+            <circle cx="312" cy="265" r="5" fill="#22d3ee"/>
+            <circle cx="354" cy="265" r="5" fill="#22d3ee"/>
+            <line x1="312" y1="265" x2="${circuitState.switchClosed ? 354 : 348}" y2="${circuitState.switchClosed ? 265 : 242}" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="${circuitState.switchClosed ? 354 : 348}" cy="${circuitState.switchClosed ? 265 : 242}" r="3.4" fill="#f8fafc"/>
+        </g>
+        <text x="333" y="294" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">ANAHTAR</text>
+        <text x="250" y="34" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="600">
+            Tel: ${circuitState.wire === 'copper' ? 'Bakır (0.5 Ω)' : 'Nikel-Krom (6.0 Ω)'}
+        </text>
+    </svg>`;
+}
+
+function calcCircuit() {
+    const V = circuitState.batteries * 1.5;
+    const rWire = circuitState.wire === 'copper' ? 0.5 : 6.0;
+    const R = circuitState.bulbs * 6.0 + rWire;
+    const I = circuitState.switchClosed ? (V / R) : 0;
+    const brightness = Math.min(100, Math.round((I / 0.69) * 100));
+    return { V, R, I, brightness };
+}
+
+function renderView() {
+    document.getElementById('benchSvgWrap').innerHTML = getCircuitSVG();
+    document.getElementById('benchControls').innerHTML = `
+        <div class="ctrl-group">
+            <span class="ctrl-label">Anahtar</span>
+            <button class="ctrl-btn ctrl-tile ${circuitState.switchClosed ? 'active' : ''}" type="button" aria-pressed="${circuitState.switchClosed}" onclick="toggleSwitch()">
+                ${icon('power', 16, circuitState.switchClosed ? '#3ae5c3' : '#fb7185')}
+                <span class="ctrl-tile-text">
+                    <span class="ctrl-tile-name">${circuitState.switchClosed ? 'Kapalı' : 'Açık'}</span>
+                    <span class="ctrl-tile-sub">${circuitState.switchClosed ? 'Akım var' : 'Akım yok'}</span>
+                </span>
+            </button>
+        </div>
+        <div class="ctrl-group">
+            <span class="ctrl-label">Pil (1.5V)</span>
+            ${[1,2,3].map(n => `<button class="ctrl-btn ${circuitState.batteries===n?'active':''}" type="button" aria-pressed="${circuitState.batteries===n}" onclick="setBatteries(${n})">${n} Pil</button>`).join('')}
+        </div>
+        <div class="ctrl-group">
+            <span class="ctrl-label">Seri Ampul</span>
+            ${[1,2,3].map(n => `<button class="ctrl-btn ${circuitState.bulbs===n?'active':''}" type="button" aria-pressed="${circuitState.bulbs===n}" onclick="setBulbs(${n})">${n} Ampul</button>`).join('')}
+        </div>
+        <div class="ctrl-group">
+            <span class="ctrl-label">Tel</span>
+            <button class="ctrl-btn ${circuitState.wire==='copper'?'active':''}" type="button" aria-pressed="${circuitState.wire==='copper'}" onclick="setWire('copper')">Bakır</button>
+            <button class="ctrl-btn ${circuitState.wire==='nichrome'?'active':''}" type="button" aria-pressed="${circuitState.wire==='nichrome'}" onclick="setWire('nichrome')">Nikel-Krom</button>
+        </div>
+    `;
+    const { V, R, I, brightness } = calcCircuit();
+    const flow = document.getElementById('cFlowPath');
+    if (flow && circuitState.switchClosed && I > 0) {
+        flow.setAttribute('opacity', '0.9');
+        flow.classList.add('current-flow');
+        flow.style.animationDuration = `${Math.max(0.25, 1.4 - I * 1.4)}s`;
+    }
+    for (let i = 0; i < circuitState.bulbs; i++) {
+        const g = document.getElementById(`bulbGlow${i}`);
+        const gl = document.getElementById(`bulbGlass${i}`);
+        const op = brightness / 100;
+        if (g && gl) {
+            g.setAttribute('opacity', op.toFixed(2));
+            gl.setAttribute('fill', op > 0.05 ? `rgba(254, 240, 138, ${0.25 + op * 0.75})` : '#1e293b');
+        }
+    }
+    document.getElementById('sensorGrid').innerHTML = `
+        <div class="sensor-card"><div class="sensor-name">Voltmetre (V)</div><div class="sensor-val cyan">${V.toFixed(1)} V</div></div>
+        <div class="sensor-card"><div class="sensor-name">Ampermetre (I)</div><div class="sensor-val emerald">${I.toFixed(2)} A</div></div>
+        <div class="sensor-card"><div class="sensor-name">Toplam Direnç (R)</div><div class="sensor-val amber">${R.toFixed(1)} Ω</div></div>
+        <div class="sensor-card"><div class="sensor-name">Ampul Parlaklığı</div><div class="sensor-val">${brightness}%</div></div>
+    `;
+    drawChart();
+}
+
+function drawChart() {
+    const canvas = document.getElementById('telemetryCanvas');
+    if (!canvas) return;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = Math.max(120, rect.width - 16);
+    canvas.height = Math.max(80, rect.height - 16);
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    const c = calcCircuit();
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 10.5px sans-serif';
+    ctx.fillText('AMPUL PARLAKLIK ŞİDDETİ', 8, 22);
+    ctx.fillStyle = '#1e293b'; drawRoundRect(ctx, 8, 36, w - 16, 26, 8);
+    ctx.fillStyle = '#fbbf24'; drawRoundRect(ctx, 8, 36, Math.max(8, (w - 16) * (c.brightness / 100)), 26, 8);
+    ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 14px monospace';
+    ctx.fillText(`%${c.brightness}  (${c.I.toFixed(2)} A)`, 10, 88);
+}
+
+function toggleSwitch() { circuitState.switchClosed = !circuitState.switchClosed; markInteracted(); addLog(circuitState.switchClosed ? 'Anahtar kapatıldı. Akım geçiyor.' : 'Anahtar açıldı. Akım kesildi.', 'info'); renderView(); }
+function setBatteries(n) { circuitState.batteries = n; markInteracted(); addLog(`Pil sayısı ${n} (${(n*1.5).toFixed(1)}V) yapıldı.`, 'info'); renderView(); }
+function setBulbs(n) { circuitState.bulbs = n; markInteracted(); addLog(`Seri ampul sayısı ${n} yapıldı.`, 'info'); renderView(); }
+function setWire(w) { circuitState.wire = w; markInteracted(); addLog(`İletken tel ${w==='copper'?'Bakır':'Nikel-Krom'} seçildi.`, 'info'); renderView(); }
+function resetExperiment() { circuitState.switchClosed = false; circuitState.batteries = 2; circuitState.bulbs = 1; circuitState.wire = 'copper'; renderView(); addLog('Elektrik devresi sıfırlandı.', 'warn'); }
+
+window.addEventListener('resize', drawChart);
+document.addEventListener('DOMContentLoaded', () => {
+    initCommonLayout('circuit');
+    renderView();
+    addLog('Basit Elektrik Devresi tezgahı hazır.', 'ok');
+});
+
+    </script>
+</body>
+</html>

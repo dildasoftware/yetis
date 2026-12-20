@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sıvı Basıncı & Derinlik | FenLab Dijital İkiz</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-shell" id="appShell"></div>
+
+    <script src="common.js"></script>
+    <script>
+
+const LIQUIDS_P = {
+    water:    { name: 'Saf Su', d: 1.0, color: '#0ea5e9', jet: '#38bdf8' },
+    oil:      { name: 'Zeytinyağı', d: 0.9, color: '#ca8a04', jet: '#facc15' },
+    glycerin: { name: 'Gliserin', d: 1.26, color: '#8b5cf6', jet: '#c4b5fd' }
+};
+const pressureState = { liquid: 'water', depthCm: 40, faucets: { top: false, mid: false, bot: false } };
+
+function getPressureSVG() {
+    const liq = LIQUIDS_P[pressureState.liquid];
+    const probeY = 60 + pressureState.depthCm * 2.3;
+    const P = Math.round((pressureState.depthCm / 100) * (liq.d * 1000) * 9.8);
+    const makeJet = (open, hCm, yPx) => {
+        if (!open) return '';
+        const dist = Math.round(Math.sqrt(hCm) * 16 * liq.d);
+        return `<path d="M249 ${yPx} Q${249 + dist*0.55} ${yPx + 10} ${249 + dist} 302" fill="none" stroke="${liq.jet}" stroke-width="5" stroke-linecap="round" opacity="0.88"/>`;
+    };
+    const yOf = cm => 60.9 + cm * 2.2833;
+    let minorTicks = '';
+    for (let cm = 5; cm <= 90; cm += 5) {
+        const ty = yOf(cm).toFixed(1);
+        minorTicks += `<line x1="87" y1="${ty}" x2="95" y2="${ty}"/>`;
+    }
+    const faucet = (key, hCm, label) => {
+        const fy = yOf(hCm);
+        const open = pressureState.faucets[key];
+        return `
+        <g class="svg-hit" onclick="toggleFaucet('${key}')" role="button" tabindex="0" aria-label="${label}">
+            <title>${label} aç / kapat</title>
+            <rect x="212" y="${(fy - 17).toFixed(1)}" width="58" height="34" fill="transparent"/>
+            <rect x="219" y="${(fy - 5).toFixed(1)}" width="20" height="10" rx="3" fill="url(#pMetal)" stroke="#64748b" stroke-width="0.8"/>
+            <circle cx="241" cy="${fy.toFixed(1)}" r="7" fill="${open ? '#22d3ee' : '#475569'}" stroke="${open ? '#a5f3fc' : '#94a3b8'}" stroke-width="1.6"/>
+            <line x1="236.5" y1="${fy.toFixed(1)}" x2="245.5" y2="${fy.toFixed(1)}" stroke="${open ? '#062a33' : '#cbd5e1'}" stroke-width="1.6" stroke-linecap="round"/>
+        </g>`;
+    };
+    return `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 340">
+        <defs>
+            <linearGradient id="pWater" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="${liq.color}" stop-opacity="0.58"/>
+                <stop offset="100%" stop-color="${liq.color}" stop-opacity="0.96"/>
+            </linearGradient>
+            <linearGradient id="pGlass" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.40"/>
+                <stop offset="16%" stop-color="#bae6fd" stop-opacity="0.10"/>
+                <stop offset="78%" stop-color="#7dd3fc" stop-opacity="0.05"/>
+                <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0.32"/>
+            </linearGradient>
+            <linearGradient id="pMetal" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#475569"/><stop offset="42%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#334155"/>
+            </linearGradient>
+            <clipPath id="pTankClip"><rect x="87" y="60" width="132" height="242"/></clipPath>
+        </defs>
+        <ellipse cx="153" cy="307" rx="88" ry="8" fill="#020617" opacity="0.45"/>
+        <rect x="20" y="302" width="460" height="14" rx="6" fill="#1e293b" stroke="#334155"/>
+        <g clip-path="url(#pTankClip)">
+            <rect x="87" y="60" width="132" height="242" fill="url(#pWater)"/>
+            <ellipse cx="153" cy="61" rx="66" ry="5.5" fill="${liq.color}" opacity="0.95"/>
+            <ellipse cx="153" cy="61" rx="66" ry="5.5" fill="#e0f2fe" opacity="0.22"/>
+            <rect x="87" y="60" width="132" height="242" fill="url(#pGlass)"/>
+            <rect x="101" y="60" width="7" height="242" fill="#e0f2fe" opacity="0.13"/>
+            <g stroke="#e2e8f0" stroke-opacity="0.45" stroke-width="1">${minorTicks}</g>
+        </g>
+        <g stroke="#e2e8f0" fill="#e2e8f0" font-size="9" font-weight="600" stroke-opacity="0.75">
+            <line x1="87" y1="${yOf(25).toFixed(1)}" x2="99" y2="${yOf(25).toFixed(1)}" stroke-width="1.6"/><text x="50" y="${(yOf(25) + 3).toFixed(1)}" stroke="none">25cm</text>
+            <line x1="87" y1="${yOf(55).toFixed(1)}" x2="99" y2="${yOf(55).toFixed(1)}" stroke-width="1.6"/><text x="50" y="${(yOf(55) + 3).toFixed(1)}" stroke="none">55cm</text>
+            <line x1="87" y1="${yOf(85).toFixed(1)}" x2="99" y2="${yOf(85).toFixed(1)}" stroke-width="1.6"/><text x="50" y="${(yOf(85) + 3).toFixed(1)}" stroke="none">85cm</text>
+        </g>
+        <path d="M85 58 L85 302 L221 302 L221 58" fill="none" stroke="#7dd3fc" stroke-width="2.4" stroke-opacity="0.75"/>
+        <rect x="82" y="52" width="142" height="9" rx="4.5" fill="url(#pGlass)" stroke="#7dd3fc" stroke-width="1.2" stroke-opacity="0.7"/>
+        ${faucet('top', 25, 'Üst musluk')}
+        ${faucet('mid', 55, 'Orta musluk')}
+        ${faucet('bot', 85, 'Alt musluk')}
+        ${makeJet(pressureState.faucets.top, 25, 118)}
+        ${makeJet(pressureState.faucets.mid, 55, 186)}
+        ${makeJet(pressureState.faucets.bot, 85, 255)}
+        <line x1="150" y1="30" x2="150" y2="${probeY.toFixed(1)}" stroke="#e2e8f0" stroke-width="2.4" stroke-opacity="0.85"/>
+        <circle cx="150" cy="${probeY.toFixed(1)}" r="9" fill="#0f172a" stroke="#22d3ee" stroke-width="2.5"/>
+        <circle cx="150" cy="${probeY.toFixed(1)}" r="3.4" fill="#22d3ee"/>
+        <rect x="108" y="12" width="84" height="22" rx="6" fill="#0f172a" stroke="#22d3ee" stroke-width="1.2"/>
+        <text x="150" y="27" text-anchor="middle" fill="#22d3ee" font-size="11" font-weight="800">${P} Pa</text>
+    </svg>`;
+}
+
+function renderView() {
+    document.getElementById('benchSvgWrap').innerHTML = getPressureSVG();
+    document.getElementById('benchControls').innerHTML = `
+        <div class="ctrl-group">
+            <span class="ctrl-label">Derinlik</span>
+            <span class="ctrl-range">
+                <input type="range" min="5" max="90" value="${pressureState.depthCm}" aria-label="Sensör derinliği" oninput="setDepth(this.value)">
+                <span class="ctrl-value" id="depthVal">${pressureState.depthCm} cm</span>
+            </span>
+        </div>
+        <div class="ctrl-group">
+            <span class="ctrl-label">Musluklar</span>
+            <button class="ctrl-btn ${pressureState.faucets.top?'active':''}" type="button" aria-pressed="${pressureState.faucets.top}" onclick="toggleFaucet('top')">Üst (25cm)</button>
+            <button class="ctrl-btn ${pressureState.faucets.mid?'active':''}" type="button" aria-pressed="${pressureState.faucets.mid}" onclick="toggleFaucet('mid')">Orta (55cm)</button>
+            <button class="ctrl-btn ${pressureState.faucets.bot?'active':''}" type="button" aria-pressed="${pressureState.faucets.bot}" onclick="toggleFaucet('bot')">Alt (85cm)</button>
+        </div>
+        <div class="ctrl-group">
+            <span class="ctrl-label">Sıvı</span>
+            <button class="ctrl-btn ${pressureState.liquid==='water'?'active':''}" type="button" aria-pressed="${pressureState.liquid==='water'}" onclick="setLiquid('water')">Su (1.0)</button>
+            <button class="ctrl-btn ${pressureState.liquid==='oil'?'active':''}" type="button" aria-pressed="${pressureState.liquid==='oil'}" onclick="setLiquid('oil')">Yağ (0.9)</button>
+            <button class="ctrl-btn ${pressureState.liquid==='glycerin'?'active':''}" type="button" aria-pressed="${pressureState.liquid==='glycerin'}" onclick="setLiquid('glycerin')">Gliserin (1.26)</button>
+        </div>
+    `;
+    updateSensors();
+}
+
+function updateSensors() {
+    const liq = LIQUIDS_P[pressureState.liquid];
+    const P = Math.round((pressureState.depthCm / 100) * (liq.d * 1000) * 9.8);
+    document.getElementById('sensorGrid').innerHTML = `
+        <div class="sensor-card wide"><div class="sensor-name">Sıvı Basıncı (P = h · d · g)</div><div class="sensor-val cyan">${P} Pa</div></div>
+        <div class="sensor-card"><div class="sensor-name">Derinlik (h)</div><div class="sensor-val amber">${pressureState.depthCm} cm</div></div>
+        <div class="sensor-card"><div class="sensor-name">Sıvı Yoğunluğu</div><div class="sensor-val emerald">${liq.d} g/cm³</div></div>
+    `;
+    drawChart();
+}
+
+function drawChart() {
+    const canvas = document.getElementById('telemetryCanvas');
+    if (!canvas) return;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = Math.max(120, rect.width - 16);
+    canvas.height = Math.max(80, rect.height - 16);
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    const liq = LIQUIDS_P[pressureState.liquid];
+    const P = Math.round((pressureState.depthCm / 100) * (liq.d * 1000) * 9.8);
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 10.5px sans-serif';
+    ctx.fillText('MANOMETRE BASINÇ SEVİYESİ', 8, 22);
+    ctx.fillStyle = '#1e293b'; drawRoundRect(ctx, 8, 36, w - 16, 26, 8);
+    ctx.fillStyle = '#22d3ee'; drawRoundRect(ctx, 8, 36, Math.max(8, (w - 16) * Math.min(1, P / 11500)), 26, 8);
+    ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 14px monospace';
+    ctx.fillText(`${P} Pa`, 10, 88);
+}
+
+function setDepth(v) {
+    pressureState.depthCm = parseInt(v, 10);
+    markInteracted();
+    const lbl = document.getElementById('depthVal');
+    if (lbl) lbl.textContent = `${pressureState.depthCm} cm`;
+    document.getElementById('benchSvgWrap').innerHTML = getPressureSVG();
+    updateSensors();
+}
+function toggleFaucet(p) {
+    pressureState.faucets[p] = !pressureState.faucets[p];
+    markInteracted();
+    addLog(`${p==='top'?'Üst':p==='mid'?'Orta':'Alt'} musluk ${pressureState.faucets[p]?'açıldı':'kapatıldı'}.`, 'info');
+    renderView();
+}
+function setLiquid(l) { pressureState.liquid = l; markInteracted(); addLog(`Tank sıvısı: ${LIQUIDS_P[l].name} seçildi.`, 'info'); renderView(); }
+function resetExperiment() { pressureState.liquid = 'water'; pressureState.depthCm = 40; pressureState.faucets = { top: false, mid: false, bot: false }; renderView(); addLog('Sıvı basıncı deneyi sıfırlandı.', 'warn'); }
+
+window.addEventListener('resize', drawChart);
+document.addEventListener('DOMContentLoaded', () => {
+    initCommonLayout('pressure');
+    renderView();
+    addLog('Sıvı Basıncı & Derinlik tezgahı hazır.', 'ok');
+});
+
+    </script>
+</body>
+</html>

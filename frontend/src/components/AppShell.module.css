@@ -222,6 +222,10 @@
   background: var(--subject-sci-soft);
   color: var(--ink);
 }
+.icon_lab {
+  background: var(--done-soft);
+  color: var(--done-ink);
+}
 .icon_journey {
   background: var(--sun-soft);
   color: var(--ink);
