@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Link, useParams, useOutletContext } from 'react-router-dom';
+import { Link, useParams, useOutletContext, useSearchParams } from 'react-router-dom';
 import { getPackage, getStudentPackages, postProgress } from '../api/client';
 import type { Package, StudentPackageCard } from '../api/types';
 import { PlanetGlobe } from '../components/PlanetGlobe';
@@ -12,7 +12,16 @@ import styles from './Journey.module.css';
 
 const j = strings.journey;
 const maps = ['2k_earth_daymap', '2k_mars', '2k_jupiter'];
-function Mission({ pkg, student, solved }: { pkg: Package; student: string; solved: string[] }) {
+function Mission({
+  pkg,
+  student,
+  card,
+}: {
+  pkg: Package;
+  student: string;
+  card: StudentPackageCard;
+}) {
+  const solved = card.solved_question_ids ?? [];
   const route = pkg.questions.filter((q) => !solved.includes(q.id));
   const completed = pkg.questions.length - route.length;
   const [index, setIndex] = useState(0);
@@ -54,6 +63,9 @@ function Mission({ pkg, student, solved }: { pkg: Package; student: string; solv
             number={index + completed + 1}
             total={total}
             question={question}
+            initialHint={
+              card.question_states?.[question.id] === 'in_progress' ? question.hint : null
+            }
             onAnswer={(choice_index) =>
               postProgress({
                 student_id: student,
@@ -139,19 +151,23 @@ function Explore() {
     </Space>
   );
 }
-function Lesson({ id, student, solved }: { id: string; student: string; solved: string[] }) {
+function Lesson({ id, student, card }: { id: string; student: string; card: StudentPackageCard }) {
   const { state, retry } = useApi(() => getPackage(id), [id]);
   if (state.status === 'loading') return <LoadingState />;
   if (state.status === 'error') return <ErrorState error={state.error} onRetry={retry} />;
   return state.data.status === 'approved' && state.data.id === id ? (
-    <Mission pkg={state.data} student={student} solved={solved} />
+    <Mission pkg={state.data} student={student} card={card} />
   ) : (
     <Explore />
   );
 }
 function Flights({ cards, student }: { cards: StudentPackageCard[]; student: string }) {
+  const [params] = useSearchParams();
   const [selected, choose] = useState(
-    cards.find((c) => c.state !== 'done')?.package_id ?? cards[0]?.package_id,
+    cards.find((c) => c.package_id === params.get('package'))?.package_id ??
+      cards.find((c) => c.state === 'in_progress')?.package_id ??
+      cards.find((c) => c.state !== 'done')?.package_id ??
+      cards[0]?.package_id,
   );
   if (!cards.length) return <Explore />;
   return (
@@ -170,7 +186,7 @@ function Flights({ cards, student }: { cards: StudentPackageCard[]; student: str
         key={selected}
         student={student}
         id={selected}
-        solved={cards.find((c) => c.package_id === selected)?.solved_question_ids ?? []}
+        card={cards.find((c) => c.package_id === selected) ?? cards[0]}
       />
     </>
   );
