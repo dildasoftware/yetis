@@ -230,6 +230,12 @@ export const logoutTeacher = async () => {
   storeLivePin('');
   window.dispatchEvent(new Event('yetis-session-change'));
 };
+export const acknowledgeParentMessage = (packageId: string) =>
+  request<{ acknowledged_at: number }>(
+    'POST',
+    '/packages/' + q(packageId) + '/parent-message/acknowledge',
+  );
+
 export const recordSms = (packageId: string, studentId: string) =>
   request<Delivery & { duplicate: boolean }>('POST', '/packages/' + q(packageId) + '/sms', {
     student_id: studentId,

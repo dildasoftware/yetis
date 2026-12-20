@@ -26,6 +26,7 @@ class GuidanceAlert(BaseModel):
 
 
 class ParentMessage(BaseModel):
+    acknowledged_at: int | None = None
     student_id: str
     package_id: str
     text: str

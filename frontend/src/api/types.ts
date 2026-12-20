@@ -262,6 +262,7 @@ export interface GuidanceAlert {
 }
 
 export interface ParentMessage {
+  acknowledged_at?: number | null;
   student_id: string;
   package_id: string;
   text: string;
