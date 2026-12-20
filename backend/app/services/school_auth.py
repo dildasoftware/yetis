@@ -19,6 +19,7 @@ Role = Literal["teacher", "student", "parent"]
 
 class Identity(BaseModel):
     role: Role
+    expires: int | None = None
     student_id: str | None = None
 
 
@@ -108,7 +109,8 @@ class DemoAuthProvider:
             if row:
                 return Identity(role="teacher")
             member = db.execute(
-                "SELECT role, student_id FROM member_sessions WHERE digest=? AND expires>?",
+                "SELECT role, student_id, expires FROM member_sessions "
+                "WHERE digest=? AND expires>?",
                 (_digest(token), int(time.time())),
             ).fetchone()
         return Identity(**dict(member)) if member else None

@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
-import { getClass, getMissed, getStudentPackages } from '../api/client';
+import { getClass, getMissed } from '../api/client';
 import type { MissedSlot, ProgressState, StudentPackageCard } from '../api/types';
 import { IconLab, IconMath, IconScience, IconVideo } from '../components/Icons';
+import { studentCards } from '../lib/studentCards';
 import { Mascot } from '../components/Mascot';
+import { ReturnPlan } from '../components/ReturnPlan';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
 import { StateMark } from '../components/StateMark';
 import { StatusBadge } from '../components/StatusBadge';
@@ -43,7 +45,7 @@ function firstName(displayName: string | undefined): string | null {
 
 async function loadStudentHub(studentId: string) {
   const [cards, school, missed] = await Promise.all([
-    getStudentPackages(studentId),
+    studentCards(studentId),
     getClass(DEMO_CLASS_ID).catch(() => null),
     getMissed(DEMO_CLASS_ID, DEMO_DATE).catch(() => null),
   ]);
@@ -77,7 +79,10 @@ function PackageCard({
     ? linksForOutcome(outcomeId).some((link) => link.kind === 'simulation_embed')
     : false;
   const lessonsBase = `/student/${encodeURIComponent(studentId)}/lessons`;
-  const solved = card.solved_question_ids?.length;
+  const solved = card.question_states
+    ? Object.values(card.question_states).filter((state) => state === 'done' || state === 'stuck')
+        .length
+    : card.solved_question_ids?.length;
   return (
     <li className={styles.card} data-subject={card.subject}>
       <div className={styles.cardBand}>
@@ -254,6 +259,7 @@ export default function StudentPackages() {
 
       <div className={styles.layout}>
         <div className={styles.mainCol}>
+          {flags?.return_plan && <ReturnPlan student={id} />}
           {state.status === 'loading' ? <LoadingState /> : null}
           {state.status === 'error' ? <ErrorState error={state.error} onRetry={retry} /> : null}
 
@@ -321,10 +327,7 @@ export default function StudentPackages() {
           <section className={styles.fenlabCard}>
             <h2 className={styles.fenlabTitle}>{s.fenlabCtaTitle}</h2>
             <p className={styles.fenlabDesc}>{s.fenlabCtaDesc}</p>
-            <Link
-              className={styles.fenlabBtn}
-              to={`/student/${encodeURIComponent(id)}/lab`}
-            >
+            <Link className={styles.fenlabBtn} to={`/student/${encodeURIComponent(id)}/lab`}>
               {s.fenlabCtaBtn} →
             </Link>
           </section>

@@ -216,6 +216,7 @@ export interface MissedResponse {
 }
 
 export interface StudentPackageCard {
+  question_states?: Record<string, ProgressState>;
   solved_question_ids?: string[];
   package_id: string;
   slot_id: string;
@@ -227,6 +228,7 @@ export interface StudentPackageCard {
 }
 
 export interface ProgressRequest {
+  submission_id?: string;
   student_id: string;
   package_id: string;
   question_id: string;
@@ -282,6 +284,7 @@ export interface DashboardCounts {
 }
 
 export interface DashboardRow {
+  question_states?: Record<string, ProgressState>;
   student_id: string;
   display_name: string;
   package_id: string;
@@ -325,4 +328,14 @@ export interface ChatResponse {
   answer: string;
   sources: ChatSource[];
   mode: 'LIVE' | 'RAG_LOCAL';
+}
+
+export interface ReturnPlanItem {
+  outcome_id: string;
+  text: string;
+  subject: Subject;
+  order: number;
+  level: 1 | 2;
+  package_id: string | null;
+  is_estimated: true;
 }

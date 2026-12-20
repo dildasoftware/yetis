@@ -5,6 +5,7 @@
 import type { Method } from './client';
 import { ApiError } from './errors';
 import type {
+  DashboardResponse,
   GenerateRequest,
   LessonNote,
   MissedResponse,
@@ -13,6 +14,7 @@ import type {
   ProgressRequest,
   ProgressState,
   ProgressResponse,
+  StudentPackageCard,
 } from './types';
 
 type Loader = () => Promise<unknown>;
@@ -84,6 +86,7 @@ async function rejectPackage(): Promise<Package> {
 
 async function answer(req: ProgressRequest): Promise<ProgressResponse> {
   const pkg = await load<Package>('approved');
+  if (req.package_id !== pkg.id) throw new ApiError('NOT_FOUND', 'Package not found', 404);
   const question = pkg.questions.find((item) => item.id === req.question_id);
   if (!question) throw new ApiError('NOT_FOUND', 'Question not found', 404);
   const key = `${req.student_id}:${req.question_id}`;
@@ -94,7 +97,12 @@ async function answer(req: ProgressRequest): Promise<ProgressResponse> {
   const tries = (wrongTries.get(key) ?? 0) + 1;
   wrongTries.set(key, tries);
   if (tries < WRONG_TRIES_FOR_STEPS) {
-    return { correct: false, hint: question.hint, steps: null, state: 'in_progress' };
+    return {
+      correct: false,
+      hint: question.hint,
+      steps: null,
+      state: progressState(pkg, req.student_id),
+    };
   }
   solved.add(key);
   stuck.add(key);
@@ -105,6 +113,51 @@ function progressState(pkg: Package, studentId: string): ProgressState {
   const keys = pkg.questions.map((item) => `${studentId}:${item.id}`);
   if (keys.some((key) => stuck.has(key))) return 'stuck';
   return keys.every((key) => solved.has(key)) ? 'done' : 'in_progress';
+}
+
+function questionStates(pkg: Package, studentId: string): Record<string, ProgressState> {
+  return Object.fromEntries(
+    pkg.questions.map(({ id }) => {
+      const key = `${studentId}:${id}`;
+      if (stuck.has(key)) return [id, 'stuck'];
+      if (solved.has(key)) return [id, 'done'];
+      return [id, wrongTries.has(key) ? 'in_progress' : 'not_started'];
+    }),
+  );
+}
+
+async function studentCards(path: string) {
+  const pkg = await viewPackage();
+  if (pkg.status !== 'approved') return [];
+  const id = decodeURIComponent(path.split('/')[2]);
+  const cards = await load<StudentPackageCard[]>('studentPackages');
+  for (const card of cards) {
+    card.question_states = questionStates(pkg, id);
+    card.solved_question_ids = pkg.questions
+      .filter((q) => solved.has(`${id}:${q.id}`))
+      .map((q) => q.id);
+    if (Object.values(card.question_states).some((state) => state !== 'not_started')) {
+      card.state = progressState(pkg, id);
+    }
+  }
+  return cards;
+}
+
+async function dashboard() {
+  const board = await load<DashboardResponse>('dashboard');
+  const pkg = await viewPackage();
+  for (const row of board.rows) {
+    const states = questionStates(pkg, row.student_id);
+    if (Object.values(states).every((state) => state === 'not_started')) continue;
+    board.counts[row.state]--;
+    row.question_states = states;
+    row.state = progressState(pkg, row.student_id);
+    board.counts[row.state]++;
+    const stuckQuestions = pkg.questions.filter((q) => states[q.id] === 'stuck');
+    row.stuck_on = stuckQuestions.map((q) => q.id);
+    row.stuck_on_text = stuckQuestions.map((q) => q.text);
+  }
+  return board;
 }
 
 // Paket üretildiyse "Bugün" ekranı onu görsün: gerçek sunucu da missed yanıtına paketi koyar.
@@ -158,14 +211,9 @@ const routes: Route[] = [
   ['POST', /^\/packages\/[^/]+\/reject$/, () => rejectPackage()],
   ['GET', /^\/packages\/[^/]+\/parent-message\?/, () => load('parentMessage')],
   ['GET', /^\/packages\/[^/?]+$/, () => viewPackage()],
-  [
-    'GET',
-    /^\/students\/[^/]+\/packages$/,
-    async () =>
-      currentPackage && currentPackage.status !== 'approved' ? [] : load('studentPackages'),
-  ],
+  ['GET', /^\/students\/[^/]+\/packages$/, (_, path) => studentCards(path)],
   ['POST', /^\/progress$/, (body) => answer(body as ProgressRequest)],
-  ['GET', /^\/dashboard\?/, () => load('dashboard')],
+  ['GET', /^\/dashboard\?/, dashboard],
   ['GET', /^\/content-links\?/, () => load('contentLinks')],
   ['GET', /^\/eval\/summary$/, () => load('evalSummary')],
   [

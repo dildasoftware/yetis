@@ -49,6 +49,13 @@ def mount_frontend(app: FastAPI, dist: Path) -> None:
 
     @app.get("/{path:path}", include_in_schema=False)
     def frontend(path: str) -> FileResponse:
+        if path == "student/sw.js":
+            worker = dist / path
+            if not worker.is_file():
+                raise HTTPException(status_code=404)
+            return FileResponse(
+                worker, media_type="application/javascript", headers={"Cache-Control": "no-cache"}
+            )
         if path == "favicon.svg":
             return FileResponse(dist / "favicon.svg")
         if path.split("/", 1)[0] == "api":

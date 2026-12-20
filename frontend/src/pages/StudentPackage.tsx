@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
-import { ApiError, getPackage, getStudentPackages, postProgress } from '../api/client';
+import { ApiError, getPackage } from '../api/client';
+import { answerLesson, forgetLesson, networkFailure, savedLesson } from '../lib/offlineQueue';
+import { studentCards } from '../lib/studentCards';
+import { OfflineLessonStatus } from '../components/OfflineLessonStatus';
 import type { Package, StudentPackageCard } from '../api/types';
 import { IconLab, IconVideo } from '../components/Icons';
 import { Mascot } from '../components/Mascot';
@@ -88,14 +91,21 @@ function LearnStep({ summary, onNext }: { summary: string; onNext: () => void })
   );
 }
 
-function PracticeStep(props: { pkg: Package; studentId: string; onDone: () => void }) {
+function PracticeStep(props: {
+  pkg: Package;
+  positions: number[];
+  card?: StudentPackageCard;
+  studentId: string;
+  onDone: () => void;
+}) {
   const features = useOutletContext<Record<string, boolean>>();
-  const { pkg, studentId, onDone } = props;
+  const { pkg, positions, card, studentId, onDone } = props;
   const [index, setIndex] = useState(0);
-  const question = pkg.questions[index];
+  const position = positions[index];
+  const question = pkg.questions[position];
   const total = pkg.questions.length;
   const answer = (choiceIndex: number) =>
-    postProgress({
+    answerLesson({
       student_id: studentId,
       package_id: pkg.id,
       question_id: question.id,
@@ -111,10 +121,12 @@ function PracticeStep(props: { pkg: Package; studentId: string; onDone: () => vo
       <QuestionCard
         key={question.id}
         question={question}
-        number={index + 1}
+        number={position + 1}
+        initialHint={card?.question_states?.[question.id] === 'in_progress' ? question.hint : null}
+        last={index + 1 === positions.length}
         total={total}
         onAnswer={answer}
-        onNext={() => (index + 1 < total ? setIndex(index + 1) : onDone())}
+        onNext={() => (index + 1 < positions.length ? setIndex(index + 1) : onDone())}
       />
     </section>
   );
@@ -143,10 +155,43 @@ function PackageFlow({
   studentId: string;
 }) {
   const features = useOutletContext<Record<string, boolean>>();
-  const [step, setStep] = useState<number>(STEP.missed);
+  const resume = card?.state === 'in_progress' || card?.state === 'stuck';
+  const practiceKey = `yetis:practice:${studentId}:${pkg.id}:v${pkg.version}`;
+  const positions = pkg.questions.flatMap((q, index) => {
+    const state = card?.question_states?.[q.id];
+    const finished =
+      state === 'done' || state === 'stuck' || card?.solved_question_ids?.includes(q.id);
+    return resume && finished ? [] : [index];
+  });
+  const [step, setStep] = useState<number>(() => {
+    if (resume) return positions.length ? STEP.practice : STEP.done;
+    try {
+      if (card?.state === 'not_started' && sessionStorage.getItem(practiceKey))
+        return STEP.practice;
+    } catch {
+      /* Session storage is optional on shared school devices. */
+    }
+    return STEP.missed;
+  });
+  useEffect(() => {
+    try {
+      if (step === STEP.practice) sessionStorage.setItem(practiceKey, '1');
+      if (step === STEP.done) sessionStorage.removeItem(practiceKey);
+    } catch {
+      /* Saved answers are still available from the server. */
+    }
+  }, [practiceKey, step]);
   return (
     <div className={styles.page}>
       <StepProgress current={step} />
+      {card && (
+        <OfflineLessonStatus
+          student={studentId}
+          pkg={pkg}
+          card={card}
+          enabled={features?.offline}
+        />
+      )}
       {step === STEP.missed ? (
         <MissedStep pkg={pkg} card={card} onNext={() => setStep(STEP.learn)} />
       ) : null}
@@ -154,7 +199,13 @@ function PackageFlow({
         <LearnStep summary={pkg.summary} onNext={() => setStep(STEP.practice)} />
       ) : null}
       {step === STEP.practice ? (
-        <PracticeStep pkg={pkg} studentId={studentId} onDone={() => setStep(STEP.done)} />
+        <PracticeStep
+          pkg={pkg}
+          positions={positions}
+          card={card}
+          studentId={studentId}
+          onDone={() => setStep(STEP.done)}
+        />
       ) : null}
       {step === STEP.done ? <DoneStep pkg={pkg} studentId={studentId} /> : null}
       {step !== STEP.practice && pkg.match.outcome_id ? (
@@ -190,11 +241,20 @@ function PackageFlow({
 }
 
 async function loadPackage(studentId: string, packageId: string) {
-  const cards = await getStudentPackages(studentId);
+  const cards = await studentCards(studentId);
   const card = cards.find((item) => item.package_id === packageId);
   if (!card) throw new ApiError('NOT_FOUND', 'Package not listed for student', 404);
-  const pkg = await getPackage(packageId);
+  const pkg = await getPackage(packageId).catch(async (error) => {
+    if (networkFailure(error)) {
+      const saved = await savedLesson(studentId, packageId);
+      if (saved) return saved.pkg;
+    }
+    if (error instanceof ApiError && [401, 403, 404].includes(error.status))
+      await forgetLesson(studentId, packageId);
+    throw error;
+  });
   if (pkg.id !== packageId || pkg.status !== 'approved') {
+    await forgetLesson(studentId, packageId);
     throw new ApiError('NOT_FOUND', 'Approved package not found', 404);
   }
   return { pkg, card };
@@ -205,5 +265,7 @@ export default function StudentPackage() {
   const { state, retry } = useApi(() => loadPackage(id, pid), [id, pid]);
   if (state.status === 'loading') return <LoadingState />;
   if (state.status === 'error') return <ErrorState error={state.error} onRetry={retry} />;
-  return <PackageFlow pkg={state.data.pkg} card={state.data.card} studentId={id} />;
+  return (
+    <PackageFlow key={`${id}/${pid}`} pkg={state.data.pkg} card={state.data.card} studentId={id} />
+  );
 }

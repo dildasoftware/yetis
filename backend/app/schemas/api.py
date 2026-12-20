@@ -88,6 +88,7 @@ class DashboardCounts(BaseModel):
 
 
 class DashboardRow(BaseModel):
+    question_states: dict[str, ProgressState] = {}
     student_id: str
     display_name: str
     package_id: str

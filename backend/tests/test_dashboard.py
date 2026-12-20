@@ -64,6 +64,24 @@ def test_dashboard_matches_contract_shape(client):
     assert "school_catchup" not in body
 
 
+def test_question_states_shared_between_student_and_teacher(client):
+    save_contract_package()
+    _answer(client, "S6A-01", "Q1", False, "app")
+    _answer(client, "S6A-01", "Q1", False, "app")
+    _answer(client, "S6A-01", "Q3", True, "app")
+    expected = {"Q1": "stuck", "Q2": "not_started", "Q3": "done"}
+    for attempt in range(2):
+        board = client.get(DASHBOARD_URL, params=DEMO_DAY).json()
+        states = {row["student_id"]: row["question_states"] for row in board["rows"]}
+        assert states["S6A-01"] == expected
+        assert set(states["S6A-02"].values()) == {"not_started"}
+        card = client.get("/api/v1/students/S6A-01/packages").json()[0]
+        assert card["question_states"] == expected
+        if attempt == 0:
+            _answer(client, "S6A-01", "Q2", False, "app")
+            expected["Q2"] = "in_progress"
+
+
 def test_slot_without_approved_package_has_no_rows(client):
     save_contract_package(status="review")
     body = client.get(DASHBOARD_URL, params=DEMO_DAY).json()

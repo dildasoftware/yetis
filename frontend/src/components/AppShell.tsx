@@ -9,8 +9,9 @@ import { Logo } from './Logo';
 import { ModeIndicator } from './ModeBadge';
 import { ReadingControls } from './ReadingControls';
 import { ScienceChatbot } from './ScienceChatbot';
-import { useContext, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { logoutTeacher } from '../api/client';
+import { configureOffline, flushAnswers } from '../lib/offlineQueue';
 import { SchoolIdentity, schoolHome } from '../lib/schoolSession';
 
 interface NavItem {
@@ -158,12 +159,36 @@ export function AppShell() {
   async function signOut() {
     try {
       await logoutTeacher();
-      window.location.replace('/');
+      if (navigator.onLine) window.location.replace('/');
     } catch {
       setExitError(true);
     }
   }
-  const { state } = useApi(getHealth, []);
+  const { state, retry } = useApi(getHealth, []);
+  const offline = state.status === 'ready' ? Boolean(state.data.features.offline) : undefined;
+  const student = identity?.role === 'student' ? identity.student_id : null;
+  useEffect(() => {
+    if (offline === false) void configureOffline(false).catch(() => {});
+    if (!student || offline !== true) return;
+    const sync = () => {
+      void configureOffline(true)
+        .then(async (ok) => {
+          if (ok) await flushAnswers(student);
+        })
+        .catch(() => {});
+    };
+    sync();
+    window.addEventListener('online', sync);
+    const interval = window.setInterval(sync, 30000);
+    return () => {
+      window.removeEventListener('online', sync);
+      window.clearInterval(interval);
+    };
+  }, [student, offline]);
+  useEffect(() => {
+    window.addEventListener('online', retry);
+    return () => window.removeEventListener('online', retry);
+  }, [retry]);
   const flags = state.status === 'ready' ? state.data.features : {};
   const { pathname, search } = useLocation();
   const role = roleFromPath(pathname);

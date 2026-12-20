@@ -16,6 +16,7 @@
       "subject": "MATH",
       "topic": "Bölünebilme kuralları",
       "state": "done",
+      "question_states": { "Q1": "done", "Q2": "done", "Q3": "done" },
       "stuck_on": [],
       "stuck_on_text": [],
       "channel": "app"
@@ -28,6 +29,7 @@
       "subject": "MATH",
       "topic": "Bölünebilme kuralları",
       "state": "stuck",
+      "question_states": { "Q1": "done", "Q2": "done", "Q3": "stuck" },
       "stuck_on": [
         "Q3"
       ],
@@ -44,6 +46,7 @@
       "subject": "MATH",
       "topic": "Bölünebilme kuralları",
       "state": "not_started",
+      "question_states": { "Q1": "not_started", "Q2": "not_started", "Q3": "not_started" },
       "stuck_on": [],
       "stuck_on_text": [],
       "channel": null

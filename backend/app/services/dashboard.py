@@ -11,7 +11,7 @@ from app.services.attendance import AttendanceSource, absent_streak
 from app.services.catalog import weekly_topic
 from app.services.guidance import guidance_alerts, is_over_threshold, load_class_or_404
 from app.services.ladder import LadderRow, compute_ladder
-from app.services.progress import load_progress
+from app.services.progress import load_progress, question_states
 
 
 def _approved_package_for(slot_id: str, on_date: str) -> Package | None:
@@ -28,7 +28,7 @@ def _approved_packages_up_to(on_iso: str) -> list[tuple[Package, date]]:
         rows = conn.execute(
             """
             SELECT body, approved_at FROM packages
-            WHERE status = 'approved' AND date <= ?
+            WHERE status = 'approved' AND date <= ? AND id NOT GLOB 'RP-*'
             ORDER BY date ASC, slot_id ASC
             """,
             (on_iso,),
@@ -85,6 +85,7 @@ def _row(student_id: str, display_name: str, pkg: Package) -> DashboardRow:
     stuck_on = progress.stuck_on if progress else []
     texts = {q.id: q.text for q in pkg.questions}
     return DashboardRow(
+        question_states=question_states(pkg, progress),
         student_id=student_id,
         display_name=display_name,
         package_id=pkg.id,
