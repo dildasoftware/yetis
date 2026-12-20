@@ -12,13 +12,13 @@ import {
 import type { Package, Question } from '../api/types';
 import { CheckList } from '../components/CheckList';
 import { HighlightedText } from '../components/HighlightedText';
-import { IconAlert, IconCheck, IconSearch } from '../components/Icons';
+import { IconAlert, IconCheck, IconHomework, IconLab, IconSearch, IconVideo } from '../components/Icons';
 import { QuestionEditor } from '../components/QuestionEditor';
 import { SmsApproval } from '../components/SmsApproval';
 import { ErrorState, LoadingState } from '../components/StateViews';
 import { StatusBadge } from '../components/StatusBadge';
 import { useApi } from '../hooks/useApi';
-import { findOutcome } from '../lib/curriculum';
+import { findOutcome, linksForOutcome } from '../lib/curriculum';
 import { DEMO_STUDENT_ID } from '../lib/demo';
 import {
   findRanges,
@@ -117,6 +117,10 @@ function ReviewHeader({ pkg, findingCount }: { pkg: Package; findingCount: numbe
 function OutcomeCard({ pkg }: { pkg: Package }) {
   const { match } = pkg;
   const outcome = findOutcome(match.outcome_id);
+  const links = outcome ? linksForOutcome(outcome.id) : [];
+  const videoCount = links.filter((link) => link.kind !== 'simulation_embed').length;
+  const labs = links.filter((link) => link.kind === 'simulation_embed');
+  const t = strings.pages.teacherToday;
   return (
     <section className={styles.card} aria-labelledby="outcome-title">
       <div className={styles.outcomeRow}>
@@ -134,6 +138,28 @@ function OutcomeCard({ pkg }: { pkg: Package }) {
           ) : null}
         </div>
       </div>
+      {outcome ? (
+        <div className={styles.unlockStrip}>
+          <span className={styles.unlockLabel}>{r.unlocksTitle}:</span>
+          <span className={styles.unlockChip} data-kind="video">
+            <IconVideo size={13} />
+            <span>
+              {t.moduleVideo}
+              {videoCount > 0 ? ` (${videoCount})` : ''}
+            </span>
+          </span>
+          {labs.length > 0 ? (
+            <span className={styles.unlockChip} data-kind="lab">
+              <IconLab size={13} />
+              <span>{t.moduleLab}</span>
+            </span>
+          ) : null}
+          <span className={styles.unlockChip} data-kind="homework">
+            <IconHomework size={13} />
+            <span>{t.moduleHomework}</span>
+          </span>
+        </div>
+      ) : null}
     </section>
   );
 }

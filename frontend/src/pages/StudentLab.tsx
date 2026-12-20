@@ -1,42 +1,64 @@
 import type { KeyboardEvent } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { FenLabFrame } from '../components/FenLabFrame';
-import { IconArrowLeft, IconLab } from '../components/Icons';
+import { IconArrowLeft, IconLab, IconMath } from '../components/Icons';
+import { MathLabFrame } from '../components/MathLabFrame';
 import { DEMO_STUDENT_ID } from '../lib/demo';
 import { FENLAB_EXPERIMENTS, findFenLabExperiment, type FenLabExperiment } from '../lib/fenlab';
+import { MATHLAB_THEMES, findMathLabTheme, type MathLabItem } from '../lib/matlab';
 import { strings } from '../lib/strings';
 import styles from './StudentLab.module.css';
 
 const s = strings.pages.studentLab;
 const DEFAULT_EXPERIMENT = FENLAB_EXPERIMENTS[0];
+const DEFAULT_MATH_THEME = MATHLAB_THEMES[0];
+
+type LabTab = 'fen' | 'math';
 
 export default function StudentLab() {
   const { id = DEMO_STUDENT_ID } = useParams();
   const studentId = id || DEMO_STUDENT_ID;
   const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab: LabTab = searchParams.get('tab') === 'math' ? 'math' : 'fen';
+
   const activeExperiment: FenLabExperiment =
     findFenLabExperiment(searchParams.get('exp')) ?? DEFAULT_EXPERIMENT;
-  const activeIndex = FENLAB_EXPERIMENTS.findIndex((exp) => exp.id === activeExperiment.id);
+  const activeFenIndex = FENLAB_EXPERIMENTS.findIndex((exp) => exp.id === activeExperiment.id);
 
-  const selectExperiment = (expId: FenLabExperiment['id']) => {
+  const activeMathTheme: MathLabItem =
+    findMathLabTheme(searchParams.get('exp')) ?? DEFAULT_MATH_THEME;
+  const activeMathIndex = MATHLAB_THEMES.findIndex((item) => item.id === activeMathTheme.id);
+
+  const selectLabTab = (nextTab: LabTab) => {
+    const next = new URLSearchParams(searchParams);
+    next.set('tab', nextTab);
+    next.delete('exp');
+    setSearchParams(next, { replace: true });
+  };
+
+  const selectExperiment = (expId: string) => {
     const next = new URLSearchParams(searchParams);
     next.set('exp', expId);
     setSearchParams(next, { replace: true });
   };
 
-  const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+  const handleTabKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    index: number,
+    items: Array<{ id: string }>,
+    idPrefix: string,
+  ) => {
     let targetIndex: number | null = null;
-    if (event.key === 'ArrowRight') targetIndex = (index + 1) % FENLAB_EXPERIMENTS.length;
-    else if (event.key === 'ArrowLeft')
-      targetIndex = (index - 1 + FENLAB_EXPERIMENTS.length) % FENLAB_EXPERIMENTS.length;
+    if (event.key === 'ArrowRight') targetIndex = (index + 1) % items.length;
+    else if (event.key === 'ArrowLeft') targetIndex = (index - 1 + items.length) % items.length;
     else if (event.key === 'Home') targetIndex = 0;
-    else if (event.key === 'End') targetIndex = FENLAB_EXPERIMENTS.length - 1;
+    else if (event.key === 'End') targetIndex = items.length - 1;
 
     if (targetIndex === null) return;
     event.preventDefault();
-    const target = FENLAB_EXPERIMENTS[targetIndex];
+    const target = items[targetIndex];
     selectExperiment(target.id);
-    const nextButton = document.getElementById(`fenlab-tab-${target.id}`);
+    const nextButton = document.getElementById(`${idPrefix}-${target.id}`);
     nextButton?.focus();
   };
 
@@ -63,37 +85,102 @@ export default function StudentLab() {
           <h1 className={styles.title}>{s.title}</h1>
           <p className={styles.lead}>{s.lead}</p>
         </div>
+
+        <div className={styles.labTypeSwitcher} role="group" aria-label={s.labTypeLabel}>
+          <button
+            type="button"
+            aria-pressed={activeTab === 'fen'}
+            className={`${styles.labTypeBtn} ${activeTab === 'fen' ? styles.labTypeBtnActiveFen : ''}`}
+            onClick={() => selectLabTab('fen')}
+          >
+            <IconLab size={16} />
+            <span>{s.fenTab}</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={activeTab === 'math'}
+            className={`${styles.labTypeBtn} ${activeTab === 'math' ? styles.labTypeBtnActiveMath : ''}`}
+            onClick={() => selectLabTab('math')}
+          >
+            <IconMath size={16} />
+            <span>{s.mathTab}</span>
+          </button>
+        </div>
       </header>
 
-      <div className={styles.selector} role="tablist" aria-label={s.selectorLabel}>
-        {FENLAB_EXPERIMENTS.map((exp, index) => {
-          const isSelected = index === activeIndex;
-          return (
-            <button
-              key={exp.id}
-              id={`fenlab-tab-${exp.id}`}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              aria-controls="fenlab-panel"
-              tabIndex={isSelected ? 0 : -1}
-              className={`${styles.expBtn} ${isSelected ? styles.expBtnActive : ''}`}
-              onClick={() => selectExperiment(exp.id)}
-              onKeyDown={(e) => handleTabKeyDown(e, index)}
-            >
-              <span className={styles.expTitleRow}>
-                <IconLab size={15} />
-                <span className={styles.expTitle}>{exp.title}</span>
-              </span>
-              <span className={styles.expGrade}>{exp.grade}</span>
-            </button>
-          );
-        })}
-      </div>
+      {activeTab === 'fen' ? (
+        <>
+          <div className={styles.selector} role="tablist" aria-label={s.selectorLabel}>
+            {FENLAB_EXPERIMENTS.map((exp, index) => {
+              const isSelected = index === activeFenIndex;
+              return (
+                <button
+                  key={exp.id}
+                  id={`fenlab-tab-${exp.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  aria-controls="fenlab-panel"
+                  tabIndex={isSelected ? 0 : -1}
+                  className={`${styles.expBtn} ${isSelected ? styles.expBtnActive : ''}`}
+                  onClick={() => selectExperiment(exp.id)}
+                  onKeyDown={(e) => handleTabKeyDown(e, index, FENLAB_EXPERIMENTS, 'fenlab-tab')}
+                >
+                  <span className={styles.expTitleRow}>
+                    <IconLab size={15} />
+                    <span className={styles.expTitle}>{exp.title}</span>
+                  </span>
+                  <span className={styles.expGrade}>{exp.grade}</span>
+                </button>
+              );
+            })}
+          </div>
 
-      <div id="fenlab-panel" role="tabpanel" aria-labelledby={`fenlab-tab-${activeExperiment.id}`}>
-        <FenLabFrame experiment={activeExperiment} />
-      </div>
+          <div
+            id="fenlab-panel"
+            role="tabpanel"
+            aria-labelledby={`fenlab-tab-${activeExperiment.id}`}
+          >
+            <FenLabFrame experiment={activeExperiment} />
+          </div>
+        </>
+      ) : (
+        <>
+          <div className={styles.selector} role="tablist" aria-label={s.mathSelectorLabel}>
+            {MATHLAB_THEMES.map((item, index) => {
+              const isSelected = index === activeMathIndex;
+              return (
+                <button
+                  key={item.id}
+                  id={`matlab-tab-${item.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  aria-controls="matlab-panel"
+                  tabIndex={isSelected ? 0 : -1}
+                  className={`${styles.expBtn} ${styles.expBtnMath} ${isSelected ? styles.expBtnMathActive : ''}`}
+                  onClick={() => selectExperiment(item.id)}
+                  onKeyDown={(e) => handleTabKeyDown(e, index, MATHLAB_THEMES, 'matlab-tab')}
+                >
+                  <span className={styles.expTitleRow}>
+                    <IconMath size={15} />
+                    <span className={styles.expTitle}>{item.title}</span>
+                  </span>
+                  <span className={styles.expGradeMath}>{item.grade}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            id="matlab-panel"
+            role="tabpanel"
+            aria-labelledby={`matlab-tab-${activeMathTheme.id}`}
+          >
+            <MathLabFrame key={activeMathTheme.id} lab={activeMathTheme} />
+          </div>
+        </>
+      )}
     </div>
   );
 }

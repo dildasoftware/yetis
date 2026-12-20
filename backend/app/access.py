@@ -27,6 +27,8 @@ async def require_access(request: Request, response: Response, auth: Auth) -> No
         ):
             return
     if identity.role == "student":
+        if name == "science_chat":
+            return
         if name == "read_return_plan" and request.path_params["student_id"] == sid:
             return
         if name in {"read_class", "read_missed", "read_content_links"}:

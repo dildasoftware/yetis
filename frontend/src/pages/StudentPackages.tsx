@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
 import { getClass, getMissed } from '../api/client';
 import type { MissedSlot, ProgressState, StudentPackageCard } from '../api/types';
-import { IconMath, IconScience } from '../components/Icons';
+import { IconLab, IconMath, IconScience, IconVideo } from '../components/Icons';
 import { studentCards } from '../lib/studentCards';
 import { Mascot } from '../components/Mascot';
 import { ReturnPlan } from '../components/ReturnPlan';
@@ -10,6 +10,7 @@ import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
 import { StateMark } from '../components/StateMark';
 import { StatusBadge } from '../components/StatusBadge';
 import { useApi } from '../hooks/useApi';
+import { linksForOutcome } from '../lib/curriculum';
 import { DEMO_CLASS_ID, DEMO_DATE } from '../lib/demo';
 import { strings } from '../lib/strings';
 import styles from './StudentPackages.module.css';
@@ -73,6 +74,11 @@ function PackageCard({
   offline?: boolean;
 }) {
   const href = `/student/${encodeURIComponent(studentId)}/package/${encodeURIComponent(card.package_id)}`;
+  const outcomeId = card.outcome_id;
+  const hasLab = outcomeId
+    ? linksForOutcome(outcomeId).some((link) => link.kind === 'simulation_embed')
+    : false;
+  const lessonsBase = `/student/${encodeURIComponent(studentId)}/lessons`;
   const solved = card.question_states
     ? Object.values(card.question_states).filter((state) => state === 'done' || state === 'stuck')
         .length
@@ -98,6 +104,26 @@ function PackageCard({
           {offline ? <span className={styles.chipOffline}>{s.offlineChip}</span> : null}
           <StatusBadge kind={card.state} size="sm" />
         </div>
+        {outcomeId ? (
+          <div className={styles.moduleLinks} role="group" aria-label={s.modulesLabel}>
+            <Link
+              className={styles.moduleLink}
+              data-kind="video"
+              to={`${lessonsBase}?outcome=${encodeURIComponent(outcomeId)}&tab=video`}
+            >
+              <IconVideo size={14} />
+              <span>{s.openVideo}</span>
+            </Link>
+            <Link
+              className={styles.moduleLink}
+              data-kind={hasLab ? 'lab' : 'labMuted'}
+              to={`${lessonsBase}?outcome=${encodeURIComponent(outcomeId)}&tab=lab`}
+            >
+              <IconLab size={14} />
+              <span>{s.openLab}</span>
+            </Link>
+          </div>
+        ) : null}
         {solved !== undefined && (
           <div className={styles.questionProgress}>
             {strings.journey.questions(solved)}

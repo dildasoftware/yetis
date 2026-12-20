@@ -50,6 +50,8 @@ class Settings(BaseSettings):
     LIVE_RATE_PER_MIN: int = 10
 
     DB_PATH: Path = BACKEND_DIR / "yetis.sqlite3"
+    CHATBOT_DB_PATH: Path = BACKEND_DIR.parent / "fenbilimleri_chatbot_db" / "chroma.sqlite3"
+    CHATBOT_TOP_K: int = 4
     CORS_ORIGINS: list[str] = ["http://localhost:5173"]
 
     @property

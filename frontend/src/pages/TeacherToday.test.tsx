@@ -203,4 +203,26 @@ describe('TeacherToday', () => {
     renderToday();
     expect(await screen.findByText(t.empty)).toBeInTheDocument();
   });
+
+  it('lets the teacher pick a curriculum topic and previews student catch-up modules', async () => {
+    const router = renderToday();
+    await userEvent.click(await screen.findByRole('button', { name: t.modeTopic }));
+    const select = screen.getByLabelText(t.topicSelectLabel);
+    await userEvent.selectOptions(select, 'MAT.6.1.2');
+
+    expect(screen.getByText(/MAT\.6\.1\.2 · Bölünebilme kuralları/)).toBeVisible();
+    expect(screen.getByText(t.moduleVideo)).toBeVisible();
+    expect(screen.getByText(t.moduleHomework)).toBeVisible();
+
+    await userEvent.click(screen.getByRole('button', { name: t.prepare }));
+    expect(await screen.findByRole('heading', { name: 'review page' })).toBeInTheDocument();
+    expect(postNote).toHaveBeenCalledWith(
+      expect.objectContaining({
+        slot_id: 'MON-2-6A',
+        date: '2026-12-14',
+        text: expect.stringContaining('MAT.6.1.2'),
+      }),
+    );
+    expect(router.state.location.pathname).toBe(`/teacher/package/${reviewPackage.id}`);
+  });
 });

@@ -253,6 +253,43 @@
   color: var(--progress-ink);
 }
 
+.moduleLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.moduleLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 2.25rem;
+  padding: 0 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.moduleLink[data-kind='video'] {
+  background: var(--progress-soft);
+  border-color: transparent;
+  color: var(--progress-ink);
+}
+
+.moduleLink[data-kind='lab'] {
+  background: var(--done-soft);
+  border-color: transparent;
+  color: var(--done-ink);
+}
+
+.moduleLink:hover {
+  border-color: var(--line-strong);
+}
+
 .questionProgress {
   display: grid;
   gap: var(--space-1);

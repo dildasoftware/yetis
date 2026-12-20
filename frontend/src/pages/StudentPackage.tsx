@@ -5,6 +5,7 @@ import { answerLesson, forgetLesson, networkFailure, savedLesson } from '../lib/
 import { studentCards } from '../lib/studentCards';
 import { OfflineLessonStatus } from '../components/OfflineLessonStatus';
 import type { Package, StudentPackageCard } from '../api/types';
+import { IconLab, IconVideo } from '../components/Icons';
 import { Mascot } from '../components/Mascot';
 import { LearnMoreSection } from '../components/LearnMoreSection';
 import { QuestionCard } from '../components/QuestionCard';
@@ -12,6 +13,7 @@ import { ReadAloudButton } from '../components/ReadAloudButton';
 import { ErrorState, LoadingState } from '../components/StateViews';
 import { StepProgress } from '../components/StepProgress';
 import { useApi } from '../hooks/useApi';
+import { linksForOutcome } from '../lib/curriculum';
 import { strings } from '../lib/strings';
 import styles from './StudentPackage.module.css';
 
@@ -206,6 +208,31 @@ function PackageFlow({
         />
       ) : null}
       {step === STEP.done ? <DoneStep pkg={pkg} studentId={studentId} /> : null}
+      {step !== STEP.practice && pkg.match.outcome_id ? (
+        <section className={styles.resourcesBar} aria-label={s.catchupResources}>
+          <p className={styles.resourcesLabel}>{s.catchupResources}</p>
+          <div className={styles.resourcesRow}>
+            <Link
+              className={styles.resourceChip}
+              data-kind="video"
+              to={`/student/${encodeURIComponent(studentId)}/lessons?outcome=${encodeURIComponent(pkg.match.outcome_id)}&tab=video`}
+            >
+              <IconVideo size={15} />
+              <span>{s.openVideoLink}</span>
+            </Link>
+            {linksForOutcome(pkg.match.outcome_id).some((x) => x.kind === 'simulation_embed') ? (
+              <Link
+                className={styles.resourceChip}
+                data-kind="lab"
+                to={`/student/${encodeURIComponent(studentId)}/lessons?outcome=${encodeURIComponent(pkg.match.outcome_id)}&tab=lab`}
+              >
+                <IconLab size={15} />
+                <span>{s.openLabLink}</span>
+              </Link>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
       {features?.content_links && pkg.match.outcome_id && (
         <LearnMoreSection outcomeId={pkg.match.outcome_id} visible={step !== STEP.practice} />
       )}

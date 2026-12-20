@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6. Sınıf Matematik Lab: Sayılar ve Nicelikler (1)</title>
+<style>
+  :root {
+    --bg: #eef2f7;
+    --surface: #ffffff;
+    --surface-soft: #f4f7fb;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #d8e1ec;
+    --navy: #1e3a8a;
+    --indigo: #4f46e5;
+    --indigo-soft: #eef2ff;
+    --emerald: #059669;
+    --emerald-soft: #ecfdf5;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --rose: #e11d48;
+    --rose-soft: #fff1f2;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    width: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  button, input, select { font-family: inherit; font-size: 0.92rem; }
+
+  /* Full-height App Shell */
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100%;
+  }
+
+  /* Slim Top Bar */
+  .topbar {
+    height: 58px;
+    flex-shrink: 0;
+    background: linear-gradient(90deg, var(--navy), var(--indigo));
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    gap: 12px;
+    box-shadow: 0 2px 10px rgba(15,23,42,0.16);
+    z-index: 20;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.18);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+  }
+  .brand-title {
+    font-size: 1rem;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-sub {
+    font-size: 0.72rem;
+    opacity: 0.85;
+    white-space: nowrap;
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .star-pill {
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 800;
+  }
+  .support-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.35);
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 700;
+    transition: all 0.2s;
+  }
+  .support-toggle.active {
+    background: #fbbf24;
+    border-color: #fde68a;
+    color: #0f172a;
+  }
+
+  /* Sesli Anlatım Kontrolleri ve Animasyonlu Dalga */
+  .voice-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  .voice-btn {
+    border: none;
+    background: transparent;
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.78rem;
+    padding: 3px 6px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .voice-btn:hover { background: rgba(255,255,255,0.22); }
+  .voice-rate {
+    background: rgba(15,23,42,0.35);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 999px;
+    padding: 2px 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .voice-rate option { color: #0f172a; }
+  .sound-wave {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: 14px;
+    width: 18px;
+    opacity: 0.35;
+  }
+  .sound-wave.playing { opacity: 1; }
+  .sound-wave span {
+    display: block;
+    width: 3px;
+    height: 4px;
+    background: #fbbf24;
+    border-radius: 2px;
+  }
+  .sound-wave.playing span:nth-child(1) { animation: wave 0.7s ease-in-out infinite 0s; }
+  .sound-wave.playing span:nth-child(2) { animation: wave 0.7s ease-in-out infinite 0.18s; }
+  .sound-wave.playing span:nth-child(3) { animation: wave 0.7s ease-in-out infinite 0.36s; }
+  @keyframes wave {
+    0%, 100% { height: 4px; }
+    50% { height: 14px; }
+  }
+
+  /* Ek Animasyonlar */
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+  }
+  .hero-float {
+    display: inline-block;
+    animation: floatY 3s ease-in-out infinite;
+  }
+  @keyframes hop {
+    0% { transform: translateY(0) scale(1); }
+    45% { transform: translateY(-10px) scale(1.12); }
+    100% { transform: translateY(0) scale(1); }
+  }
+  .nl-tick.hit {
+    animation: hop 0.38s ease;
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.75) translateY(6px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .tree-row-anim {
+    animation: popIn 0.35s ease backwards;
+  }
+  @keyframes pulseGlow {
+    0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.55); }
+    70% { box-shadow: 0 0 0 8px rgba(79, 70, 229, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+  }
+  .proof-box.show {
+    animation: pulseGlow 0.9s ease;
+  }
+  .sieve-cell {
+    transition: background 0.25s ease, color 0.25s ease, transform 0.2s ease;
+  }
+  .sieve-cell.prime {
+    transform: scale(1.05);
+  }
+  .narrate-note {
+    background: var(--indigo-soft);
+    border: 1px solid #c7d2fe;
+    color: var(--navy);
+    border-radius: 10px;
+    padding: 7px 11px;
+    font-size: 0.82rem;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .narrate-note.speaking {
+    border-color: var(--amber);
+    background: var(--amber-soft);
+    box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.25);
+  }
+  /* Main Stage (fills remaining height, NO page scroll) */
+  .stage {
+    flex: 1;
+    min-height: 0;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    overflow: hidden;
+  }
+  .step-card {
+    display: none;
+    width: 100%;
+    max-width: 1180px;
+    height: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    flex-direction: column;
+    overflow: hidden;
+    animation: fadeIn 0.22s ease;
+  }
+  .step-card.active { display: flex; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-head {
+    flex-shrink: 0;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-soft);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .step-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--indigo-soft);
+    color: var(--indigo);
+    margin-bottom: 2px;
+  }
+  .step-head h2 { margin: 0; font-size: 1.18rem; color: var(--navy); }
+  .step-head p { margin: 0; font-size: 0.84rem; color: var(--muted); }
+
+  /* Inner Scrollable Body (if needed on small screens) */
+  .step-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 14px 20px;
+  }
+
+  /* Fixed Bottom Wizard Footer */
+  .footer-bar {
+    height: 62px;
+    flex-shrink: 0;
+    background: #fff;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    gap: 12px;
+    z-index: 20;
+    box-shadow: 0 -2px 10px rgba(15,23,42,0.04);
+  }
+  .step-indicator {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+  .step-indicator span {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--navy);
+  }
+  .dots {
+    display: flex;
+    gap: 7px;
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: #cbd5e1;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .dot.done { background: var(--emerald); }
+  .dot.active { width: 26px; background: var(--indigo); }
+
+  /* Buttons */
+  .btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn:hover:not(:disabled) { background: var(--surface-soft); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #4338ca; }
+  .btn-emerald { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+  .btn-emerald:hover:not(:disabled) { background: #047857; }
+  .btn-amber { background: var(--amber); border-color: var(--amber); color: #fff; }
+  .btn-amber:hover:not(:disabled) { background: #b45309; }
+  .btn-sm { padding: 5px 10px; font-size: 0.82rem; }
+  .btn-nav { padding: 9px 18px; font-size: 0.92rem; border-radius: 12px; }
+
+  /* Grids & Panels */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 860px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .brand-sub { display: none; }
+  }
+  .panel {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .panel h3 { margin: 0 0 8px; font-size: 0.96rem; color: var(--navy); }
+  .control-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  input[type="number"], select {
+    padding: 5px 9px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-weight: 700;
+    background: #fff;
+    color: var(--text);
+  }
+  input[type="number"] { width: 82px; }
+  input[type="range"] { accent-color: var(--indigo); cursor: pointer; }
+
+  /* Support Hint Box */
+  .hint-box {
+    display: none;
+    background: var(--amber-soft);
+    border: 1px dashed #f59e0b;
+    color: #78350f;
+    padding: 8px 12px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    font-size: 0.85rem;
+  }
+  body.support-on .hint-box { display: block; }
+
+  /* Welcome Step */
+  .hero-box {
+    background: linear-gradient(135deg, #eef2ff 0%, #ecfdf5 100%);
+    border: 1px solid #c7d2fe;
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .hero-box h2 { margin: 0 0 6px; font-size: 1.5rem; color: var(--navy); }
+  .hero-box p { margin: 0; color: var(--muted); max-width: 680px; }
+  .goal-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .goal-card strong { display: block; color: var(--indigo); margin-bottom: 4px; font-size: 0.88rem; }
+  .goal-card p { margin: 0; font-size: 0.84rem; color: var(--muted); }
+
+  /* Accordion Info Cards */
+  .note-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .note-head {
+    width: 100%;
+    text-align: left;
+    border: none;
+    padding: 8px 12px;
+    font-weight: 800;
+    font-size: 0.84rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+  }
+  .note-card.gen .note-head { background: var(--indigo-soft); color: var(--indigo); }
+  .note-card.warn .note-head { background: var(--rose-soft); color: var(--rose); }
+  .note-body { display: none; padding: 9px 12px; font-size: 0.82rem; border-top: 1px solid var(--border); }
+  .note-card.open .note-body { display: block; }
+
+  /* Step 2: Factors & Numberline */
+  .rect-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .rect-item {
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 7px;
+    background: #fff;
+    cursor: pointer;
+    text-align: center;
+    min-width: 82px;
+  }
+  .rect-item.active { border-color: var(--indigo); background: var(--indigo-soft); }
+  .rect-grid { display: grid; gap: 2px; margin: 0 auto 5px; justify-content: center; }
+  .rect-cell { background: var(--emerald); border-radius: 2px; }
+  .rect-item.active .rect-cell { background: var(--indigo); }
+  .f-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .f-badge {
+    min-width: 34px; padding: 5px 9px; border-radius: 8px;
+    border: 2px solid var(--border); background: #fff;
+    font-weight: 800; cursor: pointer;
+  }
+  .f-badge.pair-active { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+
+  .numline-wrap { overflow-x: auto; padding: 10px 4px 6px; }
+  .numline { display: flex; gap: 2px; min-width: 680px; }
+  .nl-tick {
+    flex: 1; text-align: center; font-size: 0.65rem; color: var(--muted);
+    padding: 5px 0; border-top: 3px solid #cbd5e1;
+  }
+  .nl-tick.hit {
+    background: var(--emerald-soft); color: #065f46; font-weight: 800;
+    border-top: 4px solid var(--emerald); border-radius: 4px;
+  }
+
+  /* Step 3: Divisibility */
+  .div-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .div-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .div-card.ok { background: var(--emerald-soft); border-color: #6ee7b7; }
+  .div-card.no { background: var(--rose-soft); border-color: #fda4af; }
+  .guess-row { display: flex; gap: 6px; }
+  .guess-btn {
+    flex: 1; padding: 4px 6px; border: 1px solid var(--border);
+    background: #fff; border-radius: 7px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+  }
+  .guess-btn.selected { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+  .proof-box {
+    display: none; font-size: 0.8rem; background: rgba(255,255,255,0.88);
+    border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px;
+  }
+  .proof-box.show { display: block; }
+
+  /* Step 4: Sieve & Factor Tree */
+  .sieve-grid {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 4px;
+    max-width: 440px;
+  }
+  .sieve-cell {
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-weight: 700;
+    font-size: 0.78rem;
+    cursor: pointer;
+    user-select: none;
+  }
+  .sieve-cell.eliminated { background: #e2e8f0; color: #94a3b8; text-decoration: line-through; }
+  .sieve-cell.is-one { background: #fee2e2; color: #991b1b; text-decoration: line-through; }
+  .sieve-cell.prime { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+  .algo-table { width: 100%; max-width: 200px; border-collapse: collapse; font-weight: 700; font-size: 0.92rem; }
+  .algo-table td { padding: 4px 10px; }
+  .algo-table td:first-child { border-right: 3px solid var(--indigo); text-align: right; }
+  .algo-table td:last-child { color: var(--emerald); }
+  .t-node {
+    min-width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+    font-weight: 800; font-size: 0.85rem; border: 2px solid var(--indigo);
+    background: var(--indigo-soft); color: var(--indigo); padding: 0 6px;
+  }
+  .t-node.prime { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+
+  /* Step 5: Common Div/Mult */
+  .set-strip { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .num-chip {
+    min-width: 32px; padding: 3px 8px; border-radius: 7px;
+    background: #fff; border: 1px solid var(--border); font-weight: 700; font-size: 0.82rem; text-align: center;
+  }
+  .num-chip.common { background: var(--amber); border-color: var(--amber); color: #fff; }
+  .coprime-tag {
+    display: inline-block; margin-top: 8px; padding: 5px 10px; border-radius: 8px;
+    background: var(--emerald-soft); border: 1px solid var(--emerald); color: #065f46; font-weight: 800; font-size: 0.84rem;
+  }
+
+  /* Step 6: Quiz */
+  .q-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; margin-bottom: 8px;
+  }
+  .q-card.correct { background: var(--emerald-soft); border-color: #6ee7b7; }
+  .q-card.wrong { background: var(--rose-soft); border-color: #fda4af; }
+  .q-opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .q-opt {
+    padding: 5px 11px; border: 1px solid var(--border); background: #fff;
+    border-radius: 7px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
+  }
+  .q-opt.selected { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  .q-fb { font-size: 0.8rem; font-weight: 600; margin-top: 5px; }
+  .match-row {
+    display: grid; grid-template-columns: 90px 1fr; gap: 8px; align-items: center;
+    padding: 5px 6px; border-bottom: 1px dashed var(--border); font-size: 0.84rem;
+  }
+  .tree-box {
+    background: var(--indigo-soft); border: 2px solid #c7d2fe; border-radius: 12px;
+    padding: 12px; text-align: center;
+  }
+  .sum-box {
+    background: #fff; border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px; text-align: center;
+  }
+  .sum-box strong { display: block; font-size: 1.15rem; color: var(--indigo); }
+
+  /* Floating Mini Calculator */
+  .calc-fab {
+    position: fixed; right: 20px; bottom: 74px; z-index: 60;
+    display: none; background: #fbbf24; color: #0f172a; border: none;
+    border-radius: 999px; padding: 10px 16px; font-weight: 800;
+    box-shadow: 0 6px 20px rgba(15,23,42,0.22); cursor: pointer;
+  }
+  body.support-on .calc-fab { display: inline-flex; align-items: center; gap: 6px; }
+  .calc-panel {
+    position: fixed; right: 20px; bottom: 124px; z-index: 65; width: 236px;
+    background: #fff; border: 1px solid var(--border); border-radius: 14px;
+    box-shadow: 0 14px 36px rgba(15,23,42,0.2); padding: 10px; display: none;
+  }
+  .calc-panel.open { display: block; }
+  .calc-display {
+    width: 100%; text-align: right; font-size: 1.15rem; font-weight: 800;
+    padding: 6px 9px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface-soft); margin-bottom: 6px;
+  }
+  .calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .calc-keys button {
+    padding: 8px 2px; border-radius: 7px; border: 1px solid var(--border);
+    background: #fff; font-weight: 800; cursor: pointer;
+  }
+  .calc-keys button.op { background: var(--indigo-soft); color: var(--indigo); }
+  .calc-keys button.eq { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+
+  /* Toast */
+  .toast {
+    position: fixed; left: 50%; top: 68px; transform: translateX(-50%) translateY(-12px);
+    background: #0f172a; color: #fff; padding: 8px 16px; border-radius: 999px;
+    font-size: 0.84rem; font-weight: 700; opacity: 0; pointer-events: none;
+    transition: all 0.25s; z-index: 80;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- ÜST ÇUBUK -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">6M</div>
+      <div>
+        <div class="brand-title">6. Sınıf Matematik Lab: Sayılar ve Nicelikler (1)</div>
+        <div class="brand-sub">Türkiye Yüzyılı Maarif Modeli • Adım Adım İnteraktif Keşif</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="voice-bar" aria-label="Sesli Anlatım Kontrolleri">
+        <div class="sound-wave" id="soundWave" aria-hidden="true"><span></span><span></span><span></span></div>
+        <button class="voice-btn" id="voicePlayBtn" type="button" title="Bu adımı sesli dinle">🔊 Dinle</button>
+        <button class="voice-btn" id="voicePauseBtn" type="button" title="Duraklat / Devam Et">⏸</button>
+        <button class="voice-btn" id="voiceStopBtn" type="button" title="Sustur">⏹</button>
+        <select class="voice-rate" id="voiceRate" title="Konuşma Hızı">
+          <option value="0.9">0.9x</option>
+          <option value="1" selected>1.0x</option>
+          <option value="1.15">1.15x</option>
+        </select>
+      </div>
+      <div class="star-pill">⭐ <span id="starCount">0</span> Yıldız</div>
+      <button class="support-toggle" id="supportToggle" type="button" aria-pressed="false">
+        🧰 Destek Modu: <span id="supportLabel">Kapalı</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ORTA SAHNE (TAM EKRAN ADIMLAR) -->
+  <main class="stage">
+
+    <!-- ADIM 1: HOŞ GELDİN & HEDEFLER -->
+    <section class="step-card active" data-step="0">
+      <div class="step-head">
+        <div>
+          <span class="step-tag">Adım 1 • Başlangıç</span>
+          <h2>Hoş Geldin ve Tema Hedefleri</h2>
+          <p>Bu laboratuvarda sayıları modellerle keşfedecek, kuralları test edecek ve sonunda kendini değerlendireceksin.</p>
+        </div>
+      </div>
+      <div class="step-body">
+        <div class="hero-box">
+          <div>
+            <h2>Sayılar ve Nicelikler Laboratuvarına Hoş Geldin! <span class="hero-float">🚀</span></h2>
+            <p>Aşağıdaki <strong>İleri →</strong> butonuyla her atölyeyi adım adım geç. Takıldığında üst çubuktaki <strong>Destek Modu</strong>nu açarak ipuçlarına ve mini hesap makinesine ulaşabilirsin.</p>
+            <label style="display:inline-flex; align-items:center; gap:7px; margin-top:10px; font-size:0.85rem; font-weight:700; color:var(--indigo); cursor:pointer;">
+              <input type="checkbox" id="autoNarrateChk" style="width:16px; height:16px; accent-color:var(--indigo);">
+              Adım değiştirince otomatik sesli anlatım başlat (tr-TR)
+            </label>
+          </div>
+          <button class="btn btn-emerald btn-nav" type="button" onclick="goStep(1)">Başlayalım! →</button>
+        </div>
+
+        <div class="hint-box">
+          <strong>💡 İpucu:</strong> Destek Modu şu an açık! Her adımda bu sarı kutucukta sana özel ipuçları çıkacak ve sağ alt köşede mini hesap makinesi belirecek.
+        </div>
+
+        <div class="grid-4" style="margin-bottom:14px;">
+          <div class="goal-card">
+            <strong>MAT.6.1.1 • Atölye 1</strong>
+            <p>Çarpan ve kat ilişkisini dikdörtgen (alan) modeli ve sayı doğrusu sıçramalarıyla keşfet.</p>
+          </div>
+          <div class="goal-card">
+            <strong>MAT.6.1.2 • Atölye 2</strong>
+            <p>2, 3, 4, 5, 6, 9 ve 10 ile bölünebilme kriterlerini önce tahmin et, sonra kanıtla.</p>
+          </div>
+          <div class="goal-card">
+            <strong>MAT.6.1.3 • Atölye 3</strong>
+            <p>Eratosthenes kalburu ile asal sayıları ele, çarpan ağacı ve algoritmayla ayrıştır.</p>
+          </div>
+          <div class="goal-card">
+            <strong>MAT.6.1.4 • Atölye 4</strong>
+            <p>İki sayının ortak bölen ve ortak katlarını günlük hayat senaryolarıyla yorumla.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>🗺️ Yol Haritan</h3>
+          <p style="margin:0; font-size:0.88rem; color:var(--muted);">
+            <strong>1.</strong> Hoş Geldin &rarr; <strong>2.</strong> Çarpan &amp; Kat &rarr; <strong>3.</strong> Bölünebilme Dedektifi &rarr; <strong>4.</strong> Asal Kalbur &amp; Ağaç &rarr; <strong>5.</strong> Ortak Bölen &amp; Kat &rarr; <strong>6.</strong> Öğrenme Kontrolü.
+            Tüm adımları ve değerlendirmeyi tamamlayarak yıldızlarını topla!
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADIM 2: ATÖLYE 1 (MAT.6.1.1) -->
+    <section class="step-card" data-step="1">
+      <div class="step-head">
+        <div>
+          <span class="step-tag">MAT.6.1.1 • Atölye 1</span>
+          <h2>Çarpan ve Kat Laboratuvarı</h2>
+          <p>Dikdörtgen alan modeliyle çarpan çiftlerini bul, sayı doğrusunda kat sıçramalarını izle.</p>
+        </div>
+        <button class="btn btn-emerald btn-sm" type="button" onclick="awardStep(1)">Atölye Rozeti Al (+1 ⭐)</button>
+      </div>
+      <div class="step-body">
+        <div class="hint-box">
+          <strong>💡 İpucu:</strong> Alanı sabit tutarak farklı dikdörtgenler çizmek, sayıyı iki doğal sayının çarpımı şeklinde yazmaktır. 0 hariç her doğal sayı 1 ve kendisine tam bölünür!
+        </div>
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="panel">
+            <h3>📐 Dikdörtgen (Alan) Modeli</h3>
+            <div class="control-bar">
+              <label for="m1Slider">Sayı (1–36):</label>
+              <input type="range" id="m1Slider" min="1" max="36" value="12">
+              <input type="number" id="m1Input" min="1" max="36" value="12">
+              <span id="m1Summary" style="font-weight:700; color:var(--indigo); font-size:0.84rem;"></span>
+            </div>
+            <div id="rectInfo" style="font-size:0.83rem; font-weight:700; color:var(--emerald); margin-bottom:6px;"></div>
+            <div class="rect-list" id="rectList"></div>
+            <div style="margin-top:10px;">
+              <strong style="font-size:0.84rem;">Çarpan Çiftleri (tıkla ve eşini gör):</strong>
+              <div class="f-badges" id="factorBadges"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>🦘 Kat Sıçramaları (0–60 Sayı Doğrusu)</h3>
+            <div class="control-bar">
+              <label for="m1Mult">Kat:</label>
+              <select id="m1Mult">
+                <option value="2">2</option><option value="3">3</option><option value="4" selected>4</option>
+                <option value="5">5</option><option value="6">6</option><option value="7">7</option>
+                <option value="8">8</option><option value="9">9</option><option value="10">10</option>
+              </select>
+              <button class="btn btn-primary btn-sm" id="jumpNextBtn" type="button">Zıpla</button>
+              <button class="btn btn-sm" id="jumpAllBtn" type="button">Tümü</button>
+              <button class="btn btn-sm" id="jumpResetBtn" type="button">Sıfırla</button>
+            </div>
+            <div id="jumpStatus" style="font-size:0.82rem; font-weight:700; color:var(--emerald); margin-bottom:6px;"></div>
+            <div class="numline-wrap"><div class="numline" id="numline"></div></div>
+            <div class="grid-2" style="margin-top:10px;">
+              <div class="note-card gen">
+                <button class="note-head" type="button">📌 Bilgi Notu <span>+</span></button>
+                <div class="note-body">Bir doğal sayının çarpanları sonludur; katları ise sayma sayılarıyla çarpılarak sonsuza kadar devam eder.</div>
+              </div>
+              <div class="note-card warn">
+                <button class="note-head" type="button">⚠️ Dikkat! Tuzak <span>+</span></button>
+                <div class="note-body">Çarpan ve bölen aynı anlama gelir. 16 = 4×4 gibi tam kare sayılarda 4 yalnızca bir kez yazılır.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADIM 3: ATÖLYE 2 (MAT.6.1.2) -->
+    <section class="step-card" data-step="2">
+      <div class="step-head">
+        <div>
+          <span class="step-tag">MAT.6.1.2 • Atölye 2</span>
+          <h2>Bölünebilme Dedektifi</h2>
+          <p>2, 3, 4, 5, 6, 9 ve 10 için önce tahminini seç, ardından kural kanıtını aç.</p>
+        </div>
+        <button class="btn btn-emerald btn-sm" type="button" onclick="awardStep(2)">Atölye Rozeti Al (+1 ⭐)</button>
+      </div>
+      <div class="step-body">
+        <div class="hint-box">
+          <strong>💡 İpucu:</strong> 2, 5, 10 için son basamağa; 4 için son iki basamağa; 3 ve 9 için rakamlar toplamına; 6 için ise aynı anda hem 2 hem 3’e bak!
+        </div>
+        <div class="control-bar">
+          <label for="m2Number">İncelenecek sayı:</label>
+          <input type="number" id="m2Number" value="126" min="1" max="999999" style="width:110px;">
+          <button class="btn btn-primary btn-sm" id="m2ApplyBtn" type="button">İncele</button>
+          <button class="btn btn-amber btn-sm" id="m2RandomBtn" type="button">🎲 Rastgele</button>
+          <span id="m2DigitSum" style="font-weight:800; color:var(--navy); font-size:0.86rem;"></span>
+        </div>
+
+        <div class="div-grid" id="divGrid" style="margin-bottom:12px;"></div>
+
+        <div class="panel" style="background:linear-gradient(135deg,#fffbeb,#eef2ff); border-color:#fcd34d;">
+          <h3>🔎 Mini Bilgi: Hem 2 hem 4’e bölünen neden her zaman 8’e bölünmez?</h3>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:0.85rem;">
+            <span>Test et:</span>
+            <button class="btn btn-sm" type="button" onclick="testEight(12)">12</button>
+            <button class="btn btn-sm" type="button" onclick="testEight(20)">20</button>
+            <button class="btn btn-sm" type="button" onclick="testEight(28)">28</button>
+            <button class="btn btn-sm" type="button" onclick="testEight(24)">24</button>
+            <span id="eightResult" style="font-weight:700; color:var(--navy);">2 ve 3 aralarında asalken, 2 ve 4’ün ortak böleni 2 de vardır!</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADIM 4: ATÖLYE 3 (MAT.6.1.3) -->
+    <section class="step-card" data-step="3">
+      <div class="step-head">
+        <div>
+          <span class="step-tag">MAT.6.1.3 • Atölye 3</span>
+          <h2>Asal Kalbur ve Çarpan Ağacı</h2>
+          <p>1–100 Eratosthenes kalburunu uygula, bir sayıyı asal çarpanlarına ayır.</p>
+        </div>
+        <button class="btn btn-emerald btn-sm" type="button" onclick="awardStep(3)">Atölye Rozeti Al (+1 ⭐)</button>
+      </div>
+      <div class="step-body">
+        <div class="hint-box">
+          <strong>💡 İpucu:</strong> 1 sayısı asal DEĞİLDİR (sadece 1 böleni vardır). 2 ise en küçük ve tek çift asal sayıdır.
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <h3>🧮 1–100 Eratosthenes Kalburu</h3>
+            <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px;">
+              <button class="btn btn-primary btn-sm" type="button" id="sieveAnimBtn" onclick="runSieveAnimation()">▶ Animasyonu Başlat</button>
+              <button class="btn btn-sm" type="button" onclick="sieveMarkOne()">1’i Ele</button>
+              <button class="btn btn-sm" type="button" onclick="sieveEliminate(2)">2’nin Katı</button>
+              <button class="btn btn-sm" type="button" onclick="sieveEliminate(3)">3’ün Katı</button>
+              <button class="btn btn-sm" type="button" onclick="sieveEliminate(5)">5’in Katı</button>
+              <button class="btn btn-sm" type="button" onclick="sieveEliminate(7)">7’nin Katı</button>
+              <button class="btn btn-emerald btn-sm" type="button" onclick="sieveRevealPrimes()">Asalları Göster</button>
+              <button class="btn btn-sm" type="button" onclick="sieveReset()">Sıfırla</button>
+            </div>
+            <div class="sieve-grid" id="sieveGrid"></div>
+            <div id="sieveInfo" style="margin-top:6px; font-weight:800; font-size:0.83rem; color:var(--emerald);"></div>
+          </div>
+
+          <div class="panel">
+            <h3>🌳 Çarpan Ağacı ve Algoritması</h3>
+            <div class="control-bar">
+              <label for="m3Num">Sayı (2–180):</label>
+              <input type="number" id="m3Num" min="2" max="180" value="60">
+              <button class="btn btn-primary btn-sm" id="m3BuildBtn" type="button">Ayrıştır</button>
+              <button class="btn btn-sm" type="button" onclick="setM3Num(24)">24</button>
+              <button class="btn btn-sm" type="button" onclick="setM3Num(36)">36</button>
+              <button class="btn btn-sm" type="button" onclick="setM3Num(84)">84</button>
+            </div>
+            <div id="m3Banner" style="font-weight:800; font-size:0.86rem; color:var(--indigo); margin-bottom:10px;"></div>
+            <div class="grid-2" style="align-items:start;">
+              <div style="background:#fff; padding:10px; border-radius:10px; border:1px solid var(--border); text-align:center;">
+                <strong style="font-size:0.82rem; display:block; margin-bottom:6px;">Çarpan Ağacı</strong>
+                <div id="treeView" style="display:flex; flex-direction:column; align-items:center; gap:5px;"></div>
+              </div>
+              <div style="background:#fff; padding:10px; border-radius:10px; border:1px solid var(--border);">
+                <strong style="font-size:0.82rem; display:block; margin-bottom:6px; text-align:center;">Asal Çarpan Algoritması</strong>
+                <table class="algo-table" id="algoTable"></table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADIM 5: ATÖLYE 4 (MAT.6.1.4) -->
+    <section class="step-card" data-step="4">
+      <div class="step-head">
+        <div>
+          <span class="step-tag">MAT.6.1.4 • Atölye 4</span>
+          <h2>Ortak Bölen ve Ortak Kat Masası</h2>
+          <p>İki sayının ortak bölen ve ortak katlarını karşılaştır, aralarında asallığı ve günlük hayat görevlerini keşfet.</p>
+        </div>
+        <button class="btn btn-emerald btn-sm" type="button" onclick="awardStep(4)">Atölye Rozeti Al (+1 ⭐)</button>
+      </div>
+      <div class="step-body">
+        <div class="hint-box">
+          <strong>💡 İpucu:</strong> Eşit paketleme veya eşit aralıkla fidan dikme sorularında <strong>ortak bölen</strong>; farklı aralıklarla tekrar eden olayların buluşmasında <strong>ortak kat</strong> kullanılır.
+        </div>
+        <div class="control-bar">
+          <label for="m4A">1. Sayı:</label>
+          <input type="number" id="m4A" min="1" max="60" value="12">
+          <label for="m4B">2. Sayı:</label>
+          <input type="number" id="m4B" min="1" max="60" value="18">
+          <button class="btn btn-primary btn-sm" id="m4CompareBtn" type="button">Karşılaştır</button>
+          <button class="btn btn-sm" type="button" onclick="setM4Pair(8,15)">Aralarında Asal Dene (8 ve 15)</button>
+        </div>
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="panel">
+            <h3>🧩 Ortak Bölenler</h3>
+            <div id="m4DivA" style="font-size:0.84rem;"></div>
+            <div id="m4DivB" style="font-size:0.84rem; margin-top:8px;"></div>
+            <div id="m4CommonDiv" style="font-size:0.85rem; margin-top:8px;"></div>
+          </div>
+          <div class="panel">
+            <h3>🔁 Ortak Katlar (İlk 5 Ortak Kat)</h3>
+            <div id="m4MultA" style="font-size:0.84rem;"></div>
+            <div id="m4MultB" style="font-size:0.84rem; margin-top:8px;"></div>
+            <div id="m4CommonMult" style="font-size:0.85rem; margin-top:8px;"></div>
+          </div>
+        </div>
+
+        <div class="panel" style="background:var(--emerald-soft); border-color:#6ee7b7;">
+          <h3>🐾 Günlük Hayat Mini Senaryosu (Eşit Paketleme)</h3>
+          <p style="margin:0 0 8px; font-size:0.85rem;">
+            Yardıma muhtaç hayvanlar için <strong>24 kg</strong> kuru mama ve <strong>36 kg</strong> yaş mama, hiç artmadan ve karıştırılmadan eşit büyüklükte paketlere ayrılacaktır. Bir paket <em>en fazla</em> kaç kg olabilir?
+          </p>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <input type="number" id="scAns" placeholder="kg" style="width:80px;">
+            <button class="btn btn-emerald btn-sm" type="button" onclick="checkScenario()">Kontrol Et</button>
+            <span id="scFb" style="font-size:0.84rem; font-weight:700;"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADIM 6: ÖĞRENME KONTROLÜ -->
+    <section class="step-card" data-step="5">
+      <div class="step-head">
+        <div>
+          <span class="step-tag">Adım 6 • Değerlendirme Merkezi</span>
+          <h2>Öğrenme Kontrolü</h2>
+          <p>Doğru/Yanlış, çoktan seçmeli, eşleştirme ve tanılayıcı dallanmış ağaç ile kendini test et.</p>
+        </div>
+        <button class="btn btn-amber btn-sm" type="button" id="resetQuizBtn">Tekrar Dene</button>
+      </div>
+      <div class="step-body">
+        <div class="grid-2">
+          <div>
+            <h3 style="margin:0 0 8px; font-size:0.95rem; color:var(--navy);">✅ Doğru / Yanlış &amp; Çoktan Seçmeli</h3>
+            <div id="quizContainer"></div>
+          </div>
+          <div>
+            <h3 style="margin:0 0 8px; font-size:0.95rem; color:var(--navy);">🔗 Eşleştirme</h3>
+            <div class="panel" id="matchContainer" style="margin-bottom:12px;"></div>
+
+            <h3 style="margin:0 0 8px; font-size:0.95rem; color:var(--navy);">🌿 Tanılayıcı Dallanmış Ağaç</h3>
+            <div class="tree-box" id="diagTreeBox"></div>
+
+            <div id="finalReport" style="display:none; margin-top:12px;">
+              <div class="grid-4" id="outcomeSummary" style="margin-bottom:8px;"></div>
+              <div id="totalScoreBanner" style="padding:10px; border-radius:10px; text-align:center; font-weight:800; background:var(--emerald-soft); border:1px solid #6ee7b7; color:#065f46;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- SABİT ALT ÇUBUK (WIZARD FOOTER) -->
+  <footer class="footer-bar">
+    <button class="btn btn-nav" id="prevBtn" type="button">← Geri</button>
+    <div class="step-indicator">
+      <span id="stepText">Adım 1 / 6</span>
+      <div class="dots" id="stepDots"></div>
+    </div>
+    <button class="btn btn-primary btn-nav" id="nextBtn" type="button">İleri →</button>
+  </footer>
+
+</div>
+
+<!-- DESTEK MODU MİNİ HESAP MAKİNESİ -->
+<button class="calc-fab" id="calcFab" type="button">🧮 Hesap Makinesi</button>
+<div class="calc-panel" id="calcPanel" role="dialog" aria-label="Mini Hesap Makinesi">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+    <strong style="font-size:0.82rem;">Mini Hesap Makinesi</strong>
+    <button class="btn btn-sm" style="padding:1px 7px;" id="calcCloseBtn" type="button">✕</button>
+  </div>
+  <input class="calc-display" id="calcDisplay" type="text" readonly value="0">
+  <div class="calc-keys">
+    <button type="button" onclick="calcKey('7')">7</button><button type="button" onclick="calcKey('8')">8</button><button type="button" onclick="calcKey('9')">9</button><button class="op" type="button" onclick="calcKey('/')">÷</button>
+    <button type="button" onclick="calcKey('4')">4</button><button type="button" onclick="calcKey('5')">5</button><button type="button" onclick="calcKey('6')">6</button><button class="op" type="button" onclick="calcKey('*')">×</button>
+    <button type="button" onclick="calcKey('1')">1</button><button type="button" onclick="calcKey('2')">2</button><button type="button" onclick="calcKey('3')">3</button><button class="op" type="button" onclick="calcKey('-')">−</button>
+    <button type="button" onclick="calcKey('C')">C</button><button type="button" onclick="calcKey('0')">0</button><button class="eq" type="button" onclick="calcKey('=')">=</button><button class="op" type="button" onclick="calcKey('+')">+</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================== STATE & STORAGE =====================
+const STORAGE_KEY = 'mat6_wizard_v1';
+const TOTAL_STEPS = 6;
+let state = {
+  step: 0,
+  stars: 0,
+  badges: {},
+  support: false,
+  autoNarrate: false,
+  voiceRate: 1,
+  quizScore: null
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = Object.assign(state, JSON.parse(raw));
+  } catch (e) {}
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  updateShellUI();
+}
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// ===================== WIZARD NAVIGATION =====================
+function buildDots() {
+  const host = document.getElementById('stepDots');
+  host.innerHTML = '';
+  for (let i = 0; i < TOTAL_STEPS; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot';
+    d.title = `Adım ${i + 1}`;
+    d.addEventListener('click', () => goStep(i));
+    host.appendChild(d);
+  }
+}
+function goStep(n) {
+  stopSpeech();
+  state.step = Math.max(0, Math.min(TOTAL_STEPS - 1, n));
+  saveState();
+  if (state.autoNarrate) {
+    setTimeout(() => speakStep(state.step), 250);
+  }
+}
+
+function updateShellUI() {
+  document.querySelectorAll('.step-card').forEach((card, idx) => {
+    card.classList.toggle('active', idx === state.step);
+  });
+  document.querySelectorAll('#stepDots .dot').forEach((dot, idx) => {
+    dot.classList.toggle('active', idx === state.step);
+    dot.classList.toggle('done', !!state.badges[idx] && idx !== state.step);
+  });
+  const stepText = document.getElementById('stepText');
+  if (stepText) stepText.textContent = `Adım ${state.step + 1} / ${TOTAL_STEPS}`;
+
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  if (prevBtn) prevBtn.disabled = state.step === 0;
+  if (nextBtn) {
+    if (state.step === TOTAL_STEPS - 1) {
+      nextBtn.textContent = quizGraded ? 'Başa Dön ↺' : 'Testi Bitir ✓';
+    } else {
+      nextBtn.textContent = 'İleri →';
+    }
+  }
+
+  document.getElementById('starCount').textContent = state.stars;
+  const supBtn = document.getElementById('supportToggle');
+  supBtn.classList.toggle('active', !!state.support);
+  supBtn.setAttribute('aria-pressed', String(!!state.support));
+  document.getElementById('supportLabel').textContent = state.support ? 'Açık' : 'Kapalı';
+  document.body.classList.toggle('support-on', !!state.support);
+}
+
+document.getElementById('prevBtn').addEventListener('click', () => {
+  if (state.step > 0) goStep(state.step - 1);
+});
+document.getElementById('nextBtn').addEventListener('click', () => {
+  if (state.step < TOTAL_STEPS - 1) {
+    goStep(state.step + 1);
+  } else if (!quizGraded) {
+    gradeAll();
+  } else {
+    goStep(0);
+  }
+});
+// ===================== TÜRKÇE SESLİ ANLATIM (WEB SPEECH API) =====================
+const STEP_NARRATIONS = [
+  "Sayılar ve Nicelikler laboratuvarına hoş geldin! Bu altı adımlı yolculukta çarpan ve katları, bölünebilme kurallarını, asal sayıları ve ortak bölen ile ortak katları animasyonlu olarak keşfedeceksin. İleri butonuna basarak başlayabilirsin.",
+  "Çarpan ve kat laboratuvarındasın. Kaydırıcı ile sayıyı değiştirip dikdörtgenlerin nasıl dizildiğini izle. Sağ tarafta zıpla butonuna basarak katların sayı doğrusu üzerinde yay çizerek ilerleyişini görebilirsin.",
+  "Bölünebilme dedektifi atölyesi. İncelenecek bir sayı seç. İki, üç, dört, beş, altı, dokuz ve on için önce tahminini yap, ardından kanıtı aç butonuna basarak kuralı gör.",
+  "Asal kalbur ve çarpan ağacı stüdyosu. Animasyonu başlat butonuna basarak Eratosthenes kalburunda asal sayıların katlarının dalga halinde elenişini izle. Sağ tarafta ise bir sayıyı asal çarpan ağacına ayırabilirsin.",
+  "Ortak bölen ve ortak kat masası. İki sayı seçip karşılaştır. Eşit paketleme veya fidan dikme gibi günlük hayat sorularında ortak bölen kullanılırken, buluşma ve tekrar zamanlarında ortak kat kullanılır.",
+  "Öğrenme kontrolü zamanı! Doğru yanlış, çoktan seçmeli, eşleştirme ve tanılayıcı dallanmış ağaç sorularını çöz. Bitirdiğinde testi bitir butonuna basarak özet raporunu ve yıldızlarını görebilirsin."
+];
+
+let speechPaused = false;
+function setWavePlaying(isPlaying) {
+  const wave = document.getElementById('soundWave');
+  if (wave) wave.classList.toggle('playing', isPlaying);
+  document.querySelectorAll('.narrate-note').forEach(el => el.classList.toggle('speaking', isPlaying));
+}
+function stopSpeech() {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+  speechPaused = false;
+  setWavePlaying(false);
+}
+function speakText(text) {
+  if (!('speechSynthesis' in window)) {
+    toast('Tarayıcınız sesli anlatımı desteklemiyor.');
+    return;
+  }
+  stopSpeech();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'tr-TR';
+  utter.rate = Number(state.voiceRate) || 1;
+  const voices = window.speechSynthesis.getVoices();
+  const trVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith('tr'));
+  if (trVoice) utter.voice = trVoice;
+  utter.onstart = () => setWavePlaying(true);
+  utter.onend = () => setWavePlaying(false);
+  utter.onerror = () => setWavePlaying(false);
+  window.speechSynthesis.speak(utter);
+}
+function speakStep(idx) {
+  speakText(STEP_NARRATIONS[idx] || '');
+}
+
+document.getElementById('voicePlayBtn').addEventListener('click', () => speakStep(state.step));
+document.getElementById('voiceStopBtn').addEventListener('click', stopSpeech);
+document.getElementById('voicePauseBtn').addEventListener('click', () => {
+  if (!('speechSynthesis' in window)) return;
+  if (window.speechSynthesis.speaking && !speechPaused) {
+    window.speechSynthesis.pause();
+    speechPaused = true;
+    setWavePlaying(false);
+  } else if (speechPaused) {
+    window.speechSynthesis.resume();
+    speechPaused = false;
+    setWavePlaying(true);
+  }
+});
+document.getElementById('voiceRate').addEventListener('change', e => {
+  state.voiceRate = Number(e.target.value) || 1;
+  saveState();
+});
+document.getElementById('autoNarrateChk').addEventListener('change', e => {
+  state.autoNarrate = e.target.checked;
+  saveState();
+  if (state.autoNarrate) speakStep(state.step);
+});
+
+// ===================== ATÖLYE 3 ANİMASYONLU KALBUR & AĞAÇ =====================
+let sieveTimerList = [];
+function clearSieveTimers() {
+  sieveTimerList.forEach(t => clearTimeout(t));
+  sieveTimerList = [];
+}
+function runSieveAnimation() {
+  clearSieveTimers();
+  sieveReset();
+  const steps = [
+    { delay: 200, fn: () => { sieveMarkOne(); document.getElementById('sieveInfo').textContent = '1 asal değildir, elendi.'; } },
+    { delay: 900, fn: () => { sieveEliminate(2); document.getElementById('sieveInfo').textContent = '2’nin katları dalga halinde eleniyor...'; } },
+    { delay: 1700, fn: () => { sieveEliminate(3); document.getElementById('sieveInfo').textContent = '3’ün katları eleniyor...'; } },
+    { delay: 2500, fn: () => { sieveEliminate(5); document.getElementById('sieveInfo').textContent = '5’in katları eleniyor...'; } },
+    { delay: 3300, fn: () => { sieveEliminate(7); document.getElementById('sieveInfo').textContent = '7’nin katları eleniyor...'; } },
+    { delay: 4100, fn: () => { sieveRevealPrimes(); } }
+  ];
+  steps.forEach(s => sieveTimerList.push(setTimeout(s.fn, s.delay)));
+}
+document.getElementById('supportToggle').addEventListener('click', () => {
+  state.support = !state.support;
+  if (!state.support) document.getElementById('calcPanel').classList.remove('open');
+  saveState();
+});
+function awardStep(idx) {
+  if (!state.badges[idx]) {
+    state.badges[idx] = true;
+    state.stars += 1;
+    saveState();
+    toast('Tebrikler! +1 yıldız kazandın ⭐');
+  } else {
+    toast('Bu atölyenin rozetini zaten aldın!');
+  }
+}
+
+// Accordion notes
+document.querySelectorAll('.note-card .note-head').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const card = btn.parentElement;
+    const open = card.classList.toggle('open');
+    btn.querySelector('span').textContent = open ? '−' : '+';
+  });
+});
+
+// Mini Calculator
+let calcExpr = '';
+document.getElementById('calcFab').addEventListener('click', () => document.getElementById('calcPanel').classList.toggle('open'));
+document.getElementById('calcCloseBtn').addEventListener('click', () => document.getElementById('calcPanel').classList.remove('open'));
+function calcKey(k) {
+  const disp = document.getElementById('calcDisplay');
+  if (k === 'C') { calcExpr = ''; disp.value = '0'; return; }
+  if (k === '=') {
+    try {
+      if (/^[0-9+\-*/. ]+$/.test(calcExpr) && calcExpr.length) {
+        const res = Function('"use strict";return (' + calcExpr + ')')();
+        calcExpr = Number.isFinite(res) ? String(Math.round(res * 1000) / 1000) : '0';
+        disp.value = calcExpr;
+      }
+    } catch { disp.value = 'Hata'; calcExpr = ''; }
+    return;
+  }
+  calcExpr += k;
+  disp.value = calcExpr.replace(/\*/g, '×').replace(/\//g, '÷');
+}
+
+// ===================== MATH HELPERS =====================
+function getFactors(n) {
+  const r = [];
+  for (let i = 1; i <= n; i++) if (n % i === 0) r.push(i);
+  return r;
+}
+function isPrime(n) {
+  if (n < 2) return false;
+  for (let i = 2; i * i <= n; i++) if (n % i === 0) return false;
+  return true;
+}
+function gcd(a, b) { while (b !== 0) { const t = b; b = a % b; a = t; } return a; }
+function digitSum(n) { return String(n).split('').reduce((s, d) => s + Number(d), 0); }
+
+// ===================== ATÖLYE 1 =====================
+const m1Slider = document.getElementById('m1Slider');
+const m1Input = document.getElementById('m1Input');
+function renderM1(val) {
+  const n = Math.max(1, Math.min(36, Number(val) || 12));
+  m1Slider.value = n; m1Input.value = n;
+  const factors = getFactors(n);
+  document.getElementById('m1Summary').textContent = `${factors.length} çarpan`;
+  const pairs = [];
+  for (let i = 1; i * i <= n; i++) if (n % i === 0) pairs.push([i, n / i]);
+
+  const list = document.getElementById('rectList');
+  list.innerHTML = '';
+  const cs = n > 20 ? 6 : 8;
+  pairs.forEach(([w, h], idx) => {
+    const it = document.createElement('div');
+    it.className = 'rect-item' + (idx === 0 ? ' active' : '');
+    const g = document.createElement('div');
+    g.className = 'rect-grid';
+    g.style.gridTemplateColumns = `repeat(${h}, ${cs}px)`;
+    for (let k = 0; k < w * h; k++) {
+      const c = document.createElement('div');
+      c.className = 'rect-cell'; c.style.width = cs + 'px'; c.style.height = cs + 'px';
+      g.appendChild(c);
+    }
+    it.appendChild(g);
+    const lbl = document.createElement('div');
+    lbl.style.fontWeight = '800'; lbl.style.fontSize = '0.8rem'; lbl.textContent = `${w}×${h}`;
+    it.appendChild(lbl);
+    it.addEventListener('click', () => {
+      list.querySelectorAll('.rect-item').forEach(x => x.classList.remove('active'));
+      it.classList.add('active');
+      document.getElementById('rectInfo').textContent = `Alan: ${n} • Kenarlar: ${w}×${h} • Çevre: ${2*(w+h)}`;
+    });
+    list.appendChild(it);
+  });
+  if (pairs.length) {
+    const [w0, h0] = pairs[0];
+    document.getElementById('rectInfo').textContent = `Alan: ${n} • Kenarlar: ${w0}×${h0} • Çevre: ${2*(w0+h0)}`;
+  }
+
+  const fHost = document.getElementById('factorBadges');
+  fHost.innerHTML = '';
+  factors.forEach(f => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'f-badge'; b.textContent = f;
+    b.addEventListener('click', () => {
+      const mate = n / f;
+      fHost.querySelectorAll('.f-badge').forEach(el => {
+        const v = Number(el.textContent);
+        el.classList.toggle('pair-active', v === f || v === mate);
+      });
+    });
+    fHost.appendChild(b);
+  });
+}
+m1Slider.addEventListener('input', e => renderM1(e.target.value));
+m1Input.addEventListener('change', e => renderM1(e.target.value));
+
+let jumpStep = 0;
+function buildNumline() {
+  const nl = document.getElementById('numline');
+  nl.innerHTML = '';
+  for (let i = 0; i <= 60; i++) {
+    const t = document.createElement('div');
+    t.className = 'nl-tick'; t.dataset.i = i; t.textContent = i;
+    nl.appendChild(t);
+  }
+}
+function updateJumpUI() {
+  const k = Number(document.getElementById('m1Mult').value);
+  const hits = new Set();
+  for (let s = 1; s <= jumpStep; s++) if (s * k <= 60) hits.add(s * k);
+  document.querySelectorAll('#numline .nl-tick').forEach(el => el.classList.toggle('hit', hits.has(Number(el.dataset.i))));
+  document.getElementById('jumpStatus').textContent = jumpStep > 0 ? `${k}’nin ilk ${hits.size} katı işaretli.` : 'Zıpla butonuna basarak katları gör.';
+}
+document.getElementById('m1Mult').addEventListener('change', () => { jumpStep = 0; updateJumpUI(); });
+document.getElementById('jumpNextBtn').addEventListener('click', () => { const k = Number(document.getElementById('m1Mult').value); if ((jumpStep + 1) * k <= 60) jumpStep++; updateJumpUI(); });
+document.getElementById('jumpAllBtn').addEventListener('click', () => { jumpStep = Math.floor(60 / Number(document.getElementById('m1Mult').value)); updateJumpUI(); });
+document.getElementById('jumpResetBtn').addEventListener('click', () => { jumpStep = 0; updateJumpUI(); });
+
+// ===================== ATÖLYE 2 =====================
+const DIV_RULES = [2, 3, 4, 5, 6, 9, 10];
+let divGuesses = {};
+function getDivProof(n, d) {
+  const last = n % 10, last2 = n % 100, ds = digitSum(n);
+  if (d === 2) return `Son basamak <b>${last}</b> (${last%2===0?'çift → bölünür':'tek → bölünmez'}).`;
+  if (d === 3) return `Rakam toplamı <b>${ds}</b> (${ds%3===0?'3’ün katı → bölünür':'3’ün katı değil'}).`;
+  if (d === 4) return `Son 2 basamak <b>${String(last2).padStart(2,'0')}</b> (${last2%4===0?'4’ün katı → bölünür':'bölünmez'}).`;
+  if (d === 5) return `Son basamak <b>${last}</b> (${last===0||last===5?'0/5 → bölünür':'bölünmez'}).`;
+  if (d === 6) return `2’ye: <b>${n%2===0?'E':'H'}</b>, 3’e: <b>${n%3===0?'E':'H'}</b> (${n%6===0?'ikisi de ✓':'bölünmez'}).`;
+  if (d === 9) return `Rakam toplamı <b>${ds}</b> (${ds%9===0?'9’un katı → bölünür':'bölünmez'}).`;
+  return `Son basamak <b>${last}</b> (${last===0?'0 → bölünür':'bölünmez'}).`;
+}
+function renderM2() {
+  const n = Math.max(1, Math.min(999999, Number(document.getElementById('m2Number').value) || 126));
+  document.getElementById('m2Number').value = n;
+  document.getElementById('m2DigitSum').textContent = `Rakamlar toplamı: ${digitSum(n)}`;
+  divGuesses = {};
+  const g = document.getElementById('divGrid');
+  g.innerHTML = '';
+  DIV_RULES.forEach(d => {
+    const c = document.createElement('div');
+    c.className = 'div-card';
+    c.innerHTML = `
+      <div style="display:flex; justify-content:space-between; font-weight:800; font-size:0.9rem;">
+        <span>${d} ile</span><span class="bres"></span>
+      </div>
+      <div class="guess-row">
+        <button class="guess-btn" type="button" data-g="1">Bölünür</button>
+        <button class="guess-btn" type="button" data-g="0">Bölünmez</button>
+      </div>
+      <button class="btn btn-primary btn-sm" type="button">Kanıtı Aç</button>
+      <div class="proof-box">${getDivProof(n, d)}</div>`;
+    c.querySelectorAll('.guess-btn').forEach(b => b.addEventListener('click', () => {
+      c.querySelectorAll('.guess-btn').forEach(x => x.classList.remove('selected'));
+      b.classList.add('selected'); divGuesses[d] = b.dataset.g === '1';
+    }));
+    c.querySelector('.btn-primary').addEventListener('click', () => {
+      const ok = n % d === 0;
+      c.querySelector('.proof-box').classList.add('show');
+      c.classList.toggle('ok', ok); c.classList.toggle('no', !ok);
+      const br = c.querySelector('.bres');
+      br.textContent = divGuesses[d] === undefined ? (ok ? '✓' : '✕') : (divGuesses[d] === ok ? '✅ Doğru' : '❌ Tekrar');
+    });
+    g.appendChild(c);
+  });
+}
+document.getElementById('m2ApplyBtn').addEventListener('click', renderM2);
+document.getElementById('m2RandomBtn').addEventListener('click', () => { document.getElementById('m2Number').value = Math.floor(Math.random()*890)+100; renderM2(); });
+function testEight(n) {
+  document.getElementById('eightResult').textContent =
+    `${n}: 2’ye ✓, 4’e ✓, 8’e ${n%8===0 ? '✓ ('+n+'/8='+(n/8)+')' : '✕ (kalan '+(n%8)+')'}`;
+}
+
+// ===================== ATÖLYE 3 =====================
+function buildSieve() {
+  const g = document.getElementById('sieveGrid'); g.innerHTML = '';
+  for (let i = 1; i <= 100; i++) {
+    const c = document.createElement('div');
+    c.className = 'sieve-cell'; c.dataset.n = i; c.textContent = i;
+    c.addEventListener('click', () => c.classList.toggle(i === 1 ? 'is-one' : 'eliminated'));
+    g.appendChild(c);
+  }
+}
+function sieveMarkOne() { document.querySelector('#sieveGrid [data-n="1"]').classList.add('is-one'); }
+function sieveEliminate(p) {
+  document.querySelectorAll('#sieveGrid .sieve-cell').forEach(c => {
+    const n = Number(c.dataset.n);
+    if (n > p && n % p === 0) c.classList.add('eliminated');
+  });
+}
+function sieveRevealPrimes() {
+  let cnt = 0;
+  document.querySelectorAll('#sieveGrid .sieve-cell').forEach(c => {
+    const n = Number(c.dataset.n);
+    c.className = 'sieve-cell';
+    if (n === 1) c.classList.add('is-one');
+    else if (isPrime(n)) { c.classList.add('prime'); cnt++; }
+    else c.classList.add('eliminated');
+  });
+  document.getElementById('sieveInfo').textContent = `1–100 arası toplam ${cnt} asal sayı bulundu!`;
+}
+function sieveReset() {
+  document.querySelectorAll('#sieveGrid .sieve-cell').forEach(c => c.className = 'sieve-cell');
+  document.getElementById('sieveInfo').textContent = '';
+}
+function setM3Num(n) { document.getElementById('m3Num').value = n; renderM3(); }
+function renderM3() {
+  let n = Math.max(2, Math.min(180, Number(document.getElementById('m3Num').value) || 60));
+  document.getElementById('m3Num').value = n;
+  const orig = n, steps = [], primes = [];
+  let d = 2;
+  while (n > 1) { if (n % d === 0) { steps.push([n, d]); primes.push(d); n /= d; } else d++; }
+  document.getElementById('m3Banner').textContent = isPrime(orig) ? `${orig} asal sayıdır.` : `${orig} = ${primes.join(' × ')}`;
+  document.getElementById('algoTable').innerHTML = steps.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('') + '<tr><td>1</td><td></td></tr>';
+  const tv = document.getElementById('treeView'); tv.innerHTML = '';
+  steps.forEach(([val, p], idx) => {
+    const rest = val / p;
+    const row = document.createElement('div');
+    row.className = 'tree-row-anim';
+    row.style.animationDelay = `${idx * 0.14}s`;
+    row.style.display = 'flex'; row.style.alignItems = 'center'; row.style.gap = '6px';
+    row.innerHTML = `<div class="t-node prime">${p}</div><span>×</span><div class="t-node ${isPrime(rest)||rest===1?'prime':''}">${rest}</div>`;
+    tv.appendChild(row);
+  });
+}
+document.getElementById('m3BuildBtn').addEventListener('click', renderM3);
+
+// ===================== ATÖLYE 4 =====================
+function setM4Pair(a, b) { document.getElementById('m4A').value = a; document.getElementById('m4B').value = b; renderM4(); }
+function renderM4() {
+  const a = Math.max(1, Math.min(60, Number(document.getElementById('m4A').value) || 12));
+  const b = Math.max(1, Math.min(60, Number(document.getElementById('m4B').value) || 18));
+  document.getElementById('m4A').value = a; document.getElementById('m4B').value = b;
+  const fa = getFactors(a), fb = getFactors(b);
+  const cd = fa.filter(x => fb.includes(x)), cdS = new Set(cd);
+  const chips = (arr, set) => arr.map(x => `<span class="num-chip ${set.has(x)?'common':''}">${x}</span>`).join('');
+  document.getElementById('m4DivA').innerHTML = `<strong>${a}’nin bölenleri:</strong><div class="set-strip">${chips(fa, cdS)}</div>`;
+  document.getElementById('m4DivB').innerHTML = `<strong>${b}’nin bölenleri:</strong><div class="set-strip">${chips(fb, cdS)}</div>`;
+  document.getElementById('m4CommonDiv').innerHTML = `<strong>Ortak bölenler:</strong> ${cd.join(', ')} (En büyüğü: <b>${cd[cd.length-1]}</b>)` +
+    (cd.length === 1 ? '<br><span class="coprime-tag">✨ Aralarında asal sayılar!</span>' : '');
+  const fcm = (a * b) / gcd(a, b);
+  const cm = [1,2,3,4,5].map(k => fcm * k), cmS = new Set(cm);
+  const ma = [], mb = []; for (let i = 1; i <= 10; i++) { ma.push(a*i); mb.push(b*i); }
+  document.getElementById('m4MultA').innerHTML = `<strong>${a}’nin katları:</strong><div class="set-strip">${chips(ma, cmS)}</div>`;
+  document.getElementById('m4MultB').innerHTML = `<strong>${b}’nin katları:</strong><div class="set-strip">${chips(mb, cmS)}</div>`;
+  document.getElementById('m4CommonMult').innerHTML = `<strong>İlk 5 ortak kat:</strong><div class="set-strip">${chips(cm, cmS)}</div>`;
+}
+document.getElementById('m4CompareBtn').addEventListener('click', renderM4);
+function checkScenario() {
+  const v = Number(document.getElementById('scAns').value);
+  const fb = document.getElementById('scFb');
+  if (v === 12) {
+    fb.style.color = 'var(--emerald)';
+    fb.textContent = '✅ Doğru! 24 ve 36’nın ortak bölenlerinin en büyüğü 12 kg’dır.';
+    awardStep(4);
+  } else {
+    fb.style.color = 'var(--rose)';
+    fb.textContent = '❌ Tekrar dene! 24 ve 36’yı ortak bölen en büyük sayıyı bul.';
+  }
+}
+
+// ===================== ADIM 6: DEĞERLENDİRME =====================
+const QUIZ = [
+  { id: 'q1', out: 'MAT.6.1.1', q: 'D/Y: 0 hariç her doğal sayı 1 ve kendisine tam bölünür.', opts: ['Doğru', 'Yanlış'], a: 0, exp: 'Tüm sayma sayılarının en küçük böleni 1, en büyüğü kendisidir.' },
+  { id: 'q2', out: 'MAT.6.1.2', q: 'D/Y: 3’e bölünen her sayı 9’a da tam bölünür.', opts: ['Doğru', 'Yanlış'], a: 1, exp: '12 sayısı 3’e bölünür ama 9’a bölünmez.' },
+  { id: 'q3', out: 'MAT.6.1.3', q: '1 sayısı en küçük asal sayıdır.', opts: ['Doğru', 'Yanlış'], a: 1, exp: '1 asal değildir; en küçük asal sayı 2’dir.' },
+  { id: 'q4', out: 'MAT.6.1.2', q: '45A sayısı 6 ile tam bölünüyorsa A kaç olabilir?', opts: ['2', '4', '6', '8'], a: 2, exp: 'Hem 2’ye hem 3’e (4+5+6=15) bölündüğü için 6 olur.' },
+  { id: 'q5', out: 'MAT.6.1.4', q: '12 ve 18 sayılarının ortak bölenlerinin en büyüğü kaçtır?', opts: ['2', '3', '6', '12'], a: 2, exp: 'Ortak bölenler 1, 2, 3, 6; en büyüğü 6’dır.' }
+];
+const MATCHES = [
+  { id: 'm1', label: '19', ans: 'Asal sayıdır' },
+  { id: 'm2', label: '180', ans: '2, 3, 4, 5, 6, 9, 10’a bölünür' },
+  { id: 'm3', label: '8 ve 15', ans: 'Aralarında asaldır' }
+];
+let quizAns = {}, quizGraded = false;
+
+function renderQuiz() {
+  const qc = document.getElementById('quizContainer'); qc.innerHTML = '';
+  QUIZ.forEach((it, idx) => {
+    const d = document.createElement('div');
+    d.className = 'q-card'; d.id = 'card-' + it.id;
+    d.innerHTML = `<div style="font-size:0.85rem;"><strong>${idx+1}.</strong> ${it.q}</div>
+      <div class="q-opts">${it.opts.map((o,i)=>`<button class="q-opt" type="button" data-i="${i}">${o}</button>`).join('')}</div>
+      <div class="q-fb" id="fb-${it.id}"></div>`;
+    d.querySelectorAll('.q-opt').forEach(b => b.addEventListener('click', () => {
+      d.querySelectorAll('.q-opt').forEach(x => x.classList.remove('selected'));
+      b.classList.add('selected'); quizAns[it.id] = Number(b.dataset.i);
+    }));
+    qc.appendChild(d);
+  });
+  const mc = document.getElementById('matchContainer'); mc.innerHTML = '';
+  const opts = ['Asal sayıdır', '2, 3, 4, 5, 6, 9, 10’a bölünür', 'Aralarında asaldır'];
+  MATCHES.forEach(m => {
+    const r = document.createElement('div'); r.className = 'match-row'; r.id = 'row-' + m.id;
+    r.innerHTML = `<strong>${m.label}</strong><select id="sel-${m.id}"><option value="">Seçiniz...</option>${opts.map(o=>`<option value="${o}">${o}</option>`).join('')}</select>`;
+    mc.appendChild(r);
+  });
+}
+
+const DIAG = {
+  root: { q: '2 sayısı en küçük ve tek çift asal sayıdır.', d: 'n2', y: 'n3' },
+  n2:   { q: 'Rakamları toplamı 9’un katı olan sayı 9’a bölünür.', d: 'e1', y: 'e2' },
+  n3:   { q: '12’nin en büyük böleni 6’dır.', d: 'e3', y: 'e4' }
+};
+let diagKey = 'root';
+function renderDiag() {
+  const b = document.getElementById('diagTreeBox');
+  if (diagKey.startsWith('e')) {
+    const n = diagKey.replace('e', '');
+    b.innerHTML = `<strong>${n}. Çıkış:</strong> ${n==='1' ? '🏆 En doğru yoldan ulaştın!' : 'Kararlarını tekrar gözden geçir.'} <br>
+      <button class="btn btn-sm" style="margin-top:6px;" type="button" onclick="diagKey='root'; renderDiag();">Tekrar</button>`;
+    return;
+  }
+  const nd = DIAG[diagKey];
+  b.innerHTML = `<p style="margin:0 0 8px; font-weight:700; font-size:0.86rem;">"${nd.q}"</p>
+    <div style="display:flex; justify-content:center; gap:8px;">
+      <button class="btn btn-emerald btn-sm" type="button" onclick="diagKey='${nd.d}'; renderDiag();">D</button>
+      <button class="btn btn-amber btn-sm" type="button" onclick="diagKey='${nd.y}'; renderDiag();">Y</button>
+    </div>`;
+}
+
+function gradeAll() {
+  let c = 0, t = 0;
+  const stats = { 'MAT.6.1.1':{c:0,t:0}, 'MAT.6.1.2':{c:0,t:0}, 'MAT.6.1.3':{c:0,t:0}, 'MAT.6.1.4':{c:0,t:0} };
+  QUIZ.forEach(it => {
+    t++; stats[it.out].t++;
+    const ok = quizAns[it.id] === it.a;
+    if (ok) { c++; stats[it.out].c++; }
+    const card = document.getElementById('card-' + it.id);
+    card.classList.toggle('correct', ok); card.classList.toggle('wrong', !ok);
+    document.getElementById('fb-' + it.id).textContent = (ok ? '✅ ' : '❌ ') + it.exp;
+  });
+  MATCHES.forEach(m => {
+    t++;
+    const ok = document.getElementById('sel-' + m.id).value === m.ans;
+    if (ok) c++;
+    document.getElementById('row-' + m.id).style.background = ok ? 'var(--emerald-soft)' : 'var(--rose-soft)';
+  });
+  document.getElementById('outcomeSummary').innerHTML = Object.entries(stats).map(([k, v]) =>
+    `<div class="sum-box"><span style="font-size:0.7rem; color:var(--muted); font-weight:700;">${k}</span><strong>${v.c}/${v.t}</strong></div>`
+  ).join('');
+  document.getElementById('totalScoreBanner').textContent = `Başarın: ${c} / ${t} (%${Math.round(c/t*100)})`;
+  document.getElementById('finalReport').style.display = 'block';
+  quizGraded = true;
+  state.quizScore = `${c}/${t}`;
+  if (!state.badges[5]) { state.badges[5] = true; state.stars += 2; toast('Test tamamlandı! +2 yıldız ⭐'); }
+  saveState();
+}
+
+document.getElementById('resetQuizBtn').addEventListener('click', () => {
+  quizAns = {}; quizGraded = false; diagKey = 'root';
+  document.getElementById('finalReport').style.display = 'none';
+  renderQuiz(); renderDiag(); updateShellUI();
+});
+
+// ===================== INIT =====================
+loadState();
+const urlStepParam = new URLSearchParams(window.location.search).get('step');
+if (urlStepParam !== null) {
+  const parsedStep = Number(urlStepParam);
+  if (Number.isInteger(parsedStep) && parsedStep >= 0 && parsedStep < TOTAL_STEPS) {
+    state.step = parsedStep;
+  }
+}
+document.getElementById('autoNarrateChk').checked = !!state.autoNarrate;
+document.getElementById('voiceRate').value = String(state.voiceRate || 1);
+buildDots();
+updateShellUI();
+renderM1(12);
+buildNumline();
+updateJumpUI();
+renderM2();
+buildSieve();
+renderM3();
+renderM4();
+renderQuiz();
+renderDiag();
+</script>
+</body>
+</html>

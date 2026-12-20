@@ -104,4 +104,17 @@ describe('StudentLessons', () => {
     expect(screen.getByText(l.checklistProgress(1, 2))).toBeVisible();
     expect(localStorage.getItem('yetis:checklist:S6A-01')).toContain('"FB.6.6.2":[0]');
   });
+
+  it('deep-links directly to outcome and lab tab from query params', async () => {
+    const router = createMemoryRouter(
+      [{ path: '/student/:id/lessons', element: <StudentLessons /> }],
+      { initialEntries: ['/student/S6A-01/lessons?outcome=FB.6.6.1&tab=lab'] },
+    );
+    render(<RouterProvider router={router} />);
+
+    expect(await screen.findByTitle('Devre Kurulum Aracı: DC')).toHaveAttribute(
+      'src',
+      'https://phet.colorado.edu/sims/html/circuit-construction-kit-dc/latest/circuit-construction-kit-dc_tr.html',
+    );
+  });
 });

@@ -10,6 +10,8 @@ import { ApiError, NETWORK_ERROR } from './errors';
 import { mockRequest } from './mocks';
 import type {
   Attendance,
+  ChatRequest,
+  ChatResponse,
   Question,
   ReturnPlanItem,
   ApproveRequest,
@@ -59,6 +61,7 @@ export async function request<T>(method: Method, path: string, body?: unknown): 
   const protectedRequest =
     (method === 'POST' &&
       (path.split('?')[0] === '/packages/generate' ||
+        path.split('?')[0] === '/chat/science' ||
         /^\/students\/[^/?]+\/return-plan\/packages\/[^/?]+\?/.test(path))) ||
     (method === 'PUT' && /^\/packages\/[^/?]+$/.test(path));
   if (protectedRequest) {
@@ -170,6 +173,9 @@ export const getWarmup = (id: string, subject: string, date: string) =>
   );
 
 export const getEvalSummary = () => request<EvalSummary>('GET', '/eval/summary');
+
+export const askScienceChatbot = (body: ChatRequest) =>
+  request<ChatResponse>('POST', '/chat/science', body);
 
 export type SchoolRole = 'teacher' | 'student' | 'parent';
 export type SchoolSession = {

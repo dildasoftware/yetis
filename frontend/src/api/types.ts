@@ -308,6 +308,22 @@ export interface DashboardResponse {
 
 /** GET /eval/summary: ölçüm yoksa yalnız `available: false`; varsa results.json'un kendisi. */
 export type EvalSummary = { available: false } | ({ available?: true } & Record<string, unknown>);
+
+export interface ChatSource {
+  page: string;
+  excerpt: string;
+}
+
+export interface ChatRequest {
+  question: string;
+}
+
+export interface ChatResponse {
+  answer: string;
+  sources: ChatSource[];
+  mode: 'LIVE' | 'RAG_LOCAL';
+}
+
 export interface ReturnPlanItem {
   outcome_id: string;
   text: string;

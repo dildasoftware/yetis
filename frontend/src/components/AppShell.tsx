@@ -8,6 +8,7 @@ import styles from './AppShell.module.css';
 import { Logo } from './Logo';
 import { ModeIndicator } from './ModeBadge';
 import { ReadingControls } from './ReadingControls';
+import { ScienceChatbot } from './ScienceChatbot';
 import { useContext, useEffect, useState } from 'react';
 import { logoutTeacher } from '../api/client';
 import { configureOffline, flushAnswers } from '../lib/offlineQueue';
@@ -250,6 +251,9 @@ export function AppShell() {
       <main id="main" className={styles.main} tabIndex={-1}>
         <Outlet context={flags} />
       </main>
+      {identity?.role === 'student' || identity?.role === 'teacher' ? (
+        <ScienceChatbot hasBottomNav={hasSideNav} />
+      ) : null}
     </div>
   );
 }
