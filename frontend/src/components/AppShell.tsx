@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useMatch } from 'react-router-dom';
 import { getHealth } from '../api/client';
 import { useApi } from '../hooks/useApi';
 import { DEMO_CLASS_ID, DEMO_STUDENT_ID, formatLongDate, lessonDateFromQuery } from '../lib/demo';
@@ -192,6 +192,7 @@ export function AppShell() {
   }, [retry]);
   const flags = state.status === 'ready' ? state.data.features : {};
   const { pathname, search } = useLocation();
+  const studentInbox = useMatch('/student/:id');
   const role = roleFromPath(pathname);
   const hasSideNav = role === 'teacher';
   const isHome = pathname === '/';
@@ -250,10 +251,10 @@ export function AppShell() {
       ) : null}
       <main id="main" className={styles.main} tabIndex={-1}>
         <Outlet context={flags} />
+        {identity?.role === 'student' || identity?.role === 'teacher' ? (
+          <ScienceChatbot hasBottomNav={hasSideNav} inline={Boolean(studentInbox)} />
+        ) : null}
       </main>
-      {identity?.role === 'student' || identity?.role === 'teacher' ? (
-        <ScienceChatbot hasBottomNav={hasSideNav} />
-      ) : null}
     </div>
   );
 }

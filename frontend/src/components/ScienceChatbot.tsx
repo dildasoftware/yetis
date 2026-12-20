@@ -18,10 +18,11 @@ interface DisplayMessage {
 interface ScienceChatbotProps {
   /** Öğretmen görünümünde mobilde alt gezinti çubuğunun üstünde konumlandırır. */
   hasBottomNav?: boolean;
+  inline?: boolean;
 }
 
-/** Sağ alt köşede duran "Bilge Kaplumbağa" maskotu ve Fen Bilimleri RAG sohbet penceresi. */
-export function ScienceChatbot({ hasBottomNav = false }: ScienceChatbotProps) {
+/** "Bilge Kaplumbağa" maskotu ve Fen Bilimleri RAG sohbet penceresi. */
+export function ScienceChatbot({ hasBottomNav = false, inline = false }: ScienceChatbotProps) {
   const [open, setOpen] = useState(false);
   const [showBubble, setShowBubble] = useState(true);
   const [input, setInput] = useState('');
@@ -91,7 +92,9 @@ export function ScienceChatbot({ hasBottomNav = false }: ScienceChatbotProps) {
   }
 
   return (
-    <div className={`${styles.root} ${hasBottomNav ? styles.aboveNav : ''}`}>
+    <div
+      className={`${styles.root} ${hasBottomNav ? styles.aboveNav : ''} ${inline ? styles.inline : ''}`}
+    >
       {open ? (
         <section className={styles.panel} role="dialog" aria-labelledby={titleId}>
           <header className={styles.header}>

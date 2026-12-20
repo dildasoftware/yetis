@@ -14,6 +14,15 @@
   pointer-events: auto;
 }
 
+.inline {
+  position: static;
+  margin-top: var(--space-4);
+}
+
+.inline .panel {
+  max-width: 100%;
+}
+
 @media (max-width: 767px) {
   .aboveNav {
     bottom: 5.5rem;
