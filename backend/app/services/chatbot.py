@@ -26,6 +26,7 @@ STEM_LEN = 5
 _HYPHEN_BREAK_RE = re.compile(r"([A-Za-zÇĞİÖŞÜçğıöşü])-\s*\n\s*([A-Za-zÇĞİÖŞÜçğıöşü])")
 _WHITESPACE_RE = re.compile(r"\s+")
 _TOKEN_RE = re.compile(r"[a-zçğıöşü0-9]{2,}")
+_WORD_RE = re.compile(r"[a-zçğıöşü]{2,}")
 _SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
 
 _STOPWORDS = frozenset(
@@ -133,6 +134,16 @@ def _tokenize_tr(text: str) -> list[str]:
     return [tok for tok in _TOKEN_RE.findall(norm) if tok not in _STOPWORDS]
 
 
+def safe_question(question: str, vocabulary: frozenset[str]) -> str:
+    """Soruyu ders kitabı sözcükleri ve soru sözcükleriyle sınırlar; ad ve sayılar düşer."""
+    kept = [
+        token
+        for token in _WORD_RE.findall(_normalize_tr(question))
+        if token in _STOPWORDS or token in vocabulary
+    ]
+    return " ".join(kept)
+
+
 def _parse_page_number(label: str) -> int | None:
     digits = re.match(r"^\d+", label.strip())
     return int(digits.group(0)) if digits else None
@@ -187,6 +198,19 @@ def load_chunks(db_path: Path | None = None) -> tuple[TextbookChunk, ...]:
     if not path.is_file():
         return ()
     return _load_chunks_cached(str(path.resolve()), path.stat().st_mtime_ns)
+
+
+@lru_cache(maxsize=4)
+def _load_vocabulary_cached(db_path_str: str, mtime_ns: int) -> frozenset[str]:
+    chunks = _load_chunks_cached(db_path_str, mtime_ns)
+    return frozenset(token for chunk in chunks for token in chunk.tokens)
+
+
+def load_vocabulary(db_path: Path | None = None) -> frozenset[str]:
+    path = db_path or get_settings().CHATBOT_DB_PATH
+    if not path.is_file():
+        return frozenset()
+    return _load_vocabulary_cached(str(path.resolve()), path.stat().st_mtime_ns)
 
 
 def _compute_idf(chunks: tuple[TextbookChunk, ...], query_stems: set[str]) -> dict[str, float]:
@@ -272,16 +296,6 @@ def _build_extractive_answer(question: str, retrieved: list[RetrievedChunk]) -> 
     return f"MEB 6. Sınıf Fen Bilimleri ders kitabına göre (s. {top.page}): {body}"
 
 
-def _format_history(req: ChatRequest) -> str:
-    if not req.history:
-        return "(Yeni sohbet)"
-    lines = []
-    for msg in req.history[-6:]:
-        speaker = "Öğrenci" if msg.role == "user" else "Bilge Kaplumbağa"
-        lines.append(f"{speaker}: {msg.content.strip()}")
-    return "\n".join(lines)
-
-
 def _format_context(retrieved: list[RetrievedChunk]) -> str:
     return "\n\n".join(f"[Sayfa {item.chunk.page}]\n{item.chunk.text}" for item in retrieved)
 
@@ -303,20 +317,22 @@ async def answer_question(
     ]
 
     if allow_live and isinstance(provider, LiveAIProvider):
-        try:
-            generated = await provider.complete_json(
-                "science_chat",
-                "science_chat",
-                {
-                    "question": req.question.strip(),
-                    "history_text": _format_history(req),
-                    "context_text": _format_context(retrieved),
-                },
-                GeneratedChatAnswer,
-            )
-            return ChatResponse(answer=generated.answer.strip(), sources=sources, mode="LIVE")
-        except (AIUnavailableError, AIBadOutputError):
-            pass
+        query = safe_question(req.question, load_vocabulary(db_path))
+        keywords = [token for token in query.split() if token not in _STOPWORDS]
+        if keywords:
+            try:
+                generated = await provider.complete_json(
+                    "science_chat",
+                    "science_chat",
+                    {
+                        "question": query,
+                        "context_text": _format_context(retrieved),
+                    },
+                    GeneratedChatAnswer,
+                )
+                return ChatResponse(answer=generated.answer.strip(), sources=sources, mode="LIVE")
+            except (AIUnavailableError, AIBadOutputError):
+                pass
 
     return ChatResponse(
         answer=_build_extractive_answer(req.question, retrieved),

@@ -250,7 +250,9 @@ export function AppShell() {
       <main id="main" className={styles.main} tabIndex={-1}>
         <Outlet context={flags} />
       </main>
-      <ScienceChatbot hasBottomNav={hasSideNav} />
+      {identity?.role === 'student' || identity?.role === 'teacher' ? (
+        <ScienceChatbot hasBottomNav={hasSideNav} />
+      ) : null}
     </div>
   );
 }

@@ -42,7 +42,6 @@ describe('ScienceChatbot', () => {
 
     expect(askScienceChatbot).toHaveBeenCalledWith({
       question: c.suggestions[0],
-      history: [],
     });
     expect(await screen.findByText(/Bileşke kuvvet net kuvvettir/)).toBeVisible();
     expect(screen.getByText(c.pageLabel('56'))).toBeInTheDocument();
@@ -58,7 +57,6 @@ describe('ScienceChatbot', () => {
 
     expect(askScienceChatbot).toHaveBeenCalledWith({
       question: 'Güneş tutulması',
-      history: [],
     });
     await screen.findByText(/Bileşke kuvvet net kuvvettir/);
 

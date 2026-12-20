@@ -74,9 +74,8 @@ def create_app() -> FastAPI:
     register_error_handlers(app)
     app.include_router(school.router, prefix=API_PREFIX)
     app.include_router(health.router, prefix=API_PREFIX)
-    for module in (attendance, notes, packages, student, dashboard, warmup, eval_router):
+    for module in (attendance, notes, packages, student, dashboard, warmup, eval_router, chatbot):
         app.include_router(module.router, prefix=API_PREFIX, dependencies=[Depends(require_access)])
-    app.include_router(chatbot.router, prefix=API_PREFIX)
     mount_frontend(app, BACKEND_DIR.parent / "frontend" / "dist")
     return app
 

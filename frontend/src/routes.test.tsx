@@ -60,4 +60,32 @@ describe('routes', () => {
     await screen.findByRole('heading', { name: pages.printA4.title });
     expect(screen.queryByRole('navigation', { name: strings.roles.label })).toBeNull();
   });
+
+  it('shows the science chatbot launcher to a student session', async () => {
+    vi.mocked(getSchoolSession).mockResolvedValue({
+      role: 'student',
+      student_id: 'S6A-01',
+      setup: false,
+    });
+    const router = createMemoryRouter(routes, { initialEntries: ['/student/S6A-01'] });
+    render(<RouterProvider router={router} />);
+    await screen.findByRole('heading', { name: pages.studentPackages.title });
+    expect(screen.getByRole('button', { name: strings.chatbot.openLabel })).toBeInTheDocument();
+  });
+
+  it('hides the science chatbot launcher from a parent session', async () => {
+    vi.mocked(getSchoolSession).mockResolvedValue({ role: 'parent', setup: false });
+    const router = createMemoryRouter(routes, { initialEntries: ['/parent'] });
+    render(<RouterProvider router={router} />);
+    await screen.findByRole('heading', { name: pages.parentMessage.title });
+    expect(screen.queryByRole('button', { name: strings.chatbot.openLabel })).toBeNull();
+  });
+
+  it('hides the science chatbot launcher without a session', async () => {
+    vi.mocked(getSchoolSession).mockResolvedValue({ role: null, setup: false });
+    const router = createMemoryRouter(routes, { initialEntries: ['/teacher'] });
+    render(<RouterProvider router={router} />);
+    await screen.findByRole('heading', { name: strings.login.choose });
+    expect(screen.queryByRole('button', { name: strings.chatbot.openLabel })).toBeNull();
+  });
 });

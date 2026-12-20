@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { askScienceChatbot } from '../api/client';
-import type { ChatMessage, ChatSource } from '../api/types';
+import type { ChatSource } from '../api/types';
 import { strings } from '../lib/strings';
 import { IconClose, IconSend } from './Icons';
 import { Mascot } from './Mascot';
@@ -8,8 +8,10 @@ import styles from './ScienceChatbot.module.css';
 
 const c = strings.chatbot;
 
-interface DisplayMessage extends ChatMessage {
+interface DisplayMessage {
   id: string;
+  role: 'user' | 'assistant';
+  content: string;
   sources?: ChatSource[];
 }
 
@@ -55,10 +57,6 @@ export function ScienceChatbot({ hasBottomNav = false }: ScienceChatbotProps) {
     const question = rawQuestion.trim();
     if (!question || busy) return;
 
-    const history: ChatMessage[] = messages.slice(-6).map(({ role, content }) => ({
-      role,
-      content,
-    }));
     const userMsg: DisplayMessage = {
       id: `u-${nextId.current++}`,
       role: 'user',
@@ -70,7 +68,7 @@ export function ScienceChatbot({ hasBottomNav = false }: ScienceChatbotProps) {
     setError(null);
     setBusy(true);
     try {
-      const response = await askScienceChatbot({ question, history });
+      const response = await askScienceChatbot({ question });
       setMessages((prev) => [
         ...prev,
         {

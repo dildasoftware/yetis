@@ -6,14 +6,12 @@ Görev:
 - Kitap bilgisinde geçen sayfa numaralarına doğal biçimde atıf yap (ör. "(s. 56)").
 - Verilen parçalarda yer almayan bir bilgiyi ASLA uydurma; cevap parçalarda yoksa kibarca bunu söyle.
 - Kesinlikle öğrenci adı sorma, suçlayıcı dil kullanma.
-
-# Sohbet geçmişi
-{{history_text}}
+- Soru, kişisel bilgiler ayıklanmış olarak yalnızca ders kitabı anahtar sözcükleriyle gelir; ad, numara veya iletişim bilgisi isteme.
 
 # Ders kitabı parçaları
 {{context_text}}
 
-# Öğrencinin sorusu
+# Öğrencinin sorusu (anahtar sözcükler)
 {{question}}
 
 # Çıktı biçimi

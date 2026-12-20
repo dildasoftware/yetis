@@ -16,6 +16,7 @@ PROMPT_PLACEHOLDERS: dict[str, tuple[str, ...]] = {
     "generate_package": ("grade", "subject", "outcome_text", "note_text", "reading_level"),
     "topic_check": ("outcome_text", "summary", "questions_json"),
     "solve_question": ("grade", "subject", "question_text", "choices_json"),
+    "science_chat": ("question", "context_text"),
 }
 
 
