@@ -13,7 +13,18 @@ import { RoleSwitch } from './RoleSwitch';
 interface NavItem {
   to: string;
   label: string;
-  icon: 'today' | 'review' | 'board' | 'warmup' | 'ladder' | 'chart' | 'lessons' | 'courses' | 'journey' | 'message';
+  icon:
+    | 'today'
+    | 'review'
+    | 'board'
+    | 'warmup'
+    | 'ladder'
+    | 'chart'
+    | 'lessons'
+    | 'courses'
+    | 'lab'
+    | 'journey'
+    | 'message';
   end?: boolean;
 }
 
@@ -26,6 +37,7 @@ const ICONS: Record<NavItem['icon'], string> = {
   chart: 'M5 20 V13 M11 20 V6 M17 20 V10 M21 20 V3',
   lessons: 'M4 6 h16 M4 12 h16 M4 18 h10',
   courses: 'M4 5 h7 v15 H4 z M13 5 h7 v15 h-7 z',
+  lab: 'M9 3 h6 M10 3 v6 l-5 9 a2 2 0 0 0 1.7 3 h10.6 a2 2 0 0 0 1.7 -3 l-5 -9 v-6 M7.5 16 h9',
   journey: 'M12 3 l2.5 5.5 L20 11 l-5.5 2.5 L12 19 l-2.5 -5.5 L4 11 l5.5 -2.5 z',
   message: 'M4 5 h16 v11 H9 l-5 4 z',
 };
@@ -81,6 +93,7 @@ function studentNavItems(studentId: string, flags: Record<string, boolean>): Nav
   const items: NavItem[] = [
     { to: base, label: strings.nav.myLessons, icon: 'lessons', end: true },
     { to: `${base}/lessons`, label: strings.nav.courses, icon: 'courses' },
+    { to: `${base}/lab`, label: strings.nav.fenlab, icon: 'lab' },
   ];
   if (flags.journey) {
     items.push({ to: `${base}/journey`, label: strings.nav.journey, icon: 'journey' });

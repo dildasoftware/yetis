@@ -790,6 +790,32 @@
 }
 
 /* Lab stage */
+.labPanelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.allLabLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--subject-sci-ink);
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.allLabLink:hover {
+  text-decoration: underline;
+}
+
+.fenlabViewport {
+  padding: var(--space-3);
+}
+
 .labStage {
   border-radius: 16px;
   border: 1px solid var(--line);
