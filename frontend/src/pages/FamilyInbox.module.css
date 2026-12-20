@@ -25,6 +25,10 @@
   background: #ffce55;
   padding: 0.5rem;
 }
+.stack {
+  display: grid;
+  gap: var(--space-4);
+}
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);

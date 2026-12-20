@@ -28,6 +28,14 @@ CREATE TABLE IF NOT EXISTS sms_outbox (
     package_id TEXT NOT NULL, student_id TEXT NOT NULL, text TEXT NOT NULL,
     status TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY(package_id,student_id)
 );
+CREATE TABLE IF NOT EXISTS family_messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    student_id TEXT NOT NULL,
+    package_id TEXT,
+    sender_role TEXT NOT NULL,
+    body TEXT NOT NULL,
+    created INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS notes (
     slot_id TEXT, date TEXT, text TEXT, author_id TEXT, created_at TEXT,
     PRIMARY KEY (slot_id, date)
