@@ -408,12 +408,22 @@
 }
 
 .coursesCard {
-  padding: var(--space-5);
+  padding: var(--space-4) var(--space-5);
   border-radius: var(--radius-xl);
   background: var(--navy);
   color: #ffffff;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+}
+
+.coursesCopy {
   display: grid;
-  gap: var(--space-3);
+  gap: 4px;
+  flex: 1 1 16rem;
+  min-width: 0;
 }
 
 .coursesTitle {
@@ -432,6 +442,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: none;
+  white-space: nowrap;
   min-height: 2.7rem;
   padding: 0 var(--space-4);
   border-radius: 12px;
@@ -440,6 +452,10 @@
   font-weight: 800;
   font-size: var(--text-sm);
   text-decoration: none;
+}
+
+.coursesBtn:hover {
+  background: #ffd666;
 }
 
 .fenlabCard {

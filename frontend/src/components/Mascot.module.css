@@ -114,6 +114,40 @@
   stroke-linecap: round;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .nod {
+    transform-origin: 70px 61px;
+    animation: lookUp 5s ease-in-out infinite;
+  }
+  .blink {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: blink 5s linear infinite;
+  }
+  @keyframes lookUp {
+    0%,
+    55%,
+    100% {
+      transform: rotate(0);
+    }
+    72%,
+    83% {
+      transform: rotate(-7deg);
+    }
+  }
+  @keyframes blink {
+    0%,
+    70%,
+    75%,
+    100% {
+      transform: scaleY(1);
+    }
+    72% {
+      transform: scaleY(0.12);
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mascot {
     animation: none;

@@ -4,10 +4,16 @@ interface MascotProps {
   size?: number;
   mood?: 'happy' | 'cheer';
   variant?: 'box' | 'lid' | 'turtle';
+  expressive?: boolean;
 }
 
 /** Maskot bileşeni: ana sayfada kitap tutan "Bilge Kaplumbağa", öğrenci akışında kutu varyantları. */
-export function Mascot({ size = 120, mood = 'happy', variant = 'box' }: MascotProps) {
+export function Mascot({
+  size = 120,
+  mood = 'happy',
+  variant = 'box',
+  expressive = false,
+}: MascotProps) {
   if (variant === 'turtle') {
     return (
       <svg
@@ -42,24 +48,26 @@ export function Mascot({ size = 120, mood = 'happy', variant = 'box' }: MascotPr
         <rect x="34" y="88" width="72" height="16" rx="8" className={styles.turtleBelly} />
 
         {/* Sevimli baş */}
-        <circle cx="70" cy="40" r="24" className={styles.turtleSkin} />
-        <ellipse cx="55" cy="45" rx="5" ry="3" className={styles.turtleCheek} />
-        <ellipse cx="85" cy="45" rx="5" ry="3" className={styles.turtleCheek} />
+        <g className={expressive ? styles.nod : undefined}>
+          <circle cx="70" cy="40" r="24" className={styles.turtleSkin} />
+          <ellipse cx="55" cy="45" rx="5" ry="3" className={styles.turtleCheek} />
+          <ellipse cx="85" cy="45" rx="5" ry="3" className={styles.turtleCheek} />
 
-        {mood === 'cheer' ? (
-          <>
-            <path d="M56 36 q5 -6 10 0" className={styles.turtleSmile} />
-            <path d="M74 36 q5 -6 10 0" className={styles.turtleSmile} />
-          </>
-        ) : (
-          <>
-            <circle cx="60" cy="36" r="4.5" className={styles.eye} />
-            <circle cx="80" cy="36" r="4.5" className={styles.eye} />
-            <circle cx="61.6" cy="34.4" r="1.5" fill="#ffffff" />
-            <circle cx="81.6" cy="34.4" r="1.5" fill="#ffffff" />
-          </>
-        )}
-        <path d="M62 46 q8 7 16 0" className={styles.turtleSmile} />
+          {mood === 'cheer' ? (
+            <>
+              <path d="M56 36 q5 -6 10 0" className={styles.turtleSmile} />
+              <path d="M74 36 q5 -6 10 0" className={styles.turtleSmile} />
+            </>
+          ) : (
+            <g className={expressive ? styles.blink : undefined}>
+              <circle cx="60" cy="36" r="4.5" className={styles.eye} />
+              <circle cx="80" cy="36" r="4.5" className={styles.eye} />
+              <circle cx="61.6" cy="34.4" r="1.5" fill="#ffffff" />
+              <circle cx="81.6" cy="34.4" r="1.5" fill="#ffffff" />
+            </g>
+          )}
+          <path d="M62 46 q8 7 16 0" className={styles.turtleSmile} />
+        </g>
 
         {/* Açık kitap (göğüs önünde) */}
         <g>
