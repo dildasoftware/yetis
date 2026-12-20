@@ -31,6 +31,29 @@ function renderLab(entry = '/student/S6A-01/lab') {
 }
 
 describe('StudentLab', () => {
+  it('opens the three catalog simulations from the lab and restores a direct selection', async () => {
+    const user = userEvent.setup();
+    renderLab('/student/S6A-01/lab?tab=phet&exp=CL-PHET-03');
+    const selector = screen.getByRole('combobox', { name: s.phetSelect });
+    expect(within(selector).getAllByRole('option')).toHaveLength(3);
+    expect(screen.getByTitle('Özkütle (Yoğunluk)')).toHaveAttribute(
+      'src',
+      expect.stringContaining('/density/'),
+    );
+    await user.selectOptions(selector, 'CL-PHET-02');
+    expect(screen.getByTitle('Bir Telin Direnci')).toHaveAttribute(
+      'src',
+      expect.stringContaining('/resistance-in-a-wire/'),
+    );
+    expect(screen.getByText(/University of Colorado Boulder/)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: s.fenTab }));
+    await user.click(screen.getByRole('button', { name: s.phetTab }));
+    expect(screen.getByTitle('Devre Kurulum Aracı: DC')).toHaveAttribute(
+      'src',
+      expect.stringContaining('/circuit-construction-kit-dc/'),
+    );
+  });
+
   it('renders the default heat experiment and switches experiments cleanly', async () => {
     const user = userEvent.setup();
     renderLab();

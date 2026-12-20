@@ -43,6 +43,7 @@ function Results({
   if (!state.data.length) return <p role="status">{t.empty}</p>;
   return (
     <>
+      <p role="status">{t.resultCount(state.data.length)}</p>
       <ol className={styles.steps}>
         {state.data.map((item, i) => (
           <li key={item.outcome_id} data-level={item.level}>
@@ -95,12 +96,12 @@ function Period({ student, teacher = false, endDate }: Props & { endDate: string
     day.setUTCDate(day.getUTCDate() - 34);
     return day.toISOString().slice(0, 10);
   });
-  const [period, setPeriod] = useState({ start, end });
+  const [period, setPeriod] = useState({ start, end, revision: 0 });
   const [error, setError] = useState(false);
   function apply(e: FormEvent) {
     e.preventDefault();
     setError(start > end);
-    if (start <= end) setPeriod({ start, end });
+    if (start <= end) setPeriod((last) => ({ start, end, revision: last.revision + 1 }));
   }
   return (
     <>
@@ -118,10 +119,11 @@ function Period({ student, teacher = false, endDate }: Props & { endDate: string
       </form>
       {error && <p role="alert">{t.invalid}</p>}
       <Results
-        key={JSON.stringify([student, period])}
+        key={period.revision}
         student={student}
         teacher={teacher}
-        {...period}
+        start={period.start}
+        end={period.end}
       />
     </>
   );

@@ -1,19 +1,10 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect } from 'react';
 import { getContentLinks } from '../api/client';
 import { useApi } from '../hooks/useApi';
+import { useOnline } from '../hooks/useOnline';
 import { strings } from '../lib/strings';
 import { LearnMoreCard } from './LearnMoreCard';
 import styles from './LearnMoreSection.module.css';
-
-function subscribe(notify: () => void) {
-  window.addEventListener('online', notify);
-  window.addEventListener('offline', notify);
-  return () => {
-    window.removeEventListener('online', notify);
-    window.removeEventListener('offline', notify);
-  };
-}
-const isOnline = () => navigator.onLine;
 
 export function LearnMoreSection({
   outcomeId,
@@ -22,7 +13,7 @@ export function LearnMoreSection({
   outcomeId: string;
   visible?: boolean;
 }) {
-  const online = useSyncExternalStore(subscribe, isOnline);
+  const online = useOnline();
   const { state, retry } = useApi(() => getContentLinks(outcomeId), [outcomeId]);
   useEffect(() => {
     if (state.status !== 'error') return;
