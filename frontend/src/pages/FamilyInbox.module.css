@@ -1,0 +1,131 @@
+.hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: clamp(1.35rem, 4vw, 2.8rem);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(112deg, #302482, #4e40be);
+  color: white;
+}
+.hero h1 {
+  color: inherit;
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+.hero p {
+  margin: 0.4rem 0 0;
+  max-width: 48ch;
+  line-height: 1.5;
+}
+.hero > span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffce55;
+  padding: 0.5rem;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.card {
+  min-width: 0;
+  padding: clamp(1.2rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.card h2,
+.card h3 {
+  margin: 0 0 0.65rem;
+  color: var(--ink);
+}
+.card p {
+  line-height: 1.55;
+}
+.select {
+  display: grid;
+  gap: 0.5rem;
+  font-weight: 700;
+}
+.select select {
+  width: 100%;
+  padding: 0.6rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+}
+.lesson {
+  margin: 1.35rem 0;
+  border-inline-start: 4px solid var(--primary);
+  padding-inline-start: 1rem;
+}
+.lesson p {
+  margin: 0.25rem 0;
+  color: var(--muted);
+}
+.lesson .subject {
+  color: var(--primary);
+  font-weight: 700;
+}
+.state {
+  display: inline-block;
+  padding: 0.25rem 0.7rem;
+  background: var(--paper);
+  border-radius: var(--radius-pill);
+}
+.progress {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 1rem;
+}
+.progress progress {
+  width: 100%;
+  accent-color: var(--primary);
+}
+.schoolMessage {
+  padding: 1rem 1.2rem;
+  margin: 0.7rem 0 1.4rem;
+  border-radius: 1rem 1rem 1rem 0.2rem;
+  background: #dff6f1;
+  color: #153e36;
+}
+.reply {
+  border-top: 1px solid var(--line);
+  padding-top: 1.2rem;
+}
+.reply button {
+  font: inherit;
+  font-weight: 700;
+  border: 0;
+  background: var(--primary);
+  color: white;
+  min-height: var(--tap);
+  border-radius: var(--radius-md);
+  padding: 0.65rem 1.2rem;
+  cursor: pointer;
+}
+.reply button:disabled {
+  opacity: 0.65;
+}
+.reply .success {
+  color: var(--done-ink);
+  font-weight: 700;
+}
+.success time {
+  display: block;
+  font-size: 0.85em;
+}
+@media (max-width: 700px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero > span {
+    padding: 0.1rem;
+  }
+}

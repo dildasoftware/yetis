@@ -33,6 +33,7 @@ def test_scoped_member_session(role):
         roster = client.get(base + "/classes/6A")
         message = base + f"/packages/{PKG_ID}/parent-message"
         if role == "student":
+            assert client.post(message + "/acknowledge").status_code == 403
             assert [s["id"] for s in roster.json()["students"]] == [sid]
             assert client.get(base + f"/packages/{PKG_ID}").status_code == 200
             assert client.get(message, params={"student_id": sid}).status_code == 403
@@ -40,5 +41,20 @@ def test_scoped_member_session(role):
             assert roster.status_code == 403
             assert client.get(message, params={"student_id": sid}).is_success
             assert client.get(message, params={"student_id": "S6A-02"}).status_code == 403
+            assert (
+                client.post(base + "/packages/unassigned/parent-message/acknowledge").status_code
+                == 403
+            )
+            assert (
+                client.get(message, params={"student_id": sid}).json().get("acknowledged_at")
+                is None
+            )
+            receipt = client.post(message + "/acknowledge").json()
+            assert isinstance(receipt["acknowledged_at"], int)
+            assert client.post(message + "/acknowledge").json() == receipt
+            assert (
+                client.get(message, params={"student_id": sid}).json()["acknowledged_at"]
+                == receipt["acknowledged_at"]
+            )
         client.post(base + "/auth/logout").raise_for_status()
         assert client.get(path).status_code == 401

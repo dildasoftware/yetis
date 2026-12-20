@@ -91,6 +91,14 @@ function Receipt({ pkg, id, onRecord }: { pkg: Package; id: string; onRecord: ()
         </p>
       )}
       {!receipt && <small>{s.previewNote}</small>}
+      {state.data.acknowledged_at && (
+        <p className={phone.receipt}>
+          {strings.pages.parentMessage.teacherReceipt}{' '}
+          <time dateTime={new Date(state.data.acknowledged_at * 1000).toISOString()}>
+            {clock.format(state.data.acknowledged_at * 1000)}
+          </time>
+        </p>
+      )}
       <button type="button" className={styles.primary} disabled={busy} onClick={submit}>
         {s.record}
       </button>

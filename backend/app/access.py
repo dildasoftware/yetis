@@ -26,6 +26,9 @@ async def require_access(request: Request, response: Response, auth: Auth) -> No
             sid, request.path_params["package_id"]
         ):
             return
+    if name == "acknowledge_parent_message" and identity.role == "parent":
+        if _assigned(sid, request.path_params["package_id"]):
+            return
     if identity.role == "student":
         if name == "science_chat":
             return
