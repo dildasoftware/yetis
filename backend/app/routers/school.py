@@ -59,6 +59,11 @@ def session(request: Request, response: Response, auth: Auth):
         "role": identity.role if identity else None,
         "student_id": identity.student_id if identity else None,
         "setup": _local(request) and can_enroll(),
+        **(
+            {"offline_until": identity.expires}
+            if identity and identity.role == "student" and get_settings().FEATURE_OFFLINE
+            else {}
+        ),
     }
 
 
