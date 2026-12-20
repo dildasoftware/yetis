@@ -3,6 +3,8 @@ import { ApiError, NETWORK_ERROR } from './errors';
 import { mockRequest } from './mocks';
 import type {
   Attendance,
+  ChatRequest,
+  ChatResponse,
   Question,
   ApproveRequest,
   ClassResponse,
@@ -50,6 +52,7 @@ export async function request<T>(method: Method, path: string, body?: unknown): 
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const protectedRequest =
     (method === 'POST' && path.split('?')[0] === '/packages/generate') ||
+    (method === 'POST' && path.split('?')[0] === '/chat/science') ||
     (method === 'PUT' && /^\/packages\/[^/?]+$/.test(path));
   if (protectedRequest) {
     const pin = readLivePin();
@@ -129,6 +132,9 @@ export const getWarmup = (id: string, subject: string, date: string) =>
   );
 
 export const getEvalSummary = () => request<EvalSummary>('GET', '/eval/summary');
+
+export const askScienceChatbot = (body: ChatRequest) =>
+  request<ChatResponse>('POST', '/chat/science', body);
 
 export type SchoolSession = { role: 'teacher' | null; setup: boolean };
 export type Delivery = {

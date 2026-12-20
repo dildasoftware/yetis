@@ -10,7 +10,17 @@ from fastapi.staticfiles import StaticFiles
 from app.config import BACKEND_DIR, get_settings
 from app.db import init_db
 from app.errors import register_error_handlers
-from app.routers import attendance, dashboard, health, notes, packages, school, student, warmup
+from app.routers import (
+    attendance,
+    chatbot,
+    dashboard,
+    health,
+    notes,
+    packages,
+    school,
+    student,
+    warmup,
+)
 from app.routers import eval as eval_router
 from app.services.notes import seed_notes_if_empty
 
@@ -58,6 +68,7 @@ def create_app() -> FastAPI:
     app.include_router(student.router, prefix=API_PREFIX)
     app.include_router(dashboard.router, prefix=API_PREFIX)
     app.include_router(warmup.router, prefix=API_PREFIX)
+    app.include_router(chatbot.router, prefix=API_PREFIX)
     app.include_router(eval_router.router, prefix=API_PREFIX)
     mount_frontend(app, BACKEND_DIR.parent / "frontend" / "dist")
     return app

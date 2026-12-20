@@ -9,6 +9,7 @@ import { Logo } from './Logo';
 import { ModeIndicator } from './ModeBadge';
 import { ReadingControls } from './ReadingControls';
 import { RoleSwitch } from './RoleSwitch';
+import { ScienceChatbot } from './ScienceChatbot';
 
 interface NavItem {
   to: string;
@@ -202,6 +203,7 @@ export function AppShell() {
       <main id="main" className={styles.main} tabIndex={-1}>
         <Outlet context={flags} />
       </main>
+      <ScienceChatbot hasBottomNav={hasSideNav} />
     </div>
   );
 }

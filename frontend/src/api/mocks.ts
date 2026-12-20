@@ -168,6 +168,24 @@ const routes: Route[] = [
   ['GET', /^\/dashboard\?/, () => load('dashboard')],
   ['GET', /^\/content-links\?/, () => load('contentLinks')],
   ['GET', /^\/eval\/summary$/, () => load('evalSummary')],
+  [
+    'POST',
+    /^\/chat\/science$/,
+    (body) => {
+      const q = ((body as { question?: string } | undefined)?.question ?? '').trim();
+      return {
+        answer: `MEB 6. Sınıf Fen Bilimleri ders kitabına göre (s. 56): "${q}" sorusuyla ilgili olarak bileşke kuvvet, birden fazla kuvvetin yaptığı etkiyi tek başına yapabilen net kuvvettir.`,
+        sources: [
+          {
+            page: '56',
+            excerpt:
+              'Bir cisme birden fazla kuvvet etki edebilir. Birden fazla kuvvetin yaptığı etkiyi tek başına yapabilen kuvvet, bileşke kuvvet (net kuvvet) olarak adlandırılır.',
+          },
+        ],
+        mode: 'RAG_LOCAL',
+      };
+    },
+  ],
 ];
 
 export async function mockRequest<T>(method: Method, path: string, body?: unknown): Promise<T> {

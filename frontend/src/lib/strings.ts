@@ -708,6 +708,31 @@ export const strings = {
     },
   },
   subjects: { MATH: 'Matematik', SCI: 'Fen Bilimleri' },
+  chatbot: {
+    bubblePrompt: 'Bir sorun var mı?',
+    openLabel: 'Fen Bilimleri sohbet asistanı Bardak’ı aç',
+    closeBubbleLabel: 'Mesaj balonunu gizle',
+    closeLabel: 'Sohbeti kapat',
+    title: 'Bardak',
+    subtitle: '6. Sınıf Fen Bilimleri Asistanı',
+    welcome:
+      'Merhaba! Ben Bardak. 6. sınıf Fen Bilimleri ders kitabından aklına takılanları sorabilirsin.',
+    suggestionsLabel: 'Örnek sorular',
+    suggestions: [
+      'Bileşke kuvvet nedir?',
+      'Güneş ve Ay tutulması nasıl olur?',
+      'Sürat ile hız arasındaki fark nedir?',
+      'Işığın yansıması nasıl gerçekleşir?',
+    ],
+    inputLabel: 'Fen Bilimleri sorun',
+    inputPlaceholder: 'Fen Bilimleri sorunu yaz…',
+    sendLabel: 'Gönder',
+    thinking: 'Bardak ders kitabına bakıyor…',
+    sourcesTitle: 'Ders kitabı kaynakları',
+    pageLabel: (page: string) => `MEB 6. Sınıf Fen Kitabı · s. ${page}`,
+    privacyNote: 'Yalnız Fen Bilimleri sorun gönderilir; adın paylaşılmaz.',
+    errorFallback: 'Şu an yanıt alınamadı. Tekrar deneyebilirsin.',
+  },
 } as const;
 
 export type Strings = typeof strings;
