@@ -1,7 +1,15 @@
 .page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--space-5);
+}
+
+.page select {
+  display: block;
+  max-width: 100%;
+  min-height: var(--tap);
+  font: inherit;
 }
 
 .preview {
