@@ -283,9 +283,7 @@ def _format_history(req: ChatRequest) -> str:
 
 
 def _format_context(retrieved: list[RetrievedChunk]) -> str:
-    return "\n\n".join(
-        f"[Sayfa {item.chunk.page}]\n{item.chunk.text}" for item in retrieved
-    )
+    return "\n\n".join(f"[Sayfa {item.chunk.page}]\n{item.chunk.text}" for item in retrieved)
 
 
 async def answer_question(
