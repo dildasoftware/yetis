@@ -450,6 +450,47 @@
   text-decoration: none;
 }
 
+.fenlabCard {
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  border: 1px solid var(--subject-sci);
+  box-shadow: var(--shadow-card);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.fenlabTitle {
+  margin: 0;
+  font-size: var(--text-lg);
+  color: var(--ink);
+}
+
+.fenlabDesc {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.fenlabBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.7rem;
+  padding: 0 var(--space-4);
+  border-radius: 12px;
+  background: var(--subject-sci);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.fenlabBtn:hover {
+  background: var(--subject-sci-ink);
+}
+
 .journeyBtn {
   display: inline-flex;
   align-items: center;

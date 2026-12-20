@@ -1,0 +1,127 @@
+.page {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.header {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--subject-sci);
+  border-radius: var(--radius-xl);
+  padding: clamp(1.25rem, 3vw, 1.85rem);
+  box-shadow: var(--shadow-card);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.headerTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.backLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--primary);
+  font-size: var(--text-sm);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.backLink:hover {
+  text-decoration: underline;
+}
+
+.eyebrow {
+  padding: 0.22rem 0.7rem;
+  border-radius: var(--radius-pill);
+  background: var(--done-soft);
+  color: var(--done-ink);
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.headerCopy {
+  display: grid;
+  gap: 6px;
+  max-width: 68ch;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(1.6rem, 3.2vw, 2.2rem);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.lead {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+.selector {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-2);
+}
+
+.expBtn {
+  min-height: 4rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-card);
+  text-align: start;
+  display: grid;
+  gap: 4px;
+  cursor: pointer;
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease;
+}
+
+.expBtn:hover {
+  border-color: var(--subject-sci);
+  background: var(--paper);
+}
+
+.expBtnActive,
+.expBtnActive:hover {
+  border-color: var(--subject-sci);
+  background: var(--subject-sci-soft);
+  color: var(--ink);
+}
+
+.expTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 800;
+  font-size: 0.88rem;
+  line-height: 1.25;
+}
+
+.expTitle {
+  min-width: 0;
+}
+
+.expGrade {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--subject-sci-ink);
+}

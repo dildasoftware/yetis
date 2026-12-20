@@ -24,6 +24,8 @@ const cases: [string, string][] = [
   ['/teacher/warmup/6A/MATH', pages.warmup.title],
   ['/student/S6A-01', pages.studentPackages.title],
   ['/student/S6A-01/lessons', pages.studentLessons.title],
+  ['/student/S6A-01/lab', pages.studentLab.title],
+  ['/lab', pages.studentLab.title],
   [
     '/student/S6A-01/package/PKG-2026-12-14-MON-2-6A',
     pages.studentPackage.missedTitle(strings.subjects.MATH),

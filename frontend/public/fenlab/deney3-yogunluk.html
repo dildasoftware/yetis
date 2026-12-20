@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yoğunluk & Batma-Yüzme | FenLab Dijital İkiz</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-shell" id="appShell"></div>
+
+    <script src="common.js"></script>
+    <script>
+
+const LIQUIDS = {
+    water: { name: 'Saf Su', d: 1.0, color: '#38bdf8', surface: '#7dd3fc' },
+    oil:   { name: 'Zeytinyağı', d: 0.9, color: '#eab308', surface: '#fde047' },
+    salt:  { name: 'Tuzlu Su', d: 1.2, color: '#2dd4bf', surface: '#99f6e4' }
+};
+const OBJECTS = {
+    wood:     { name: 'Tahta', d: 0.6, vol: 40, color: '#b45309', stroke: '#f59e0b' },
+    plastic:  { name: 'Plastik', d: 0.95, vol: 40, color: '#ec4899', stroke: '#f9a8d4' },
+    aluminum: { name: 'Alüminyum', d: 2.7, vol: 40, color: '#94a3b8', stroke: '#e2e8f0' },
+    iron:     { name: 'Demir', d: 7.8, vol: 40, color: '#475569', stroke: '#cbd5e1' }
+};
+const densityState = { liquid: 'water', obj: 'wood', dropped: false };
+
+function getDensitySVG() {
+    const liq = LIQUIDS[densityState.liquid];
+    const obj = OBJECTS[densityState.obj];
+    const mass = (obj.d * obj.vol).toFixed(0);
+    const submergedRatio = Math.min(1, obj.d / liq.d);
+    const totalVol = 150 + (densityState.dropped ? obj.vol * submergedRatio : 0);
+    const liqH = (totalVol / 250) * 202;
+    const liqTopY = 302 - liqH;
+
+    let objX = 112, objY = 222;
+    if (densityState.dropped) {
+        objX = 310;
+        if (obj.d > liq.d) {
+            objY = 260; // Kabın dibine (y=302) tam oturur
+        } else {
+            objY = liqTopY - 40 * (1 - submergedRatio);
+        }
+    }
+    return `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 340">
+        <defs>
+            <clipPath id="dCupClip">
+                <path d="M265 85 L265 290 Q265 301 276 301 L384 301 Q395 301 395 290 L395 85 Z"/>
+            </clipPath>
+            <linearGradient id="dGlass" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.26"/><stop offset="22%" stop-color="#e0f2fe" stop-opacity="0.08"/>
+                <stop offset="60%" stop-color="#7dd3fc" stop-opacity="0.04"/><stop offset="88%" stop-color="#bae6fd" stop-opacity="0.14"/>
+                <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0.30"/>
+            </linearGradient>
+        </defs>
+        <rect x="30" y="305" width="440" height="14" rx="6" fill="#1e293b" stroke="#334155"/>
+        <rect x="62" y="270" width="140" height="35" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+        <rect x="82" y="262" width="100" height="8" rx="3" fill="#94a3b8"/>
+        <rect x="86" y="278" width="92" height="20" rx="5" fill="#070d19" stroke="#22d3ee" stroke-width="1"/>
+        <text x="132" y="292" text-anchor="middle" fill="#22d3ee" font-size="12" font-weight="800">${densityState.dropped ? '0.0 g' : mass + '.0 g'}</text>
+        <text x="132" y="328" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-weight="700">HASSAS TERAZİ</text>
+
+        <g clip-path="url(#dCupClip)">
+            <rect x="263" y="${liqTopY.toFixed(1)}" width="134" height="${(liqH + 4).toFixed(1)}" fill="${liq.color}" opacity="0.72"/>
+            <ellipse cx="330" cy="${liqTopY.toFixed(1)}" rx="66" ry="6" fill="${liq.surface}" opacity="0.88"/>
+        </g>
+
+        <g transform="translate(${objX}, ${objY.toFixed(1)})" class="svg-hit" onclick="toggleDrop()" role="button" tabindex="0" aria-label="${obj.name}">
+            <title>${densityState.dropped ? 'Cismi çıkar' : 'Cismi sıvıya bırak'}</title>
+            <rect x="-6" y="-6" width="52" height="52" fill="transparent"/>
+            <rect x="0" y="0" width="40" height="40" rx="6" fill="${obj.color}" stroke="${obj.stroke}" stroke-width="2"/>
+            <path d="M0 6 L40 6 L40 0 L0 0 Z" fill="#f8fafc" opacity="0.18"/>
+            <path d="M34 0 L40 0 L40 40 L34 40 Z" fill="#020617" opacity="0.22"/>
+            <text x="20" y="25" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800">${obj.name.slice(0,5)}</text>
+        </g>
+
+        <path d="M263 85 L263 290 Q263 302 275 302 L385 302 Q397 302 397 290 L397 85" fill="url(#dGlass)" stroke="#94a3b8" stroke-width="3"/>
+        <ellipse cx="330" cy="85" rx="67" ry="8" fill="#7dd3fc" fill-opacity="0.08" stroke="#94a3b8" stroke-width="2.4"/>
+        <line x1="272" y1="100" x2="272" y2="284" stroke="#e0f2fe" stroke-width="3" stroke-opacity="0.2" stroke-linecap="round"/>
+        <line x1="279" y1="112" x2="279" y2="196" stroke="#e0f2fe" stroke-width="1.6" stroke-opacity="0.14" stroke-linecap="round"/>
+        <line x1="388" y1="104" x2="388" y2="270" stroke="#e0f2fe" stroke-width="2" stroke-opacity="0.1" stroke-linecap="round"/>
+        <g stroke="#64748b" stroke-width="1.2" fill="#cbd5e1" font-size="9">
+            <line x1="265" y1="262" x2="278" y2="262"/><text x="282" y="265">50</text>
+            <line x1="265" y1="221" x2="278" y2="221"/><text x="282" y="224">100</text>
+            <line x1="265" y1="181" x2="278" y2="181"/><text x="282" y="184">150</text>
+            <line x1="265" y1="140" x2="278" y2="140"/><text x="282" y="143">200 cm³</text>
+        </g>
+        <text x="330" y="328" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-weight="700">${liq.name.toUpperCase()} (d = ${liq.d} g/cm³)</text>
+    </svg>`;
+}
+
+function renderView() {
+    document.getElementById('benchSvgWrap').innerHTML = getDensitySVG();
+    document.getElementById('benchControls').innerHTML = `
+        <div class="ctrl-group">
+            <span class="ctrl-label">Sıvı</span>
+            <button class="ctrl-btn ${densityState.liquid==='water'?'active':''}" type="button" aria-pressed="${densityState.liquid==='water'}" onclick="setLiquid('water')">Saf Su (1.0)</button>
+            <button class="ctrl-btn ${densityState.liquid==='oil'?'active':''}" type="button" aria-pressed="${densityState.liquid==='oil'}" onclick="setLiquid('oil')">Zeytinyağı (0.9)</button>
+            <button class="ctrl-btn ${densityState.liquid==='salt'?'active':''}" type="button" aria-pressed="${densityState.liquid==='salt'}" onclick="setLiquid('salt')">Tuzlu Su (1.2)</button>
+        </div>
+        <div class="ctrl-group">
+            <span class="ctrl-label">Cisim</span>
+            <button class="ctrl-btn ${densityState.obj==='wood'?'active':''}" type="button" aria-pressed="${densityState.obj==='wood'}" onclick="setObj('wood')">Tahta (0.6)</button>
+            <button class="ctrl-btn ${densityState.obj==='plastic'?'active':''}" type="button" aria-pressed="${densityState.obj==='plastic'}" onclick="setObj('plastic')">Plastik (0.95)</button>
+            <button class="ctrl-btn ${densityState.obj==='aluminum'?'active':''}" type="button" aria-pressed="${densityState.obj==='aluminum'}" onclick="setObj('aluminum')">Alüminyum (2.7)</button>
+            <button class="ctrl-btn ${densityState.obj==='iron'?'active':''}" type="button" aria-pressed="${densityState.obj==='iron'}" onclick="setObj('iron')">Demir (7.8)</button>
+        </div>
+        <div class="ctrl-group">
+            <button class="ctrl-btn ctrl-tile ${densityState.dropped?'danger':'active'}" type="button" aria-pressed="${densityState.dropped}" onclick="toggleDrop()">
+                ${icon(densityState.dropped ? 'up' : 'down', 16, densityState.dropped ? '#fb7185' : '#3ae5c3')}
+                <span class="ctrl-tile-text">
+                    <span class="ctrl-tile-name">${densityState.dropped ? 'Cismi Çıkar' : 'Kaba Bırak'}</span>
+                    <span class="ctrl-tile-sub">${densityState.dropped ? 'Teraziye geri al' : 'Sıvıya bırak'}</span>
+                </span>
+            </button>
+        </div>
+    `;
+    const liq = LIQUIDS[densityState.liquid];
+    const obj = OBJECTS[densityState.obj];
+    const mass = obj.d * obj.vol;
+    const status = !densityState.dropped ? 'Terazide' : (obj.d < liq.d ? 'Yüzer' : (obj.d === liq.d ? 'Askıda' : 'Batar'));
+    const statusCol = status === 'Yüzer' ? 'emerald' : (status === 'Batar' ? 'rose' : 'cyan');
+
+    document.getElementById('sensorGrid').innerHTML = `
+        <div class="sensor-card wide"><div class="sensor-name">Yoğunluk Hesabı (d = m / V)</div><div class="sensor-val cyan" style="font-size:14.5px;">${mass.toFixed(0)} g / ${obj.vol} cm³ = ${obj.d.toFixed(2)} g/cm³</div></div>
+        <div class="sensor-card"><div class="sensor-name">Sıvı Yoğunluğu</div><div class="sensor-val amber">${liq.d.toFixed(2)}</div></div>
+        <div class="sensor-card"><div class="sensor-name">Durum</div><div class="sensor-val ${statusCol}">${status}</div></div>
+    `;
+    drawChart();
+}
+
+function drawChart() {
+    const canvas = document.getElementById('telemetryCanvas');
+    if (!canvas) return;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = Math.max(120, rect.width - 16);
+    canvas.height = Math.max(80, rect.height - 16);
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    const liq = LIQUIDS[densityState.liquid];
+    const obj = OBJECTS[densityState.obj];
+
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 10px sans-serif';
+    ctx.fillText(`YOĞUNLUK KARŞILAŞTIRMA (Cisim: ${obj.d} | Sıvı: ${liq.d})`, 8, 20);
+    ctx.fillStyle = '#1e293b'; drawRoundRect(ctx, 8, 34, w - 16, 22, 7);
+    ctx.fillStyle = obj.d < liq.d ? '#34d399' : (obj.d === liq.d ? '#22d3ee' : '#fb7185');
+    drawRoundRect(ctx, 8, 34, Math.max(10, (w - 16) * Math.min(1, obj.d / 3.0)), 22, 7);
+    ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 12.5px monospace';
+    const cmpTxt = obj.d < liq.d ? 'd_cisim < d_sıvı -> YÜZER' : (obj.d === liq.d ? 'd_cisim = d_sıvı -> ASKIDA' : 'd_cisim > d_sıvı -> BATAR');
+    ctx.fillText(cmpTxt, 10, 82);
+}
+
+function setLiquid(l) { densityState.liquid = l; markInteracted(); addLog(`Sıvı: ${LIQUIDS[l].name} (d=${LIQUIDS[l].d}) seçildi.`, 'info'); renderView(); }
+function setObj(o) { densityState.obj = o; markInteracted(); addLog(`Cisim: ${OBJECTS[o].name} (d=${OBJECTS[o].d}) seçildi.`, 'info'); renderView(); }
+function toggleDrop() {
+    densityState.dropped = !densityState.dropped;
+    markInteracted();
+    const liq = LIQUIDS[densityState.liquid], obj = OBJECTS[densityState.obj];
+    if (densityState.dropped) {
+        const st = obj.d < liq.d ? 'YÜZÜYOR' : (obj.d === liq.d ? 'ASKIDA' : 'BATTI');
+        addLog(`${obj.name} (${obj.d}), ${liq.name} (${liq.d}) içine bırakıldı -> ${st}!`, 'ok');
+    } else addLog(`${obj.name} teraziye geri konuldu.`, 'info');
+    renderView();
+}
+function resetExperiment() { densityState.liquid = 'water'; densityState.obj = 'wood'; densityState.dropped = false; renderView(); addLog('Yoğunluk deneyi sıfırlandı.', 'warn'); }
+
+window.addEventListener('resize', drawChart);
+document.addEventListener('DOMContentLoaded', () => {
+    initCommonLayout('density');
+    renderView();
+    addLog('Yoğunluk & Batma-Yüzme tezgahı hazır.', 'ok');
+});
+
+    </script>
+</body>
+</html>

@@ -85,10 +85,12 @@
 }
 
 .ctaSun,
-.ctaLight {
+.ctaLight,
+.ctaLab {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.45rem;
   min-height: 2.9rem;
   padding: 0.55rem 1.35rem;
   border-radius: 14px;
@@ -108,8 +110,14 @@
   color: var(--ink);
 }
 
+.ctaLab {
+  background: var(--done-soft);
+  color: var(--done-ink);
+}
+
 .ctaSun:hover,
-.ctaLight:hover {
+.ctaLight:hover,
+.ctaLab:hover {
   transform: translateY(-1px);
 }
 
