@@ -236,8 +236,7 @@ def _require_student(student_id: str) -> Student:
     raise NotFoundError("Öğrenci bulunamadı.", {"student_id": student_id})
 
 
-def record_absence(on_date: str, slot_id: str, absent_student_ids: list[str]) -> Attendance:
-    """Öğretmenin girdiği manuel ders saati yoklamasını `attendance_manual` tablosuna yazar."""
+def slot_on_date(slot_id: str, on_date: str) -> LessonSlot:
     slot = _require_slot(slot_id)
     try:
         parsed_date = date.fromisoformat(on_date)
@@ -249,6 +248,12 @@ def record_absence(on_date: str, slot_id: str, absent_student_ids: list[str]) ->
             {"date": on_date, "slot_id": slot_id, "expected_day": slot.day},
         )
 
+    return slot
+
+
+def record_absence(on_date: str, slot_id: str, absent_student_ids: list[str]) -> Attendance:
+    """Öğretmenin girdiği manuel ders saati yoklamasını kaydeder."""
+    slot_on_date(slot_id, on_date)
     unique_ids = list(dict.fromkeys(absent_student_ids))
     for sid in unique_ids:
         _require_student(sid)

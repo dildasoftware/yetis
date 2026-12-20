@@ -17,7 +17,7 @@ from app.schemas.progress import (
 )
 from app.services import packages
 from app.services.attendance import AttendanceSource
-from app.services.catalog import weekly_topic
+from app.services.catalog import package_topic
 from app.services.guidance import is_over_threshold
 
 # İkinci yanlışta adım adım çözüm gösterilir; o soru artık "çözüldü" ve "takıldı" sayılır.
@@ -241,7 +241,7 @@ def student_packages(
                 date=pkg.date,
                 subject=pkg.subject,
                 outcome_id=pkg.match.outcome_id,
-                topic=weekly_topic(pkg.grade, pkg.subject, pkg.date),
+                topic=package_topic(pkg),
                 state=progress.state if progress else "not_started",
             )
         )

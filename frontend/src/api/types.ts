@@ -331,5 +331,5 @@ export interface ReturnPlanItem {
   order: number;
   level: 1 | 2;
   package_id: string | null;
-  is_estimated: true;
+  is_estimated: boolean;
 }

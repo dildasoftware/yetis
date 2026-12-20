@@ -302,6 +302,10 @@
 .registerLink:hover {
   background: #ede9ff;
 }
+.demoEntry strong {
+  color: var(--primary);
+  white-space: nowrap;
+}
 .inviteFields {
   padding: 0;
   border: 0;

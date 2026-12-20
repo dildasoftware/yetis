@@ -1,14 +1,10 @@
 from app.schemas.common import Subject
 
 # Kaynak: docs/parent-templates.md (T-29, F26).
-SHORT_TEMPLATE = (
-    "Sayın veli, çocuğunuz bu ay {gün} gün derslere katılamadı. "
-    "Kaçırdığı konular: {konu} ({ders}). "
-    "Telafiye uygulamadan ulaşabilir, basılı paketi okuldan alabilirsiniz."
-)
-GUIDANCE_TEMPLATE = (
-    "Sayın veli, çocuğunuz bu ay {gün} gün derslere katılamadı. "
-    "Kaçırdığı konular: {konu} ({ders}). "
+MONTHLY_INTRO = "Sayın veli, çocuğunuz bu ay {gün} gün derslere katılamadı. "
+TOPIC_LINE = "Kaçırdığı konular: {konu} ({ders}). "
+PACKAGE_ENDING = "Telafiye uygulamadan ulaşabilir, basılı paketi okuldan alabilirsiniz."
+GUIDANCE_ENDING = (
     "Telafiyi birlikte planlamak için okulun rehberlik servisiyle yüz yüze görüşebilirsiniz."
 )
 
@@ -77,11 +73,12 @@ def render_f26_message(
     is_guidance: bool,
 ) -> str:
     """F26 veli mesajı gövdesini üretir; en fazla 3 konu ve 300 karakter sınırını korur."""
-    template = GUIDANCE_TEMPLATE if is_guidance else SHORT_TEMPLATE
+    ending = GUIDANCE_ENDING if is_guidance else PACKAGE_ENDING
     unique_topics = _dedupe_topics(topics)
     if not unique_topics:
-        text = template.format(gün=monthly_days, konu="—", ders="—")
-        return _truncate(text, MAX_PARENT_MESSAGE_CHARS)
+        return MONTHLY_INTRO.format(gün=monthly_days) + ending
+
+    template = MONTHLY_INTRO + TOPIC_LINE + ending
 
     for limit in range(min(MAX_TOPICS_SHOWN, len(unique_topics)), 0, -1):
         topic_str, subject_str = _format_topic_part(unique_topics, limit)

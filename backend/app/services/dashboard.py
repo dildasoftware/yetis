@@ -3,23 +3,14 @@ from datetime import date
 from app import seed
 from app.config import get_settings
 from app.db import get_conn
-from app.errors import NotFoundError
 from app.schemas.api import DashboardCounts, DashboardResponse, DashboardRow
 from app.schemas.package import Package
 from app.services import packages
 from app.services.attendance import AttendanceSource, absent_streak
-from app.services.catalog import weekly_topic
+from app.services.catalog import package_topic
 from app.services.guidance import guidance_alerts, is_over_threshold, load_class_or_404
 from app.services.ladder import LadderRow, compute_ladder
 from app.services.progress import load_progress, question_states
-
-
-def _approved_package_for(slot_id: str, on_date: str) -> Package | None:
-    try:
-        pkg = packages.get(f"PKG-{on_date}-{slot_id}")
-    except NotFoundError:
-        return None
-    return pkg if pkg.status == "approved" else None
 
 
 def _approved_packages_up_to(on_iso: str) -> list[tuple[Package, date]]:
@@ -91,7 +82,7 @@ def _row(student_id: str, display_name: str, pkg: Package) -> DashboardRow:
         package_id=pkg.id,
         slot_id=pkg.slot_id,
         subject=pkg.subject,
-        topic=weekly_topic(pkg.grade, pkg.subject, pkg.date),
+        topic=package_topic(pkg),
         state=progress.state if progress else "not_started",
         stuck_on=stuck_on,
         stuck_on_text=[texts[qid] for qid in stuck_on if qid in texts],
@@ -120,7 +111,7 @@ def build_dashboard(
         absent_ids = active_source.absent_ids_for_slot(slot.slot_id, on_iso)
         if not absent_ids:
             continue
-        pkg = _approved_package_for(slot.slot_id, on_iso)
+        pkg = packages.approved_for(slot.slot_id, on_iso)
         if pkg is None:
             continue
         for sid in absent_ids:

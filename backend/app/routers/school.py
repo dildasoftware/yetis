@@ -58,9 +58,13 @@ def public_demo(request: Request) -> bool:
     )
 
 
+def _allows_credentials(request: Request) -> bool:
+    return request.url.scheme == "https" or _local(request)
+
+
 def _registration_origin(request: Request) -> None:
     _same_origin(request)
-    if request.url.scheme != "https" and not _local(request):
+    if not _allows_credentials(request):
         raise AppError("AUTH_REQUIRED", "Kayıt için güvenli bağlantı gerekir.", 403)
 
 
@@ -108,7 +112,12 @@ def session(request: Request, response: Response, auth: Auth):
         "role": identity.role if identity else None,
         "student_id": identity.student_id if identity else None,
         "setup": _local(request) and can_enroll(),
-        **({"quick_demo": True, "demo_registration": True} if public_demo(request) else {}),
+        **({"secure_entry_required": True} if not _allows_credentials(request) else {}),
+        **(
+            {"quick_demo": True, "demo_registration": True}
+            if public_demo(request) and _allows_credentials(request)
+            else {}
+        ),
         **(
             {"offline_until": identity.expires}
             if identity and identity.role == "student" and get_settings().FEATURE_OFFLINE
@@ -130,7 +139,7 @@ def setup(request: Request, body: Credentials):
 @router.post("/auth/login")
 def login(request: Request, response: Response, body: Login, auth: Auth):
     _same_origin(request)
-    if request.url.scheme != "https" and not _local(request):
+    if not _allows_credentials(request):
         raise AppError("AUTH_REQUIRED", "Yetiş girişi için güvenli bağlantı gerekir.", 403)
     pin, student_id = body.pin, body.student_id
     if (

@@ -19,7 +19,7 @@ it('links only approved package steps in the selected five-week plan', async () 
     level: 1 as const,
   };
   vi.mocked(getReturnPlan).mockResolvedValue([
-    { ...item, outcome_id: 'A', text: 'Birinci', package_id: 'p1' },
+    { ...item, is_estimated: false, outcome_id: 'A', text: 'Birinci', package_id: 'p1' },
     { ...item, outcome_id: 'B', text: 'İkinci', package_id: null },
     { ...item, outcome_id: 'C', text: 'Üçüncü', level: 2, package_id: null },
   ]);
@@ -29,6 +29,8 @@ it('links only approved package steps in the selected five-week plan', async () 
     </MemoryRouter>,
   );
   const list = await screen.findByRole('list');
+  expect(within(list).getByText(/Onaylı ders kaydı/)).toBeVisible();
+  expect(within(list).getAllByText(/Tahmini konu/)).toHaveLength(2);
   expect(getReturnPlan).toHaveBeenCalledWith('S6A-01', '2026-11-10', '2026-12-14');
   expect(within(list).getByRole('link')).toHaveAttribute('href', '/student/S6A-01/package/p1');
   expect(within(list).getByText(strings.returnPlan.waiting)).toBeVisible();

@@ -44,6 +44,10 @@ def test_public_code_login_registration_and_school_separation(tmp_path, monkeypa
             ).status_code
             == 401
         )
+    with TestClient(app, base_url="http://school.test") as remote:
+        session = remote.get(base + "/session").json()
+        assert session["secure_entry_required"] and "quick_demo" not in session
+        assert remote.post(base + "/login", json={"pin": "1"}).status_code == 403
     with TestClient(create_app(), base_url="https://school.test") as school:
         assert "quick_demo" not in school.get(base + "/session").json()
         assert school.post(base + "/login", json={"role": "teacher", "pin": "1"}).status_code == 401
