@@ -307,15 +307,15 @@ function TopicDetail({
           </div>
           {labItems.length > 0 && activeLab ? (
             <div className={styles.labStage}>
-              <div className={styles.labToolbar}>
-                <div className={styles.labToolbarTitle}>
-                  <IconLab size={17} />
-                  <strong>{activeLab.title}</strong>
+              {activeLab.kind === 'phet' ? (
+                <div className={styles.labToolbar}>
+                  <div className={styles.labToolbarTitle}>
+                    <IconLab size={17} />
+                    <strong>{activeLab.title}</strong>
+                  </div>
+                  <span className={styles.labBadge}>{l.labBadge}</span>
                 </div>
-                <span className={styles.labBadge}>
-                  {activeLab.kind === 'phet' ? l.labBadge : l.labBadgeFenlab}
-                </span>
-              </div>
+              ) : null}
 
               {labItems.length > 1 ? (
                 <div
@@ -332,7 +332,7 @@ function TopicDetail({
                       className={`${styles.labSwitchBtn} ${idx === selectedLabIndex ? styles.labSwitchActive : ''}`}
                       onClick={() => setSelectedLabIndex(idx)}
                     >
-                      {item.title}
+                      {item.kind === 'fenlab' ? l.fenlabSwitcherTitle(item.title) : item.title}
                     </button>
                   ))}
                 </div>
@@ -570,6 +570,24 @@ export default function StudentLessons() {
             </div>
           </dl>
         </div>
+        <div className={styles.fenlabBanner}>
+          <div className={styles.fenlabBannerBody}>
+            <span className={styles.fenlabBannerIcon} aria-hidden="true">
+              <IconLab size={18} />
+            </span>
+            <div className={styles.fenlabBannerCopy}>
+              <strong className={styles.fenlabBannerTitle}>{l.fenlabBannerTitle}</strong>
+              <span className={styles.fenlabBannerDesc}>{l.fenlabBannerDesc}</span>
+            </div>
+          </div>
+          <Link
+            className={styles.fenlabBannerBtn}
+            to={`/student/${encodeURIComponent(id)}/lab`}
+          >
+            <span>{l.fenlabBannerBtn}</span>
+            <IconArrowRight size={15} />
+          </Link>
+        </div>
       </header>
 
       <section aria-label={l.subjectsLabel}>
@@ -691,7 +709,8 @@ export default function StudentLessons() {
                 <ul className={styles.topicList}>
                   {items.map((item) => {
                     const links = linksForOutcome(item.id);
-                    const hasLab = hasAnyLab(item.id);
+                    const hasPhet = links.some((x) => x.kind === 'simulation_embed');
+                    const hasFenlab = fenlabForOutcome(item.id).length > 0;
                     const hasVideo = links.some((x) => x.kind !== 'simulation_embed');
                     const hasHomework = packages.some((p) => p.outcome_id === item.id);
                     const selected = activeOutcome?.id === item.id;
@@ -723,7 +742,7 @@ export default function StudentLessons() {
                             {hasHomework ? <span className={styles.hwBadge}>{l.hasHomework}</span> : null}
                           </div>
                           <span className={styles.topicName}>{item.shortTitle}</span>
-                          {hasVideo || hasLab ? (
+                          {hasVideo || hasPhet || hasFenlab ? (
                             <div className={styles.topicIcons}>
                               {hasVideo ? (
                                 <span className={styles.microTag} data-kind="video">
@@ -731,10 +750,16 @@ export default function StudentLessons() {
                                   <span>{l.hasVideo}</span>
                                 </span>
                               ) : null}
-                              {hasLab ? (
+                              {hasPhet ? (
                                 <span className={styles.microTag} data-kind="lab">
                                   <IconLab size={11} />
                                   <span>{l.hasLab}</span>
+                                </span>
+                              ) : null}
+                              {hasFenlab ? (
+                                <span className={styles.microTag} data-kind="fenlab">
+                                  <IconLab size={11} />
+                                  <span>{l.hasFenlab}</span>
                                 </span>
                               ) : null}
                             </div>

@@ -28,6 +28,7 @@ export const routes: RouteObject[] = [
       { path: '/student/:id', element: <StudentPackages /> },
       { path: '/student/:id/lessons', element: <StudentLessons /> },
       { path: '/student/:id/lab', element: <StudentLab /> },
+      { path: '/lab', element: <StudentLab /> },
       { path: '/student/:id/package/:pid', element: <StudentPackage /> },
       { path: '/student/:id/journey', element: <Journey /> },
       { path: '/oyun', element: <Journey /> },

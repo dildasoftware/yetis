@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { IconMath, IconScience, IconSocial, IconTurkish } from '../components/Icons';
+import { IconLab, IconMath, IconScience, IconSocial, IconTurkish } from '../components/Icons';
 import { Logo } from '../components/Logo';
 import { Mascot } from '../components/Mascot';
 import { StateMark } from '../components/StateMark';
@@ -51,6 +51,10 @@ export default function Home() {
             </Link>
             <Link to="/teacher" className={styles.ctaLight}>
               {home.teacherCta}
+            </Link>
+            <Link to={`/student/${DEMO_STUDENT_ID}/lab`} className={styles.ctaLab}>
+              <IconLab size={18} />
+              <span>{home.labCta}</span>
             </Link>
           </div>
         </section>

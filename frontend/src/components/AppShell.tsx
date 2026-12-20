@@ -84,6 +84,7 @@ function teacherNavItems(flags: Record<string, boolean>): NavItem[] {
       icon: 'ladder',
     });
   }
+  items.push({ to: '/lab', label: strings.nav.fenlab, icon: 'lab' });
   items.push({ to: '/eval', label: strings.nav.eval, icon: 'chart' });
   return items;
 }

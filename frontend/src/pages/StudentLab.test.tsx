@@ -1,10 +1,20 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { AppShell } from '../components/AppShell';
+import { DEMO_STUDENT_ID } from '../lib/demo';
 import { fenlabEmbedUrl } from '../lib/fenlab';
 import { strings } from '../lib/strings';
+import Home from './Home';
 import StudentLab from './StudentLab';
+
+vi.mock('../api/client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../api/client')>()),
+  getHealth: vi
+    .fn()
+    .mockResolvedValue({ status: 'ok', mode: 'DEMO', ai_ready: false, features: {} }),
+}));
 
 const s = strings.pages.studentLab;
 
@@ -58,5 +68,59 @@ describe('StudentLab', () => {
     expect(fenlabEmbedUrl('../secret.html')).toBeNull();
     expect(fenlabEmbedUrl('https://evil.example/deney1-isi.html')).toBeNull();
     expect(fenlabEmbedUrl('deney7-foo.html')).toBeNull();
+  });
+
+  it('defaults /lab route back-links to DEMO_STUDENT_ID', async () => {
+    const router = createMemoryRouter(
+      [
+        { path: '/lab', element: <StudentLab /> },
+        { path: '/student/:id/lessons', element: <h1>lessons page</h1> },
+        { path: '/student/:id', element: <h1>packages page</h1> },
+      ],
+      { initialEntries: ['/lab'] },
+    );
+    render(<RouterProvider router={router} />);
+
+    expect(await screen.findByRole('heading', { name: s.title })).toBeVisible();
+    expect(screen.getByRole('link', { name: s.backToLessons })).toHaveAttribute(
+      'href',
+      `/student/${DEMO_STUDENT_ID}/lessons`,
+    );
+    expect(screen.getByRole('link', { name: s.backToCatchup })).toHaveAttribute(
+      'href',
+      `/student/${DEMO_STUDENT_ID}`,
+    );
+  });
+
+  it('renders the FenLab CTA link on the Home page', () => {
+    const router = createMemoryRouter([{ path: '/', element: <Home /> }], {
+      initialEntries: ['/'],
+    });
+    render(<RouterProvider router={router} />);
+
+    expect(screen.getByRole('link', { name: strings.pages.home.labCta })).toHaveAttribute(
+      'href',
+      `/student/${DEMO_STUDENT_ID}/lab`,
+    );
+  });
+
+  it('renders the FenLab link in the teacher sidebar on AppShell', async () => {
+    const router = createMemoryRouter(
+      [
+        {
+          element: <AppShell />,
+          children: [{ path: '/teacher', element: <h1>teacher page</h1> }],
+        },
+      ],
+      { initialEntries: ['/teacher'] },
+    );
+    render(<RouterProvider router={router} />);
+
+    expect(await screen.findByRole('heading', { name: 'teacher page' })).toBeVisible();
+    const sideNav = screen.getByRole('navigation', { name: strings.nav.label });
+    expect(within(sideNav).getByRole('link', { name: strings.nav.fenlab })).toHaveAttribute(
+      'href',
+      '/lab',
+    );
   });
 });

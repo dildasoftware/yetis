@@ -2,6 +2,7 @@ import type { KeyboardEvent } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { FenLabFrame } from '../components/FenLabFrame';
 import { IconArrowLeft, IconLab } from '../components/Icons';
+import { DEMO_STUDENT_ID } from '../lib/demo';
 import { FENLAB_EXPERIMENTS, findFenLabExperiment, type FenLabExperiment } from '../lib/fenlab';
 import { strings } from '../lib/strings';
 import styles from './StudentLab.module.css';
@@ -10,7 +11,8 @@ const s = strings.pages.studentLab;
 const DEFAULT_EXPERIMENT = FENLAB_EXPERIMENTS[0];
 
 export default function StudentLab() {
-  const { id = '' } = useParams();
+  const { id = DEMO_STUDENT_ID } = useParams();
+  const studentId = id || DEMO_STUDENT_ID;
   const [searchParams, setSearchParams] = useSearchParams();
   const activeExperiment: FenLabExperiment =
     findFenLabExperiment(searchParams.get('exp')) ?? DEFAULT_EXPERIMENT;
@@ -38,7 +40,7 @@ export default function StudentLab() {
     nextButton?.focus();
   };
 
-  const studentBase = `/student/${encodeURIComponent(id)}`;
+  const studentBase = `/student/${encodeURIComponent(studentId)}`;
 
   return (
     <div className={styles.page}>
