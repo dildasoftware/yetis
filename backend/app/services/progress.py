@@ -115,6 +115,22 @@ def compute_state(pkg: Package, attempts: dict[str, int]) -> tuple[ProgressState
     return "in_progress", []
 
 
+def question_states(pkg: Package, progress: Progress | None) -> dict[str, ProgressState]:
+    attempts = progress.attempts if progress else {}
+    states: dict[str, ProgressState] = {}
+    for question in pkg.questions:
+        qid = question.id
+        if _wrong_count(attempts, qid) >= WRONG_FOR_STEPS:
+            states[qid] = "stuck"
+        elif _is_solved(attempts, qid):
+            states[qid] = "done"
+        elif _wrong_count(attempts, qid):
+            states[qid] = "in_progress"
+        else:
+            states[qid] = "not_started"
+    return states
+
+
 def _apply_answer(
     attempts: dict[str, int], question: Question, choice_index: int
 ) -> tuple[bool, str | None, list[str] | None]:
@@ -182,15 +198,16 @@ def student_packages(
         if is_over_threshold(student_id, date.fromisoformat(pkg.date), source=active_source):
             continue
         progress = load_progress(student_id, pkg.id)
+        states = question_states(pkg, progress)
         journey = {}
         if get_settings().FEATURE_JOURNEY:
-            attempts = progress.attempts if progress else {}
             journey["solved_question_ids"] = [
-                q.id for q in pkg.questions if _is_solved(attempts, q.id)
+                qid for qid, state in states.items() if state in ("done", "stuck")
             ]
         cards.append(
             StudentPackageCard(
                 **journey,
+                question_states=states,
                 package_id=pkg.id,
                 slot_id=pkg.slot_id,
                 date=pkg.date,

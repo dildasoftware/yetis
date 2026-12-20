@@ -71,7 +71,10 @@ function PackageCard({
   offline?: boolean;
 }) {
   const href = `/student/${encodeURIComponent(studentId)}/package/${encodeURIComponent(card.package_id)}`;
-  const solved = card.solved_question_ids?.length;
+  const solved = card.question_states
+    ? Object.values(card.question_states).filter((state) => state === 'done' || state === 'stuck')
+        .length
+    : card.solved_question_ids?.length;
   return (
     <li className={styles.card} data-subject={card.subject}>
       <div className={styles.cardBand}>

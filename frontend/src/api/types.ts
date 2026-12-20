@@ -216,6 +216,7 @@ export interface MissedResponse {
 }
 
 export interface StudentPackageCard {
+  question_states?: Record<string, ProgressState>;
   solved_question_ids?: string[];
   package_id: string;
   slot_id: string;
@@ -282,6 +283,7 @@ export interface DashboardCounts {
 }
 
 export interface DashboardRow {
+  question_states?: Record<string, ProgressState>;
   student_id: string;
   display_name: string;
   package_id: string;
