@@ -6,12 +6,16 @@ services:
     branch: main
     dockerfilePath: ./Dockerfile
     dockerCommand: >-
-      sh -ec 'if [ "$DEMO_MODE" = 1 ] && [ ! -e "$DB_PATH" ]; then
+      sh -ec 'if [ "${PUBLIC_DEMO:-0}" = 1 ]; then
+      test "$DEMO_MODE" = 1 && exec python -m app.jury; exit 1; fi;
+      if [ "$DEMO_MODE" = 1 ] && [ ! -e "$DB_PATH" ]; then
       python -m eval.prepare_classroom "$DB_PATH"; fi;
       exec uvicorn app.main:app --host 0.0.0.0 --port "${PORT:-8000}"'
     healthCheckPath: /api/v1/health
     autoDeployTrigger: "off"
     envVars:
+      - key: PUBLIC_DEMO
+        value: "1"
       - key: DEMO_MODE
         value: "1"
       - key: DB_PATH

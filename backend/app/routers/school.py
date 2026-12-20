@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
 from app.config import get_settings
+from app.db import visitor_database
 from app.errors import AppError
 from app.services.school_auth import (
     SESSION_SECONDS,
@@ -35,6 +36,7 @@ class Recipient(BaseModel):
 
 
 class Login(Credentials):
+    pin: SecretStr = Field(min_length=1, max_length=128)
     role: Role = "teacher"
     student_id: str = Field(default="", max_length=80)
 
@@ -45,6 +47,15 @@ class InviteRecipient(Recipient):
 
 class Registration(Credentials):
     invite: SecretStr = Field(min_length=1, max_length=128)
+    demo_role: Literal["student", "parent"] | None = None
+
+
+def public_demo(request: Request) -> bool:
+    return bool(
+        getattr(request.app.state, "public_demo", False)
+        and get_settings().DEMO_MODE
+        and visitor_database.get() is not None
+    )
 
 
 def _registration_origin(request: Request) -> None:
@@ -66,7 +77,11 @@ def create_invite(body: InviteRecipient, request: Request, response: Response, a
 @router.post("/auth/register", status_code=201)
 def register(body: Registration, request: Request, response: Response):
     _registration_origin(request)
-    role, student_id = activate_invite(body.invite, body.pin)
+    invite = body.invite
+    if public_demo(request) and body.demo_role and invite.get_secret_value() == "1":
+        # The visitor's second synthetic student remains available for a personal demo PIN.
+        invite = SecretStr(invite_member(body.demo_role, "S6A-02"))
+    role, student_id = activate_invite(invite, body.pin)
     response.headers["Cache-Control"] = "no-store"
     return {"role": role, "student_id": student_id}
 
@@ -93,6 +108,7 @@ def session(request: Request, response: Response, auth: Auth):
         "role": identity.role if identity else None,
         "student_id": identity.student_id if identity else None,
         "setup": _local(request) and can_enroll(),
+        **({"quick_demo": True, "demo_registration": True} if public_demo(request) else {}),
         **(
             {"offline_until": identity.expires}
             if identity and identity.role == "student" and get_settings().FEATURE_OFFLINE
@@ -116,7 +132,20 @@ def login(request: Request, response: Response, body: Login, auth: Auth):
     _same_origin(request)
     if request.url.scheme != "https" and not _local(request):
         raise AppError("AUTH_REQUIRED", "Yetiş girişi için güvenli bağlantı gerekir.", 403)
-    token = auth.login(body.pin, body.role, body.student_id)
+    pin, student_id = body.pin, body.student_id
+    if (
+        public_demo(request)
+        and pin.get_secret_value() == "1"
+        and (
+            (body.role == "teacher" and not student_id)
+            or (body.role != "teacher" and student_id in {"1", "S6A-01"})
+        )
+    ):
+        pin = get_settings().DEMO_TEACHER_PIN
+        student_id = "" if body.role == "teacher" else "S6A-01"
+    elif len(pin.get_secret_value()) < 6:
+        raise AppError("AUTH_REQUIRED", "Giriş bilgileri doğrulanamadı.", 401)
+    token = auth.login(pin, body.role, student_id)
     auth.revoke(request.cookies.get(COOKIE, ""))
     response.set_cookie(
         COOKIE,
@@ -128,7 +157,7 @@ def login(request: Request, response: Response, body: Login, auth: Auth):
         path=SESSION_PATH,
     )
     response.headers["Cache-Control"] = "no-store"
-    return {"role": body.role, "student_id": body.student_id if body.role != "teacher" else None}
+    return {"role": body.role, "student_id": student_id if body.role != "teacher" else None}
 
 
 @router.post("/auth/logout", status_code=204)

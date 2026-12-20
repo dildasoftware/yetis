@@ -174,6 +174,7 @@ export const getEvalSummary = () => request<EvalSummary>('GET', '/eval/summary')
 export type SchoolRole = 'teacher' | 'student' | 'parent';
 export type SchoolSession = {
   quick_demo?: boolean;
+  demo_registration?: boolean;
   role: SchoolRole | null;
   student_id?: string | null;
   setup: boolean;
