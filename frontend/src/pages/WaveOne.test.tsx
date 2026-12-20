@@ -19,6 +19,7 @@ afterEach(() => {
 function setup(path: string, on = true) {
   const send = vi.fn(async (url: string) => {
     const data: Record<string, unknown> = {
+      auth: { role: 'teacher', setup: false },
       health: { mode: 'DEMO', features: { warmup: on, manual_attendance: on, ladder: on } },
       classes: school,
       missed,
@@ -53,7 +54,7 @@ it('keeps the menu and attendance controls hidden when disabled', async () => {
 it('does not request a disabled warmup even on direct navigation', async () => {
   const send = setup(warm, false);
   await screen.findByText(strings.mode.demo);
-  expect(send).toHaveBeenCalledTimes(1);
+  expect(send.mock.calls.some(([url]) => url.includes('/warmup?'))).toBe(false);
 });
 it('hides each key until requested and resets on keyboard navigation', async () => {
   const user = userEvent.setup();
@@ -72,7 +73,9 @@ it('hides each key until requested and resets on keyboard navigation', async () 
 });
 it('joins the catch-up reason to the question in the package row', async () => {
   setup('/teacher/dashboard');
-  const section = (await screen.findByRole('heading', { name: d.schoolCatchup })).closest('section')!;
+  const section = (await screen.findByRole('heading', { name: d.schoolCatchup })).closest(
+    'section',
+  )!;
   expect(section).toHaveTextContent(d.reasons.stuck);
   expect(section).toHaveTextContent(board.rows[1].stuck_on_text[0]);
 });

@@ -1,0 +1,348 @@
+.page {
+  min-height: 100dvh;
+  background: #f4f2f9;
+  color: #211c45;
+  padding: 0 clamp(20px, 6vw, 100px) 32px;
+  font-family: var(--font-body, system-ui);
+}
+.header,
+.layout,
+.footer {
+  max-width: 1160px;
+  margin: auto;
+}
+.header {
+  height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #ddd9eb;
+}
+.header a,
+.footer a,
+.back {
+  color: #38316d;
+  text-decoration: none;
+  font-weight: 700;
+}
+.header a:last-child {
+  font-size: 0.9rem;
+}
+.header a:hover,
+.footer a:hover,
+.back:hover {
+  text-decoration: underline;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  padding: clamp(24px, 5vh, 60px) 0 24px;
+}
+.hero,
+.panel {
+  border-radius: 28px;
+  position: relative;
+}
+.hero {
+  background: #4438c5;
+  color: white;
+  overflow: hidden;
+  padding: clamp(28px, 4vw, 62px);
+  display: flex;
+  flex-direction: column;
+  min-height: 480px;
+  isolation: isolate;
+}
+.hero:after {
+  content: '';
+  position: absolute;
+  bottom: -150px;
+  right: -100px;
+  width: 490px;
+  height: 400px;
+  background: #574bdd;
+  border-radius: 50%;
+  z-index: -1;
+}
+.hero h2,
+.panel h1 {
+  font-family: var(--font-display, system-ui);
+  letter-spacing: -0.055em;
+  line-height: 1.04;
+  margin: 0;
+  font-weight: 800;
+}
+.hero h2 {
+  font-size: clamp(2.5rem, 4.9vw, 4.8rem);
+  max-width: 9.5em;
+}
+.hero em {
+  color: #ffce46;
+  font-style: normal;
+  display: block;
+}
+.hero p {
+  max-width: 30ch;
+  font-size: 1.08rem;
+  line-height: 1.5;
+  color: #f1efff;
+}
+.art {
+  position: relative;
+  margin-top: auto;
+  height: 162px;
+}
+.sheet {
+  position: absolute;
+  top: 30px;
+  left: 8%;
+  transform: rotate(-12deg);
+  width: 126px;
+  height: 138px;
+  border-radius: 9px 18px 12px 9px;
+  background: #ffcf49;
+  border-left: 12px solid #ffae38;
+  box-shadow: 3px 5px #2d258c;
+  padding: 28px 14px;
+}
+.sheet i {
+  display: block;
+  width: 65%;
+  height: 4px;
+  border-radius: 5px;
+  background: #9b5824;
+  margin-bottom: 11px;
+}
+.sheet i:last-child {
+  width: 35%;
+}
+.figure {
+  position: absolute;
+  bottom: 0;
+  right: 10%;
+  transform: rotate(5deg);
+}
+.art b {
+  font-size: 2.6rem;
+  color: #ffe79a;
+  position: absolute;
+  right: 4%;
+  top: 0;
+}
+.panel {
+  background: white;
+  border: 1px solid #e3dfed;
+  padding: clamp(25px, 3.8vw, 56px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.panel h1 {
+  font-size: clamp(2rem, 3vw, 3rem);
+}
+.panel p,
+.panel small {
+  color: #514e65;
+  line-height: 1.5;
+}
+.panel > p {
+  margin: 10px 0 25px;
+}
+.cards {
+  display: grid;
+  gap: 12px;
+}
+.cards a {
+  color: inherit;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid #dedbea;
+  border-radius: 16px;
+  padding: 16px;
+  transition:
+    background 0.16s,
+    border-color 0.16s;
+}
+.cards a:hover {
+  background: #f8f7ff;
+  border-color: #7365cf;
+}
+.cards b {
+  margin-left: auto;
+  color: #5848bb;
+}
+.cards strong,
+.cards small {
+  display: block;
+}
+.cards strong {
+  font-size: 1.08rem;
+}
+.cards small {
+  font-size: 0.83rem;
+  margin-top: 3px;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 45px;
+  height: 45px;
+  border-radius: 13px;
+  background: #e8e5ff;
+  color: #4939aa;
+}
+.icon[data-role='teacher'] {
+  background: #fff0bf;
+  color: #624200;
+}
+.icon[data-role='parent'] {
+  background: #d8f4e9;
+  color: #16604e;
+}
+.icon svg {
+  width: 25px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.panel > .icon {
+  margin-bottom: 14px;
+}
+.back {
+  font-size: 0.85rem;
+  margin-bottom: 23px;
+}
+.panel label {
+  display: block;
+  font-size: 0.93rem;
+  font-weight: 700;
+}
+.panel input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  background: #fcfbff;
+  color: #211c45;
+  border: 1px solid #bcb6cd;
+  border-radius: 10px;
+  min-height: 46px;
+  padding: 9px 14px;
+  font-size: 1rem;
+  margin: 7px 0 14px;
+}
+.pin {
+  position: relative;
+}
+.pin input {
+  padding-right: 82px;
+}
+.pin button {
+  position: absolute;
+  right: 6px;
+  top: 4px;
+  height: 38px;
+  border: 0;
+  background: transparent;
+  color: #493bad;
+  font-weight: 700;
+}
+.submit {
+  width: 100%;
+  border: 0;
+  border-radius: 11px;
+  background: #4738bd;
+  color: white;
+  min-height: 47px;
+  font-weight: 750;
+  font-size: 1rem;
+  margin: 4px 0 12px;
+}
+.submit span {
+  padding-left: 8px;
+}
+.panel button {
+  cursor: pointer;
+}
+.panel .error {
+  color: #8a3816;
+}
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  font-size: 0.88rem;
+  color: #545167;
+  flex-wrap: wrap;
+}
+.footer strong {
+  margin-right: auto;
+}
+.page :focus-visible {
+  outline: 3px solid #6756db;
+  outline-offset: 3px;
+}
+@media (max-width: 740px) {
+  .page {
+    padding: 0 16px 24px;
+  }
+  .header {
+    height: 65px;
+  }
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 16px 0;
+  }
+  .hero {
+    min-height: 0;
+    border-radius: 19px;
+    padding: 22px 98px 22px 22px;
+  }
+  .hero h2 {
+    font-size: 1.8rem;
+    max-width: 13em;
+  }
+  .hero p {
+    display: none;
+  }
+  .art {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    height: 80px;
+    width: 80px;
+    transform: translateY(-50%);
+  }
+  .sheet,
+  .art b {
+    display: none;
+  }
+  .figure {
+    right: 0;
+  }
+  .figure svg {
+    width: 76px;
+    height: 76px;
+  }
+  .panel {
+    border-radius: 19px;
+  }
+  .footer {
+    gap: 15px;
+  }
+  .footer strong {
+    width: 100%;
+  }
+  .cards a {
+    padding: 13px;
+  }
+  .cards small {
+    font-size: 0.78rem;
+  }
+}

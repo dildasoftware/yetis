@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuvvet, Sürtünme & Bileşke Kuvvet | FenLab Dijital İkiz</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-shell" id="appShell"></div>
+
+    <script src="common.js"></script>
+    <script>
+
+const SURFACES = {
+    ice:    { name: 'Buz', fsMax: 1, color: '#38bdf8', stroke: '#7dd3fc', pattern: 'rgba(224,242,254,0.35)' },
+    wood:   { name: 'Tahta', fsMax: 5, color: '#92400e', stroke: '#d97706', pattern: 'rgba(251,191,36,0.22)' },
+    carpet: { name: 'Halı', fsMax: 12, color: '#881337', stroke: '#fb7185', pattern: 'rgba(253,164,175,0.28)' }
+};
+
+const forceState = {
+    f1: 15,        // Sağa (N)
+    f2: 5,         // Sola (N)
+    surface: 'wood',
+    running: false,
+    posX: 0,       // m
+    speed: 0,      // m/s
+    trackOffset: 0,
+    history: [0, 0, 0, 0, 0]
+};
+
+function calcForce() {
+    const surf = SURFACES[forceState.surface];
+    const fUyg = forceState.f1 - forceState.f2;
+    let fs = 0, fNet = 0;
+    if (Math.abs(fUyg) <= surf.fsMax) {
+        fs = -fUyg;
+        fNet = 0;
+    } else if (fUyg > 0) {
+        fs = -surf.fsMax;
+        fNet = fUyg - surf.fsMax;
+    } else {
+        fs = surf.fsMax;
+        fNet = -(Math.abs(fUyg) - surf.fsMax);
+    }
+    return { surf, fUyg, fs, fNet, balanced: fNet === 0 };
+}
+
+function getForceSVG() {
+    const { surf, fs, fNet, balanced } = calcForce();
+    const boxCenterX = 250;
+    const f1Len = forceState.f1 > 0 ? Math.max(14, forceState.f1 * 3.0) : 0;
+    const f2Len = forceState.f2 > 0 ? Math.max(14, forceState.f2 * 3.0) : 0;
+    const fsLen = Math.abs(fs) > 0 ? Math.max(14, Math.abs(fs) * 4.0) : 0;
+    const netLen = Math.abs(fNet) > 0 ? Math.max(20, Math.abs(fNet) * 3.4) : 0;
+
+    let ticks = '';
+    for (let i = -2; i <= 14; i++) {
+        const tx = ((i * 40 - forceState.trackOffset) % 560 + 560) % 560 - 30;
+        ticks += `<line x1="${tx.toFixed(1)}" y1="250" x2="${tx.toFixed(1)}" y2="262" stroke="${surf.pattern}" stroke-width="2"/>`;
+    }
+
+    const arrow = (x1, y1, x2, y2, color, label, labelBelow = false) => {
+        if (Math.abs(x2 - x1) < 1) return '';
+        const dirSign = x2 > x1 ? 1 : -1;
+        const head = `${x2},${y2} ${x2 - dirSign*9},${y2 - 5} ${x2 - dirSign*9},${y2 + 5}`;
+        const ly = labelBelow ? y1 + 17 : y1 - 9;
+        const tx = x2 + dirSign * 7;
+        const anchor = dirSign > 0 ? 'start' : 'end';
+        return `
+            <line x1="${x1}" y1="${y1}" x2="${x2 - dirSign*6}" y2="${y2}" stroke="${color}" stroke-width="4" stroke-linecap="round"/>
+            <polygon points="${head}" fill="${color}"/>
+            <text x="${tx}" y="${ly}" text-anchor="${anchor}" fill="${color}" font-size="11" font-weight="800">${label}</text>
+        `;
+    };
+
+    const badgeCol = balanced ? '#34d399' : '#fbbf24';
+    const badgeTxt = balanced ? '⚖️ DENGELENMİŞ KUVVETLER (F_net = 0 N)' : `⚡ DENGELENMEMİŞ KUVVET (F_net = ${Math.abs(fNet)} N ${fNet>0?'Sağa':'Sola'})`;
+
+    return `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 340">
+        <!-- Durum Rozeti -->
+        <rect x="75" y="16" width="350" height="28" rx="14" fill="#0f172a" stroke="${badgeCol}" stroke-width="1.5"/>
+        <text x="250" y="34" text-anchor="middle" fill="${badgeCol}" font-size="11.5" font-weight="800">${badgeTxt}</text>
+
+        <!-- Bileşke Kuvvet Üst Gösterge (Çakışmasız orta hat) -->
+        ${!balanced ? arrow(250, 82, 250 + (fNet > 0 ? netLen : -netLen), 82, '#22d3ee', `Bileşke: ${Math.abs(fNet)} N`) : ''}
+
+        <!-- Mini Dinamometre (Sol üstte sabit) -->
+        <rect x="20" y="56" width="106" height="44" rx="8" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
+        <text x="73" y="72" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-weight="700">DİNAMOMETRE</text>
+        <text x="73" y="91" text-anchor="middle" fill="#22d3ee" font-size="14" font-weight="800">${Math.abs(fNet)} N</text>
+
+        <!-- Zemin Pisti -->
+        <rect x="20" y="246" width="460" height="30" rx="8" fill="${surf.color}" stroke="${surf.stroke}" stroke-width="2" opacity="0.88"/>
+        ${ticks}
+
+        <!-- Cisim (Kutu) -->
+        <ellipse cx="288" cy="241" rx="44" ry="6" fill="#020617" opacity="0.45"/>
+        <g transform="translate(${boxCenterX - 38}, 168)" class="svg-hit" onclick="toggleRun()" role="button" tabindex="0" aria-label="Kutu">
+            <title>${forceState.running ? 'Hareketi durdur' : 'Hareketi başlat'}</title>
+            <rect x="-4" y="-14" width="94" height="90" fill="transparent"/>
+            <path d="M0 0 L10 -10 L86 -10 L76 0 Z" fill="#0ea5e9" opacity="0.35"/>
+            <path d="M76 0 L86 -10 L86 62 L76 72 Z" fill="#020617" opacity="0.3"/>
+            <rect x="0" y="0" width="76" height="72" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+            <line x1="0" y1="20" x2="76" y2="20" stroke="#334155" stroke-width="1.5"/>
+            <text x="38" y="45" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="800">KUTU</text>
+            <text x="38" y="61" text-anchor="middle" fill="#94a3b8" font-size="9.5">2 kg</text>
+        </g>
+
+        <!-- Kuvvet Vektörleri -->
+        ${arrow(288, 198, 288 + f1Len, 198, '#34d399', `F₁ = ${forceState.f1} N`)}
+        ${arrow(212, 198, 212 - f2Len, 198, '#fb7185', `F₂ = ${forceState.f2} N`)}
+        ${fs !== 0 ? arrow(250, 268, 250 + (fs > 0 ? fsLen : -fsLen), 268, '#fbbf24', `Fs = ${Math.abs(fs)} N`, true) : ''}
+
+        <text x="250" y="312" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="700">
+            ZEMİN: ${surf.name.toUpperCase()} (Maks. Sürtünme = ${surf.fsMax} N)
+        </text>
+    </svg>`;
+}
+
+function renderControls() {
+    document.getElementById('benchControls').innerHTML = `
+        <div class="ctrl-group">
+            <span class="ctrl-label" style="color:#6ee7b7;">F₁ Sağa</span>
+            <span class="ctrl-range">
+                <input type="range" min="0" max="30" value="${forceState.f1}" aria-label="Sağa uygulanan kuvvet" oninput="setF1(this.value)">
+                <span class="ctrl-value" id="f1Lbl" style="color:#6ee7b7;">${forceState.f1} N</span>
+            </span>
+        </div>
+        <div class="ctrl-group">
+            <span class="ctrl-label" style="color:#fb7185;">F₂ Sola</span>
+            <span class="ctrl-range">
+                <input type="range" min="0" max="30" value="${forceState.f2}" aria-label="Sola uygulanan kuvvet" oninput="setF2(this.value)">
+                <span class="ctrl-value" id="f2Lbl" style="color:#fb7185;">${forceState.f2} N</span>
+            </span>
+        </div>
+        <div class="ctrl-group">
+            <span class="ctrl-label">Zemin</span>
+            <button class="ctrl-btn ${forceState.surface==='ice'?'active':''}" type="button" aria-pressed="${forceState.surface==='ice'}" onclick="setSurface('ice')">Buz (1N)</button>
+            <button class="ctrl-btn ${forceState.surface==='wood'?'active':''}" type="button" aria-pressed="${forceState.surface==='wood'}" onclick="setSurface('wood')">Tahta (5N)</button>
+            <button class="ctrl-btn ${forceState.surface==='carpet'?'active':''}" type="button" aria-pressed="${forceState.surface==='carpet'}" onclick="setSurface('carpet')">Halı (12N)</button>
+        </div>
+        <div class="ctrl-group">
+            <button class="ctrl-btn ctrl-tile ${forceState.running?'danger':'active'}" type="button" aria-pressed="${forceState.running}" onclick="toggleRun()">
+                ${icon(forceState.running ? 'pause' : 'play', 16, forceState.running ? '#fb7185' : '#3ae5c3')}
+                <span class="ctrl-tile-text">
+                    <span class="ctrl-tile-name">${forceState.running ? 'Durdur' : 'Başlat'}</span>
+                    <span class="ctrl-tile-sub">Hareket simülasyonu</span>
+                </span>
+            </button>
+        </div>
+    `;
+}
+
+function updateUI() {
+    const wrap = document.getElementById('benchSvgWrap');
+    if (!wrap) return;
+    wrap.innerHTML = getForceSVG();
+    const { fs, fNet } = calcForce();
+    document.getElementById('sensorGrid').innerHTML = `
+        <div class="sensor-card"><div class="sensor-name">Bileşke (F_net)</div><div class="sensor-val cyan">${Math.abs(fNet)} N</div></div>
+        <div class="sensor-card"><div class="sensor-name">Sürtünme (Fs)</div><div class="sensor-val amber">${Math.abs(fs)} N</div></div>
+        <div class="sensor-card"><div class="sensor-name">Sürat</div><div class="sensor-val emerald">${Math.abs(forceState.speed).toFixed(1)} m/s</div></div>
+        <div class="sensor-card"><div class="sensor-name">Alınan Yol</div><div class="sensor-val">${Math.abs(forceState.posX).toFixed(1)} m</div></div>
+    `;
+    drawChart();
+}
+
+function drawChart() {
+    const canvas = document.getElementById('telemetryCanvas');
+    if (!canvas) return;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = Math.max(120, rect.width - 16);
+    canvas.height = Math.max(80, rect.height - 16);
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 10px sans-serif';
+    ctx.fillText('ALINAN YOL - ZAMAN GRAFİĞİ (m)', 8, 14);
+    ctx.strokeStyle = 'rgba(148,163,184,0.18)';
+    ctx.beginPath(); ctx.moveTo(26, 22); ctx.lineTo(26, h - 14); ctx.lineTo(w - 8, h - 14); ctx.stroke();
+
+    const maxVal = Math.max(20, ...forceState.history);
+    ctx.beginPath();
+    ctx.strokeStyle = '#34d399';
+    ctx.lineWidth = 2.2;
+    forceState.history.forEach((v, i) => {
+        const x = 28 + (i / Math.max(1, forceState.history.length - 1)) * (w - 38);
+        const y = (h - 14) - (v / maxVal) * (h - 38);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+}
+
+function setF1(v) { forceState.f1 = parseInt(v, 10); markInteracted(); document.getElementById('f1Lbl').textContent = `${forceState.f1} N`; updateUI(); }
+function setF2(v) { forceState.f2 = parseInt(v, 10); markInteracted(); document.getElementById('f2Lbl').textContent = `${forceState.f2} N`; updateUI(); }
+function setSurface(s) {
+    forceState.surface = s; markInteracted();
+    addLog(`Zemin: ${SURFACES[s].name} (Maks. sürtünme ${SURFACES[s].fsMax} N) seçildi.`, 'info');
+    renderControls(); updateUI();
+}
+function toggleRun() {
+    forceState.running = !forceState.running; markInteracted();
+    const { fNet, balanced } = calcForce();
+    if (forceState.running) {
+        addLog(balanced ? 'Dengelenmiş kuvvetler: Bileşke 0 N olduğu için kutu hareketsiz!' : `Hareket başladı! F_net = ${Math.abs(fNet)} N.`, balanced ? 'warn' : 'ok');
+    } else addLog('Hareket durduruldu.', 'info');
+    renderControls(); updateUI();
+}
+function resetExperiment() {
+    forceState.f1 = 15; forceState.f2 = 5; forceState.surface = 'wood';
+    forceState.running = false; forceState.posX = 0; forceState.speed = 0; forceState.trackOffset = 0; forceState.history = [0,0,0,0,0];
+    renderControls(); updateUI(); addLog('Kuvvet ve Hareket deneyi sıfırlandı.', 'warn');
+}
+
+window.addEventListener('resize', drawChart);
+document.addEventListener('DOMContentLoaded', () => {
+    initCommonLayout('force');
+    renderControls();
+    updateUI();
+    addLog('Kuvvet, Sürtünme & Bileşke Kuvvet tezgahı hazır.', 'ok');
+
+    setInterval(() => {
+        if (!forceState.running) return;
+        const { fNet } = calcForce();
+        const dt = 0.15;
+        if (fNet !== 0) {
+            const acc = fNet / 2.0;
+            forceState.speed = Math.max(-25, Math.min(25, forceState.speed + acc * dt * 0.4));
+        } else {
+            forceState.speed *= 0.8;
+            if (Math.abs(forceState.speed) < 0.1) forceState.speed = 0;
+        }
+        if (forceState.speed !== 0) {
+            forceState.posX += Math.abs(forceState.speed) * dt;
+            forceState.trackOffset += forceState.speed * 2.2;
+        }
+        forceState.history.push(forceState.posX);
+        if (forceState.history.length > 35) forceState.history.shift();
+        updateUI();
+    }, 150);
+});
+
+    </script>
+</body>
+</html>

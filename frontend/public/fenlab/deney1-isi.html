@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Isı, Hal Değişimi & Asit-Baz | FenLab Dijital İkiz</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-shell" id="appShell"></div>
+
+    <script src="common.js"></script>
+    <script>
+
+const heatState = {
+    temp: 22.0,
+    ph: 7.0,
+    vol: 120,
+    burnerOn: false,
+    history: [22, 22, 22, 22, 22],
+    boiledLogged: false
+};
+
+function getHeatSVG() {
+    return `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 360">
+        <defs>
+            <clipPath id="hBeakerClip"><path d="M185 96 L185 236 Q185 246 197 246 L303 246 Q315 246 315 236 L315 96 Z"/></clipPath>
+            <linearGradient id="hGlass" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.30"/><stop offset="18%" stop-color="#e0f2fe" stop-opacity="0.10"/>
+                <stop offset="52%" stop-color="#7dd3fc" stop-opacity="0.05"/><stop offset="86%" stop-color="#bae6fd" stop-opacity="0.16"/>
+                <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0.34"/>
+            </linearGradient>
+            <linearGradient id="hMetal" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#475569"/><stop offset="35%" stop-color="#cbd5e1"/>
+                <stop offset="55%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#334155"/>
+            </linearGradient>
+            <linearGradient id="hDepth" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#020617" stop-opacity="0"/><stop offset="100%" stop-color="#020617" stop-opacity="0.42"/>
+            </linearGradient>
+            <radialGradient id="hFlameGlow">
+                <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.55"/><stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+            </radialGradient>
+        </defs>
+        <ellipse cx="250" cy="331" rx="152" ry="11" fill="#020617" opacity="0.5"/>
+        <rect x="40" y="332" width="420" height="14" rx="6" fill="#1e293b" stroke="#334155"/>
+        <g id="hSteam" opacity="0" style="transition:opacity 0.4s;">
+            <circle cx="222" cy="74" r="11" fill="#94a3b8" class="steam-anim"/>
+            <circle cx="250" cy="66" r="14" fill="#cbd5e1" class="steam-anim" style="animation-delay:0.4s"/>
+            <circle cx="278" cy="76" r="10" fill="#94a3b8" class="steam-anim" style="animation-delay:0.8s"/>
+        </g>
+        <g id="hStand">
+            <line x1="200" y1="252" x2="172" y2="332" stroke="url(#hMetal)" stroke-width="7" stroke-linecap="round"/>
+            <line x1="300" y1="252" x2="328" y2="332" stroke="url(#hMetal)" stroke-width="7" stroke-linecap="round"/>
+            <line x1="250" y1="252" x2="250" y2="332" stroke="url(#hMetal)" stroke-width="6" stroke-linecap="round"/>
+            <rect x="172" y="246" width="156" height="10" rx="5" fill="url(#hMetal)" stroke="#64748b" stroke-width="0.8"/>
+        </g>
+        <g id="hBurner" class="svg-hit" onclick="toggleBurner()" role="button" tabindex="0" aria-label="İspirto ocağı">
+            <title>İspirto ocağını aç / kapat</title>
+            <ellipse cx="250" cy="330" rx="46" ry="8" fill="#020617" opacity="0.55"/>
+            <path d="M214 292 L286 292 L292 324 Q292 330 284 330 L216 330 Q208 330 208 324 Z" fill="#1e293b" stroke="#64748b" stroke-width="1.6"/>
+            <path d="M212 306 L288 306 L291 324 Q291 328 284 328 L216 328 Q209 328 209 324 Z" fill="#38bdf8" opacity="0.4"/>
+            <rect x="240" y="284" width="20" height="10" rx="3" fill="#94a3b8"/>
+            <rect x="243" y="277" width="14" height="8" rx="2" fill="#cbd5e1"/>
+            <rect x="248" y="270" width="4" height="8" rx="2" fill="#475569"/>
+        </g>
+        <g id="hFlame" opacity="0" style="transition:opacity 0.25s;">
+            <ellipse cx="250" cy="266" rx="28" ry="18" fill="url(#hFlameGlow)"/>
+            <path class="flame-anim" d="M250 246 C263 258 265 266 250 272 C235 266 237 258 250 246 Z" fill="#f97316"/>
+            <path class="flame-anim" d="M250 254 C258 262 259 267 250 272 C241 267 242 262 250 254 Z" fill="#fde047"/>
+            <path d="M250 263 C253 267 254 270 250 272 C246 270 247 267 250 263 Z" fill="#38bdf8"/>
+        </g>
+        <g clip-path="url(#hBeakerClip)">
+            <rect id="hLiquid" x="183" y="178.5" width="134" height="67.5" fill="#22c55e" opacity="0.9" style="transition:all 0.35s ease;"/>
+            <rect id="hLiquidDeep" x="183" y="178.5" width="134" height="67.5" fill="url(#hDepth)" style="transition:all 0.35s ease;"/>
+            <ellipse id="hSurface" cx="250" cy="178.5" rx="67" ry="7" fill="#4ade80" style="transition:all 0.35s ease;"/>
+            <g id="hBubbles" opacity="0" style="transition:opacity 0.35s;">
+                <circle cx="212" cy="238" r="4" fill="#fff" class="bubble-anim"/>
+                <circle cx="236" cy="240" r="5" fill="#fff" class="bubble-anim" style="animation-delay:0.25s"/>
+                <circle cx="262" cy="236" r="3.5" fill="#fff" class="bubble-anim" style="animation-delay:0.5s"/>
+                <circle cx="288" cy="239" r="4.5" fill="#fff" class="bubble-anim" style="animation-delay:0.75s"/>
+            </g>
+        </g>
+        <path d="M185 96 L185 236 Q185 246 197 246 L303 246 Q315 246 315 236 L315 96" fill="url(#hGlass)" stroke="#7dd3fc" stroke-width="2" stroke-opacity="0.8"/>
+        <ellipse cx="250" cy="96" rx="65" ry="9" fill="#7dd3fc" fill-opacity="0.08" stroke="#7dd3fc" stroke-width="2" stroke-opacity="0.85"/>
+        <path d="M185 96 Q174 92 170 82 Q181 87 187 91" fill="url(#hGlass)" stroke="#7dd3fc" stroke-width="1.8" stroke-opacity="0.8"/>
+        <line x1="196" y1="112" x2="196" y2="228" stroke="#e0f2fe" stroke-width="3" stroke-opacity="0.22" stroke-linecap="round"/>
+        <line x1="203" y1="126" x2="203" y2="196" stroke="#e0f2fe" stroke-width="1.6" stroke-opacity="0.16" stroke-linecap="round"/>
+        <line x1="306" y1="118" x2="306" y2="214" stroke="#e0f2fe" stroke-width="2" stroke-opacity="0.12" stroke-linecap="round"/>
+        <g font-size="10" font-weight="600">
+            <line x1="185" y1="217.9" x2="199" y2="217.9" stroke="#e0f2fe" stroke-opacity="0.55" stroke-width="1.2"/>
+            <line x1="185" y1="189.8" x2="199" y2="189.8" stroke="#e0f2fe" stroke-opacity="0.55" stroke-width="1.2"/>
+            <line x1="185" y1="161.6" x2="199" y2="161.6" stroke="#e0f2fe" stroke-opacity="0.55" stroke-width="1.2"/>
+            <line x1="185" y1="133.5" x2="199" y2="133.5" stroke="#e0f2fe" stroke-opacity="0.55" stroke-width="1.2"/>
+            <text x="203.8" y="221.8" fill="#0b1220" fill-opacity="0.6">50</text><text x="203" y="221" fill="#f8fafc">50</text>
+            <text x="203.8" y="193.8" fill="#0b1220" fill-opacity="0.6">100</text><text x="203" y="193" fill="#f8fafc">100</text>
+            <text x="203.8" y="165.6" fill="#0b1220" fill-opacity="0.6">150</text><text x="203" y="165" fill="#f8fafc">150</text>
+            <text x="203.8" y="137.5" fill="#0b1220" fill-opacity="0.6">200</text><text x="203" y="137" fill="#f8fafc">200</text>
+        </g>
+        <g id="hThermo">
+            <rect x="344" y="58" width="16" height="176" rx="8" fill="url(#hGlass)" stroke="#94a3b8" stroke-width="1.4"/>
+            <circle cx="352" cy="238" r="10" fill="url(#hGlass)" stroke="#94a3b8" stroke-width="1.4"/>
+            <circle cx="352" cy="238" r="7" fill="#ef4444"/>
+            <rect id="hMercury" x="350" y="179" width="4" height="53" rx="2" fill="#ef4444"/>
+            <g stroke="#94a3b8" stroke-width="1" stroke-opacity="0.7">
+                <line x1="344" y1="212" x2="349" y2="212"/><line x1="344" y1="174.5" x2="349" y2="174.5"/>
+                <line x1="344" y1="137" x2="349" y2="137"/><line x1="344" y1="99.5" x2="349" y2="99.5"/>
+                <line x1="344" y1="62" x2="349" y2="62"/>
+            </g>
+            <g fill="#94a3b8" font-size="7.5" font-weight="600" text-anchor="end">
+                <text x="341" y="214.5">0</text><text x="341" y="177">25</text><text x="341" y="139.5">50</text>
+                <text x="341" y="102">75</text><text x="341" y="64.5">100</text>
+            </g>
+        </g>
+        <g id="hAnnoPh">
+            <path d="M150 176 L168 176 L192 190" fill="none" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3 3"/>
+            <circle cx="192" cy="190" r="2.6" fill="#22d3ee"/>
+            <rect x="14" y="150" width="136" height="52" rx="8" fill="#0b1220" fill-opacity="0.86" stroke="#22d3ee" stroke-opacity="0.5"/>
+            <text x="26" y="166" fill="#94a3b8" font-size="8.5" font-weight="700" letter-spacing="0.6">pH</text>
+            <text id="hPhSvg" x="26" y="186" fill="#22d3ee" font-size="17" font-weight="800">7.0</text>
+            <text id="hPhTypeSvg" x="26" y="197" fill="#cbd5e1" font-size="8.5" font-weight="600">Nötr</text>
+        </g>
+        <g id="hAnnoTemp">
+            <path d="M360 104 L366 104 L372 110" fill="none" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3 3"/>
+            <circle cx="360" cy="104" r="2.6" fill="#f87171"/>
+            <rect x="372" y="88" width="112" height="44" rx="8" fill="#0b1220" fill-opacity="0.86" stroke="#f87171" stroke-opacity="0.45"/>
+            <text x="384" y="103" fill="#94a3b8" font-size="8.5" font-weight="700" letter-spacing="0.6">SICAKLIK</text>
+            <text id="hTempSvg" x="384" y="122" fill="#f87171" font-size="15" font-weight="800">22.0 °C</text>
+        </g>
+        <g id="hAnnoVol">
+            <path d="M318 242 L338 268 L368 296" fill="none" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3 3"/>
+            <circle cx="368" cy="296" r="2.6" fill="#22d3ee"/>
+            <rect x="372" y="278" width="112" height="44" rx="8" fill="#0b1220" fill-opacity="0.86" stroke="#22d3ee" stroke-opacity="0.5"/>
+            <text x="384" y="293" fill="#94a3b8" font-size="8.5" font-weight="700" letter-spacing="0.6">HACİM</text>
+            <text id="hVolSvg" x="384" y="312" fill="#f8fafc" font-size="15" font-weight="800">120 mL</text>
+        </g>
+    </svg>`;
+}
+
+function renderControls() {
+    document.getElementById('benchControls').innerHTML = `
+        <div class="ctrl-group">
+            <span class="ctrl-label">Ocak</span>
+            <button class="ctrl-btn ctrl-tile ${heatState.burnerOn ? 'active' : ''}" type="button" aria-pressed="${heatState.burnerOn}" onclick="toggleBurner()">
+                ${icon('flame', 16, '#fbbf24')}
+                <span class="ctrl-tile-text">
+                    <span class="ctrl-tile-name">${heatState.burnerOn ? 'Ocağı Kapat' : 'Ocağı Yak'}</span>
+                    <span class="ctrl-tile-sub">İspirto ocağı</span>
+                </span>
+            </button>
+        </div>
+        <div class="ctrl-group">
+            <span class="ctrl-label">Çözelti Ekle</span>
+            <button class="ctrl-btn ctrl-tile" type="button" onclick="addReagent('water')">
+                ${icon('drop', 16, '#60a5fa')}
+                <span class="ctrl-tile-text">
+                    <span class="ctrl-tile-name">Saf Su</span>
+                    <span class="ctrl-tile-sub">Nötr · pH 7</span>
+                </span>
+            </button>
+            <button class="ctrl-btn ctrl-tile" type="button" onclick="addReagent('acid')">
+                ${icon('lemon', 16, '#fbbf24')}
+                <span class="ctrl-tile-text">
+                    <span class="ctrl-tile-name">Limon Suyu</span>
+                    <span class="ctrl-tile-sub">Asit · pH 2.5</span>
+                </span>
+            </button>
+            <button class="ctrl-btn ctrl-tile" type="button" onclick="addReagent('base')">
+                ${icon('foam', 16, '#a78bfa')}
+                <span class="ctrl-tile-text">
+                    <span class="ctrl-tile-name">Sabunlu Su</span>
+                    <span class="ctrl-tile-sub">Baz · pH 11</span>
+                </span>
+            </button>
+        </div>
+    `;
+}
+
+function toggleBurner() {
+    heatState.burnerOn = !heatState.burnerOn;
+    markInteracted();
+    addLog(heatState.burnerOn ? 'İspirto ocağı yakıldı. Sıcaklık yükseliyor.' : 'İspirto ocağı kapatıldı.', 'info');
+    renderControls();
+    updateUI();
+}
+
+function addReagent(type) {
+    markInteracted();
+    const addV = 25;
+    if (heatState.vol >= 240) { addLog('Beher doldu (240 mL)!', 'warn'); return; }
+    const map = {
+        water: { ph: 7.0, name: 'Saf Su (pH 7)' },
+        acid:  { ph: 2.5, name: 'Limon Suyu / Asit (pH 2.5)' },
+        base:  { ph: 11.0, name: 'Sabunlu Su / Baz (pH 11)' }
+    };
+    const r = map[type];
+    heatState.ph = ((heatState.ph * heatState.vol) + (r.ph * addV)) / (heatState.vol + addV);
+    heatState.temp = ((heatState.temp * heatState.vol) + (22 * addV)) / (heatState.vol + addV);
+    heatState.vol = Math.min(240, heatState.vol + addV);
+    addLog(`${r.name} eklendi. Yeni pH: ${heatState.ph.toFixed(1)}`, 'ok');
+    updateUI();
+}
+
+function getPhVisual(ph) {
+    if (ph < 4.0) return { fill: '#ef4444', surf: '#f87171', label: 'Kuvvetli Asit' };
+    if (ph < 6.2) return { fill: '#f97316', surf: '#fb923c', label: 'Asidik' };
+    if (ph <= 7.8) return { fill: '#22c55e', surf: '#4ade80', label: 'Nötr' };
+    if (ph < 10.0) return { fill: '#3b82f6', surf: '#60a5fa', label: 'Bazik' };
+    return { fill: '#8b5cf6', surf: '#a78bfa', label: 'Kuvvetli Baz' };
+}
+
+function updateUI() {
+    const liq = document.getElementById('hLiquid');
+    if (!liq) return;
+
+    const phV = getPhVisual(heatState.ph);
+    const hPx = (heatState.vol / 240) * 135;
+    const yPos = 246 - hPx;
+
+    liq.setAttribute('y', yPos);
+    liq.setAttribute('height', hPx);
+    liq.setAttribute('fill', phV.fill);
+    const deep = document.getElementById('hLiquidDeep');
+    if (deep) { deep.setAttribute('y', yPos); deep.setAttribute('height', hPx); }
+    document.getElementById('hSurface').setAttribute('cy', yPos);
+    document.getElementById('hSurface').setAttribute('fill', phV.surf);
+    document.getElementById('hFlame').setAttribute('opacity', heatState.burnerOn ? '1' : '0');
+    document.getElementById('hBubbles').setAttribute('opacity', heatState.temp >= 96 ? '0.95' : '0');
+    document.getElementById('hSteam').setAttribute('opacity', heatState.temp >= 85 ? '0.85' : '0');
+
+    const mH = 20 + (heatState.temp / 100) * 150;
+    document.getElementById('hMercury').setAttribute('y', 232 - mH);
+    document.getElementById('hMercury').setAttribute('height', mH);
+    document.getElementById('hTempSvg').textContent = `${heatState.temp.toFixed(1)} °C`;
+    document.getElementById('hPhSvg').textContent = heatState.ph.toFixed(1);
+    document.getElementById('hPhSvg').setAttribute('fill', phV.fill);
+    document.getElementById('hPhTypeSvg').textContent = phV.label;
+    document.getElementById('hVolSvg').textContent = `${Math.round(heatState.vol)} mL`;
+
+    const stateStr = heatState.temp >= 99.5 ? 'Kaynıyor (Gaz)' : (heatState.burnerOn ? 'Sıvı (Isınıyor)' : 'Sıvı');
+    document.getElementById('sensorGrid').innerHTML = `
+        <div class="sensor-card"><div class="sensor-name">Sıcaklık</div><div class="sensor-val amber">${heatState.temp.toFixed(1)} °C</div></div>
+        <div class="sensor-card"><div class="sensor-name">pH (${phV.label})</div><div class="sensor-val cyan">${heatState.ph.toFixed(1)}</div></div>
+        <div class="sensor-card"><div class="sensor-name">Sıvı Hacmi</div><div class="sensor-val">${Math.round(heatState.vol)} mL</div></div>
+        <div class="sensor-card"><div class="sensor-name">Madde Hali</div><div class="sensor-val emerald" style="font-size:13px; margin-top:5px;">${stateStr}</div></div>
+    `;
+    drawChart();
+}
+
+function drawChart() {
+    const canvas = document.getElementById('telemetryCanvas');
+    if (!canvas) return;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = Math.max(120, rect.width - 16);
+    canvas.height = Math.max(80, rect.height - 16);
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.strokeStyle = 'rgba(148,163,184,0.2)';
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '10px sans-serif';
+    [0, 50, 100].forEach(deg => {
+        const y = h - 14 - (deg / 110) * (h - 24);
+        ctx.beginPath(); ctx.moveTo(26, y); ctx.lineTo(w - 6, y); ctx.stroke();
+        ctx.fillText(deg + '°', 2, y + 3);
+    });
+    ctx.beginPath();
+    ctx.strokeStyle = '#22d3ee';
+    ctx.lineWidth = 2.2;
+    heatState.history.forEach((t, i) => {
+        const x = 28 + (i / Math.max(1, heatState.history.length - 1)) * (w - 36);
+        const y = h - 14 - (t / 110) * (h - 24);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+}
+
+function resetExperiment() {
+    heatState.temp = 22.0; heatState.ph = 7.0; heatState.vol = 120;
+    heatState.burnerOn = false; heatState.history = [22, 22, 22, 22, 22]; heatState.boiledLogged = false;
+    renderControls();
+    updateUI();
+    addLog('Isı & Asit-Baz deneyi sıfırlandı.', 'warn');
+}
+
+window.addEventListener('resize', drawChart);
+document.addEventListener('DOMContentLoaded', () => {
+    initCommonLayout('heat');
+    document.getElementById('benchSvgWrap').innerHTML = getHeatSVG();
+    renderControls();
+    updateUI();
+    addLog('Isı, Hal Değişimi & Asit-Baz tezgahı hazır.', 'ok');
+
+    setInterval(() => {
+        if (heatState.burnerOn) {
+            heatState.temp = Math.min(100, heatState.temp + 1.15);
+            if (heatState.temp >= 99.8 && !heatState.boiledLogged) {
+                heatState.boiledLogged = true;
+                addLog('100°C: Kaynama ve hal değişimi (buharlaşma) başladı!', 'warn');
+            }
+        } else if (heatState.temp > 22) {
+            heatState.temp = Math.max(22, heatState.temp - 0.35);
+            if (heatState.temp < 95) heatState.boiledLogged = false;
+        }
+        heatState.history.push(heatState.temp);
+        if (heatState.history.length > 35) heatState.history.shift();
+        updateUI();
+    }, 300);
+});
+
+    </script>
+</body>
+</html>

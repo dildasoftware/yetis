@@ -1,8 +1,8 @@
 import pytest
-from fastapi.testclient import TestClient
 
 from app import seed
 from app.config import get_settings
+from tests.school_client import teacher_client
 
 
 @pytest.fixture(autouse=True)
@@ -32,5 +32,5 @@ def isolated_settings(monkeypatch, tmp_path):
 def client():
     from app.main import create_app
 
-    with TestClient(create_app()) as test_client:
+    with teacher_client(create_app()) as test_client:
         yield test_client
