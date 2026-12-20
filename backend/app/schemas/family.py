@@ -4,7 +4,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.common import Subject
 
-FamilyAttendanceState = Literal["not_started", "in_progress", "done", "stuck", "preparing"]
+FamilyAttendanceState = Literal[
+    "not_started", "in_progress", "done", "stuck", "preparing", "guidance"
+]
 FamilyMessageRole = Literal["parent", "teacher"]
 
 
@@ -31,10 +33,10 @@ class FamilyAttendanceEntry(BaseModel):
 
 class SubjectCurriculumProgress(BaseModel):
     subject: Subject
-    current_outcome_id: str
-    current_theme: str
-    current_topic: str
-    current_outcome_text: str
+    current_outcome_id: str | None
+    current_theme: str | None
+    current_topic: str | None
+    current_outcome_text: str | None
     latest_note: str | None = None
     latest_lesson_date: str | None = None
     completed_outcomes: int

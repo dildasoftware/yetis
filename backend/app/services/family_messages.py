@@ -5,6 +5,7 @@ from app import seed
 from app.db import get_conn
 from app.errors import AppError, NotFoundError, ValidationFailedError
 from app.schemas.family import FamilyMessageItem, FamilyMessageRole
+from app.services.progress import student_packages
 
 MAX_MESSAGES_PER_MIN = 10
 MIN_MESSAGE_LEN = 2
@@ -61,7 +62,11 @@ def send_family_message(
 
     clean_pkg = package_id.strip() if package_id and package_id.strip() else None
 
+    if clean_pkg and not any(card.package_id == clean_pkg for card in student_packages(student_id)):
+        raise ValidationFailedError("Paket bu öğrenciye atanmamış.")
+
     with closing(get_conn()) as conn, conn:
+        conn.execute("BEGIN IMMEDIATE")
         _ensure_table(conn)
         recent = conn.execute(
             "SELECT COUNT(*) FROM family_messages "

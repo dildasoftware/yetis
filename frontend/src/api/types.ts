@@ -335,7 +335,7 @@ export interface ReturnPlanItem {
   is_estimated: boolean;
 }
 
-export type FamilyAttendanceState = ProgressState | 'preparing';
+export type FamilyAttendanceState = ProgressState | 'preparing' | 'guidance';
 export type FamilyMessageRole = 'parent' | 'teacher';
 
 export interface FamilyAttendanceStats {
@@ -361,10 +361,10 @@ export interface FamilyAttendanceEntry {
 
 export interface SubjectCurriculumProgress {
   subject: Subject;
-  current_outcome_id: string;
-  current_theme: string;
-  current_topic: string;
-  current_outcome_text: string;
+  current_outcome_id: string | null;
+  current_theme: string | null;
+  current_topic: string | null;
+  current_outcome_text: string | null;
   latest_note: string | null;
   latest_lesson_date: string | null;
   completed_outcomes: number;

@@ -3,9 +3,21 @@ import secrets
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
+from app.db import get_conn, init_db
 from app.main import create_app
+from app.services.family_overview import build_family_overview
 from app.services.school_auth import enroll, provision_member
 from tests.test_progress import PKG_ID, save_contract_package
+
+
+def test_family_sees_guidance_without_an_unassigned_package():
+    init_db()
+    save_contract_package()
+    overview = build_family_overview("S6A-04")
+    entry = next(e for e in overview.attendance if e.date == "2026-12-14" and e.period == 2)
+    assert entry.state == "guidance"
+    assert entry.package_id is None
+    assert all(s.latest_note is None for s in overview.curriculum)
 
 
 def test_family_overview_counts_and_curriculum():
@@ -14,6 +26,13 @@ def test_family_overview_counts_and_curriculum():
     pin = secrets.token_urlsafe()
     with TestClient(create_app(), base_url="https://school.test") as client:
         save_contract_package()
+        with get_conn() as conn:
+            conn.execute(
+                "INSERT INTO notes (slot_id,date,text) VALUES (?,?,?) "
+                "ON CONFLICT(slot_id,date) DO UPDATE SET text=excluded.text",
+                ("MON-2-6A", "2026-12-14", "Teacher-only draft"),
+            )
+            conn.commit()
         provision_member("parent", sid, SecretStr(pin))
         assert client.post(
             f"{base}/auth/login", json={"role": "parent", "student_id": sid, "pin": pin}
@@ -31,14 +50,16 @@ def test_family_overview_counts_and_curriculum():
         assert data["attendance"][0]["caught_up_at"] is None
 
         curriculum = {item["subject"]: item for item in data["curriculum"]}
+        assert "Teacher-only draft" not in before.text
+        assert curriculum["MATH"]["latest_note"]
         assert curriculum["MATH"]["current_outcome_id"] == "MAT.6.1.2"
-        assert curriculum["MATH"]["completed_outcomes"] == 2
+        assert curriculum["MATH"]["completed_outcomes"] == 1
         assert curriculum["MATH"]["total_outcomes"] == 4
-        assert curriculum["MATH"]["progress_percent"] == 50
-        assert curriculum["SCI"]["current_outcome_id"] == "FB.6.6.1"
-        assert curriculum["SCI"]["completed_outcomes"] == 7
+        assert curriculum["MATH"]["progress_percent"] == 25
+        assert curriculum["SCI"]["current_outcome_id"] is None
+        assert curriculum["SCI"]["completed_outcomes"] == 0
         assert curriculum["SCI"]["total_outcomes"] == 9
-        assert curriculum["SCI"]["progress_percent"] == 78
+        assert curriculum["SCI"]["progress_percent"] == 0
 
         client.post(f"{base}/auth/logout").raise_for_status()
 
@@ -90,6 +111,12 @@ def test_family_messages_parent_and_teacher_flow():
         ).is_success
         bad = client.post(f"{base}/students/{sid}/family-messages", json={"body": "a"})
         assert bad.status_code == 422
+
+        unassigned = client.post(
+            f"{base}/students/{sid}/family-messages",
+            json={"body": "Paket sorusu", "package_id": "unassigned"},
+        )
+        assert unassigned.status_code == 422
 
         sent = client.post(
             f"{base}/students/{sid}/family-messages",

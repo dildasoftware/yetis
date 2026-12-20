@@ -69,8 +69,10 @@ function CurriculumCard({ item }: { item: SubjectCurriculumProgress }) {
 
       <div className={styles.topicBlock}>
         <p className={styles.label}>{ov.currentTopicLabel}</p>
-        <p className={styles.currentTopic}>{item.current_topic}</p>
-        <p className={styles.outcomeText}>{item.current_outcome_text}</p>
+        <p className={styles.currentTopic}>{item.current_topic ?? ov.noConfirmedTopic}</p>
+        {item.current_outcome_text && (
+          <p className={styles.outcomeText}>{item.current_outcome_text}</p>
+        )}
       </div>
 
       {item.latest_note && (
@@ -118,13 +120,17 @@ export function FamilyOverviewPanel({ studentId }: { studentId: string }) {
         </article>
         <article className={styles.statCard} data-tone="rate">
           <span className={styles.statLabel}>{ov.completionRate}</span>
-          <strong className={styles.statValue}>%{stats.completion_percent}</strong>
-          <progress
-            className={styles.statProgress}
-            aria-label={ov.completionRate}
-            value={stats.completion_percent}
-            max={100}
-          />
+          <strong className={styles.statValue}>
+            {stats.missed_lessons ? `%${stats.completion_percent}` : '—'}
+          </strong>
+          {stats.missed_lessons > 0 && (
+            <progress
+              className={styles.statProgress}
+              aria-label={ov.completionRate}
+              value={stats.completion_percent}
+              max={100}
+            />
+          )}
         </article>
       </section>
       <p className={styles.noReasonNote}>{ov.noReasonNote}</p>

@@ -2,7 +2,6 @@ from contextlib import closing
 from datetime import date
 
 from app import seed
-from app.config import get_settings
 from app.db import get_conn
 from app.errors import NotFoundError
 from app.schemas.common import Subject
@@ -15,10 +14,12 @@ from app.schemas.family import (
     SubjectCurriculumProgress,
 )
 from app.schemas.package import Package
+from app.schemas.progress import StudentPackageCard
 from app.schemas.school import LessonSlot, WeeklyPlan
-from app.services import packages, progress
+from app.services import progress
 from app.services.attendance import AttendanceSource
 from app.services.catalog import package_topic
+from app.services.guidance import is_over_threshold
 
 _CURRICULUM_SUBJECTS: tuple[Subject, ...] = ("MATH", "SCI")
 
@@ -36,48 +37,33 @@ def _weekly_topic(plans: list[WeeklyPlan], iso_date: str, subject: Subject) -> s
     return ""
 
 
-def _find_package_for_slot(
-    student_id: str,
-    slot_id: str,
-    on_date: str,
-    return_packages: list[Package],
-) -> Package | None:
-    pkg = packages.approved_for(slot_id, on_date)
-    if pkg is not None:
-        return pkg
-    if not get_settings().FEATURE_RETURN_PLAN:
-        return None
-    suffix = f"-{student_id}"
-    prefix = f"RP-{on_date}-{slot_id}-"
-    for candidate in return_packages:
-        if candidate.id.startswith(prefix) and candidate.id.endswith(suffix):
-            return candidate
-    return None
-
-
 def _build_entry(
     student_id: str,
     on_date: str,
     slot: LessonSlot,
     plans: list[WeeklyPlan],
-    return_packages: list[Package],
+    card: StudentPackageCard | None,
+    source: AttendanceSource,
 ) -> FamilyAttendanceEntry:
-    pkg = _find_package_for_slot(student_id, slot.slot_id, on_date, return_packages)
-    prog = progress.load_progress(student_id, pkg.id) if pkg else None
-    state: FamilyAttendanceState = prog.state if prog else ("not_started" if pkg else "preparing")
+    state: FamilyAttendanceState = "preparing"
+    if card:
+        state = card.state
+    elif is_over_threshold(student_id, date.fromisoformat(on_date), source=source):
+        state = "guidance"
+    prog = progress.load_progress(student_id, card.package_id) if card and state == "done" else None
     caught_up_at = (
         prog.updated_at.date().isoformat()
         if prog and prog.state == "done" and prog.updated_at
         else None
     )
-    topic = package_topic(pkg) if pkg else _weekly_topic(plans, on_date, slot.subject)
+    topic = card.topic if card else _weekly_topic(plans, on_date, slot.subject)
     return FamilyAttendanceEntry(
         date=on_date,
         slot_id=slot.slot_id,
         period=slot.period,
         subject=slot.subject,
         topic=topic,
-        package_id=pkg.id if pkg else None,
+        package_id=card.package_id if card else None,
         state=state,
         caught_up_at=caught_up_at,
     )
@@ -108,71 +94,44 @@ def _compute_stats(entries: list[FamilyAttendanceEntry]) -> FamilyAttendanceStat
     )
 
 
-def _load_non_rejected_packages() -> list[Package]:
+def _approved_packages() -> list[Package]:
     with closing(get_conn()) as conn:
-        rows = conn.execute("SELECT body FROM packages WHERE status != 'rejected'").fetchall()
+        rows = conn.execute("SELECT body FROM packages WHERE status = 'approved'").fetchall()
     return [Package.model_validate_json(str(row["body"])) for row in rows if row["body"]]
-
-
-def _latest_notes_by_subject(
-    slots_by_id: dict[str, LessonSlot],
-) -> dict[Subject, tuple[str, str]]:
-    with closing(get_conn()) as conn:
-        rows = conn.execute(
-            "SELECT slot_id, date, text FROM notes ORDER BY date DESC, slot_id DESC"
-        ).fetchall()
-    latest: dict[Subject, tuple[str, str]] = {}
-    for row in rows:
-        slot = slots_by_id.get(str(row["slot_id"]))
-        if slot and slot.subject not in latest:
-            latest[slot.subject] = (str(row["text"]), str(row["date"]))
-    return latest
 
 
 def _subject_progress(
     subject: Subject,
     outcomes: list[Outcome],
-    plans: list[WeeklyPlan],
-    all_packages: list[Package],
-    latest_notes: dict[Subject, tuple[str, str]],
+    records: list[Package],
+    assigned: set[str],
+    slots: dict[str, LessonSlot],
 ) -> SubjectCurriculumProgress:
-    covered_ids: set[str] = set()
-    for plan in plans:
-        if plan.subject == subject:
-            covered_ids.update(plan.outcome_ids)
-    for pkg in all_packages:
-        if pkg.subject == subject and pkg.match.outcome_id:
-            covered_ids.add(pkg.match.outcome_id)
-
-    idx = 0
-    for i, outcome in enumerate(outcomes):
-        if outcome.id in covered_ids:
-            idx = i
-
-    current = outcomes[idx]
-    matching_plan = next(
-        (
-            plan
-            for plan in reversed(plans)
-            if plan.subject == subject and current.id in plan.outcome_ids
-        ),
-        None,
-    )
-    next_outcome = outcomes[idx + 1] if idx + 1 < len(outcomes) else None
-    note_pair = latest_notes.get(subject)
-    total = len(outcomes)
-    completed = idx + 1
+    catalog = {outcome.id: outcome for outcome in sorted(outcomes, key=lambda item: item.order)}
+    confirmed = [
+        pkg
+        for pkg in records
+        if pkg.subject == subject
+        and pkg.slot_id in slots
+        and pkg.id.startswith("PKG-")
+        and not pkg.match.is_estimated
+        and pkg.match.outcome_id in catalog
+    ]
+    covered = {pkg.match.outcome_id for pkg in confirmed}
+    latest = max(confirmed, key=lambda pkg: (pkg.date, slots[pkg.slot_id].period), default=None)
+    current = catalog.get(latest.match.outcome_id) if latest else None
+    next_outcome = next((o for o in catalog.values() if o.id not in covered), None)
     return SubjectCurriculumProgress(
         subject=subject,
-        current_outcome_id=current.id,
-        current_theme=current.theme,
-        current_topic=matching_plan.topic if matching_plan else current.theme,
-        current_outcome_text=current.text,
-        latest_note=note_pair[0] if note_pair else None,
-        latest_lesson_date=note_pair[1] if note_pair else None,
-        completed_outcomes=completed,
-        total_outcomes=total,
-        progress_percent=round(completed * 100 / total),
+        current_outcome_id=current.id if current else None,
+        current_theme=current.theme if current else None,
+        current_topic=package_topic(latest) if latest else None,
+        current_outcome_text=current.text if current else None,
+        latest_note=latest.summary if latest and latest.id in assigned else None,
+        latest_lesson_date=latest.date if latest else None,
+        completed_outcomes=len(covered),
+        total_outcomes=len(catalog),
+        progress_percent=round(len(covered) * 100 / len(catalog)),
         next_outcome_id=next_outcome.id if next_outcome else None,
         next_outcome_text=next_outcome.text if next_outcome else None,
     )
@@ -195,25 +154,32 @@ def build_family_overview(
     slots_by_id = {slot.slot_id: slot for slot in timetable}
     plans = seed.load_weekly_plan()
     active_source = source or AttendanceSource()
-    all_packages = _load_non_rejected_packages()
-    return_packages = [
-        pkg for pkg in all_packages if pkg.status == "approved" and pkg.id.startswith("RP-")
-    ]
+    all_packages = _approved_packages()
+    cards = progress.student_packages(student_id, source=active_source)
+    cards_by_lesson: dict[tuple[str, str], StudentPackageCard] = {}
+    for card in cards:
+        key = (card.date, card.slot_id)
+        if key not in cards_by_lesson or card.package_id.startswith("PKG-"):
+            cards_by_lesson[key] = card
 
     entries: list[FamilyAttendanceEntry] = []
     for d_iso, slot_id in active_source.missed_lessons(student_id, "0000-01-01", "9999-12-31"):
         slot = slots_by_id.get(slot_id)
         if slot is None:
             continue
-        entries.append(_build_entry(student_id, d_iso, slot, plans, return_packages))
+        card = cards_by_lesson.get((d_iso, slot_id))
+        entries.append(_build_entry(student_id, d_iso, slot, plans, card, active_source))
     entries.sort(key=lambda e: (e.date, e.period), reverse=True)
 
     outcomes_by_subject: dict[Subject, list[Outcome]] = {}
     for outcome in seed.load_outcomes():
-        outcomes_by_subject.setdefault(outcome.subject, []).append(outcome)
-    latest_notes = _latest_notes_by_subject(slots_by_id)
+        if outcome.grade == school_class.grade:
+            outcomes_by_subject.setdefault(outcome.subject, []).append(outcome)
+    assigned = {card.package_id for card in cards}
     curriculum = [
-        _subject_progress(subject, outcomes_by_subject[subject], plans, all_packages, latest_notes)
+        _subject_progress(
+            subject, outcomes_by_subject[subject], all_packages, assigned, slots_by_id
+        )
         for subject in _CURRICULUM_SUBJECTS
         if outcomes_by_subject.get(subject)
     ]
