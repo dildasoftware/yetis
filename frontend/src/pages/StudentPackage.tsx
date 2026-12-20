@@ -110,12 +110,10 @@ function PracticeStep(props: {
   return (
     <section className={styles.practice}>
       <StepHeading>{s.tryTitle}</StepHeading>
-      {features?.tts && (
-        <ReadAloudButton key={question.id} text={question.text} className={styles.secondary} />
-      )}
       <QuestionCard
         key={question.id}
         question={question}
+        listen={features?.tts}
         number={position + 1}
         initialHint={card?.question_states?.[question.id] === 'in_progress' ? question.hint : null}
         last={index + 1 === positions.length}

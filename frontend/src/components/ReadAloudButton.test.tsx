@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ReadAloudButton } from './ReadAloudButton';
@@ -17,6 +17,16 @@ function speech(languages: string[]) {
   return synth;
 }
 afterEach(() => vi.unstubAllGlobals());
+it('uses the selected speed and volume for the utterance', async () => {
+  const synth = speech(['tr-TR']);
+  const user = userEvent.setup();
+  render(<ReadAloudButton text={sentence} />);
+  await user.click(screen.getByText('Dinleme ayarları'));
+  await user.selectOptions(screen.getByRole('combobox'), '0.75');
+  fireEvent.change(screen.getByRole('slider'), { target: { value: '0.4' } });
+  await user.click(screen.getByRole('button', { name: 'Dinle' }));
+  expect(synth.speak.mock.calls[0][0]).toMatchObject({ text: sentence, rate: 0.75, volume: 0.4 });
+});
 it('stays hidden without Turkish and reacts to late voices', () => {
   const synth = speech(['en-US']);
   render(<ReadAloudButton text={sentence} />);
