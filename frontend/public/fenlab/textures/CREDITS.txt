@@ -1,0 +1,9 @@
+Solar System Scope (INOVE) — https://www.solarsystemscope.com/textures/
+Licensed under Creative Commons Attribution 4.0 International:
+https://creativecommons.org/licenses/by/4.0/
+
+Mercury, Venus Atmosphere, Saturn, Uranus, Neptune, Sun and Moon:
+the original 2k maps from the above collection were resized to 512 x 256
+and re-encoded as JPEG for this activity. The renderer projects them onto
+spheres. Earth, Mars, Jupiter and the Milky Way use the local maps credited
+in ../../journey/CREDITS.txt from the same collection.
