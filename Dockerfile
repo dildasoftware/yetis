@@ -14,6 +14,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/app/ app/
 COPY backend/data/ data/
 COPY backend/eval/ eval/
+COPY docs/contracts/package_pass_v2.json /srv/docs/contracts/package_pass_v2.json
 COPY --from=ui /build/frontend/dist /srv/frontend/dist
 RUN useradd --system --create-home yetis && chown yetis /srv/backend
 USER yetis
