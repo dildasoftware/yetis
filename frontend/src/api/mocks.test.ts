@@ -18,10 +18,15 @@ beforeEach(() => {
 });
 
 describe('mock server', () => {
-  it('walks the demo package from REVIEW to PASS v2 to approved', async () => {
+  it('blocks the invalid fixture until its answer key is corrected', async () => {
     const generated = await mockRequest<Package>('POST', '/packages/generate', {});
-    expect(generated.quality?.verdict).toBe('REVIEW');
-    const fixed = await mockRequest<Package>('PUT', `/packages/${PKG}`, generated);
+    expect(generated.quality?.verdict).toBe('REJECT');
+    await expect(
+      mockRequest('POST', `/packages/${PKG}/approve`, { acknowledged_warnings: true }),
+    ).rejects.toMatchObject({ status: 409 });
+    const edited = structuredClone(generated);
+    edited.questions[0].answer_index = 1;
+    const fixed = await mockRequest<Package>('PUT', `/packages/${PKG}`, edited);
     expect(fixed).toMatchObject({ version: 2, quality: { verdict: 'PASS' } });
     await mockRequest('POST', `/packages/${PKG}/approve`, { acknowledged_warnings: false });
     const current = await mockRequest<Package>('GET', `/packages/${PKG}`);
@@ -56,7 +61,7 @@ describe('mock server', () => {
     expect(before.slots[0].package).toBeNull();
     const pkg = await mockRequest<Package>('POST', '/packages/generate', {});
     const after = await mockRequest<MissedResponse>('GET', '/missed?class_id=6A&date=2026-12-14');
-    expect(after.slots[0].package).toEqual({ id: pkg.id, status: pkg.status, verdict: 'REVIEW' });
+    expect(after.slots[0].package).toEqual({ id: pkg.id, status: pkg.status, verdict: 'REJECT' });
   });
 
   it('uses the weekly plan after a saved note is cleared', async () => {

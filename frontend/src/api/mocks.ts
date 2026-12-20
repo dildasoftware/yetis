@@ -84,6 +84,39 @@ async function rejectPackage(): Promise<Package> {
   return currentPackage;
 }
 
+async function approvePackage(body: unknown): Promise<Package> {
+  const pkg = await packageState();
+  const verdict = pkg.quality?.verdict;
+  if (
+    verdict !== 'PASS' &&
+    !(
+      verdict === 'REVIEW' &&
+      (body as { acknowledged_warnings?: boolean })?.acknowledged_warnings === true
+    )
+  ) {
+    throw new ApiError('CONFLICT', 'Paket onaylanamadı.', 409);
+  }
+  currentPackage = { ...pkg, status: 'approved' };
+  return currentPackage;
+}
+
+async function editFixture(body: unknown): Promise<Package> {
+  const draft = body as Package;
+  const checked = await load<Package>('passV2');
+  const matchesFixture =
+    draft?.questions?.length === checked.questions.length &&
+    checked.questions.every((q, i) => {
+      const edit = draft.questions[i];
+      return (
+        q.text === edit.text &&
+        q.answer_index === edit.answer_index &&
+        JSON.stringify(q.choices) === JSON.stringify(edit.choices)
+      );
+    });
+  if (!matchesFixture) throw new ApiError('CONFLICT', 'Örnek paketin soruları doğrulanamadı.', 409);
+  return setPackage('passV2');
+}
+
 async function answer(req: ProgressRequest): Promise<ProgressResponse> {
   const pkg = await load<Package>('approved');
   if (req.package_id !== pkg.id) throw new ApiError('NOT_FOUND', 'Package not found', 404);
@@ -206,8 +239,8 @@ const routes: Route[] = [
     },
   ],
   ['POST', /^\/packages\/generate/, generate],
-  ['PUT', /^\/packages\/[^/?]+$/, () => setPackage('passV2')],
-  ['POST', /^\/packages\/[^/]+\/approve$/, () => setPackage('approved')],
+  ['PUT', /^\/packages\/[^/?]+$/, editFixture],
+  ['POST', /^\/packages\/[^/]+\/approve$/, approvePackage],
   ['POST', /^\/packages\/[^/]+\/reject$/, () => rejectPackage()],
   ['GET', /^\/packages\/[^/]+\/parent-message\?/, () => load('parentMessage')],
   ['GET', /^\/packages\/[^/?]+$/, () => viewPackage()],

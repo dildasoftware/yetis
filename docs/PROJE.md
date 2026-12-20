@@ -507,7 +507,7 @@ Her bulgu `evidence` alanında paketteki ifadeyi aynen taşır; arayüz bu ifade
 
 ### 10.4 Karar kuralı
 
-1. OUTCOME FAIL → **Reddedildi** (konu yanlış; yeniden üret ya da öğretmen yazsın). Reddedilmiş paket onaylanamaz.
+1. OUTCOME FAIL ya da ANSWER FAIL → **Reddedildi**. Yanlış anahtar veya tek bir doğru seçeneğin bulunmaması onayı engeller. Öğretmen içeriği düzenleyip kaydettiğinde beş kontrol yeniden çalışır.
 2. Başka herhangi bir FAIL ya da UNKNOWN → **İncele** (öğretmen düzeltir ya da "uyarıları gördüm" diyerek onaylar).
 3. Beşi de PASS → **Uygun** (tek tıkla onay).
 4. Yapay zekâ çalışmadan, yalnız kurallarla denetlenen paket hiçbir zaman Uygun olmaz.

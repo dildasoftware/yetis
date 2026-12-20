@@ -1,7 +1,7 @@
 from datetime import datetime
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from app.schemas.common import (
     CheckId,
@@ -58,6 +58,26 @@ class QualityReport(BaseModel):
     mode: QualityMode
     checks: list[CheckResult]
     checked_at: datetime
+
+    @model_validator(mode="after")
+    def enforce_answer_verdict(self) -> Self:
+        # Older reports recorded non-unique solutions and provider outages as UNKNOWN.
+        # Only the two historical solver findings establish a defective question.
+        for check in self.checks:
+            if check.id != "ANSWER":
+                continue
+            if check.status == "UNKNOWN" and any(
+                f.message.partition(" ")[2]
+                in (
+                    "için kuralla tek bir doğru seçenek bulunamadı.",
+                    "için tek bir doğru cevap belirlenemedi.",
+                )
+                for f in check.findings
+            ):
+                check.status = "FAIL"
+            if check.status == "FAIL":
+                self.verdict = "REJECT"
+        return self
 
 
 class PackageDraft(BaseModel):

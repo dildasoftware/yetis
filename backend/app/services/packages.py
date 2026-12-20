@@ -272,6 +272,12 @@ def approve(package_id: str, acknowledged_warnings: bool = False) -> Package:
     if pkg.quality is None:
         raise ConflictError("Kalite raporu olmayan paket onaylanamaz.", {"id": package_id})
     if pkg.quality.verdict == "REJECT":
+        if any(c.id == "ANSWER" and c.status == "FAIL" for c in pkg.quality.checks):
+            raise ConflictError(
+                "Her sorunun tek bir doğru seçeneği olmalı ve cevap anahtarı onu göstermeli. "
+                "Paketi düzeltip yeniden denetleyin.",
+                {"id": package_id},
+            )
         raise ConflictError(
             "Reddedilen paket onaylanamaz; önce düzeltin veya yeniden üretin.",
             {"id": package_id},

@@ -13,7 +13,7 @@ from app.schemas.api import (
     PackageRef,
 )
 from app.schemas.common import Day
-from app.schemas.package import LessonNote
+from app.schemas.package import LessonNote, QualityReport
 from app.schemas.school import Attendance, LessonSlot, Student
 
 _WEEKDAY_TO_DAY: dict[int, Day] = {0: "MON", 1: "TUE", 2: "WED", 3: "THU", 4: "FRI"}
@@ -144,7 +144,7 @@ def _load_package_ref_for_slot(slot_id: str, on_date: str) -> PackageRef | None:
             body_data = json.loads(str(row["body"]))
             quality = body_data.get("quality") if isinstance(body_data, dict) else None
             if isinstance(quality, dict):
-                verdict = quality.get("verdict")
+                verdict = QualityReport.model_validate(quality).verdict
         except ValueError:
             verdict = None
 

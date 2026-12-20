@@ -92,12 +92,12 @@ def test_decide_all_four_rules():
     assert decide(outcome_fail, "RULES") == "REJECT"
 
 
-async def test_demo_package_review_v1_returns_review_with_answer_and_visual_fail():
+async def test_demo_package_review_v1_rejects_answer_failure():
     draft = _load_contract_draft("package_review_v1.json")
     provider = _GateFakeProvider(delay_s=0.02)
 
     report = await run_gate(draft, _math_outcome(), "MATH", provider=provider)
-    assert report.verdict == "REVIEW"
+    assert report.verdict == "REJECT"
     assert report.mode == "LIVE"
 
     by_id = {c.id: c for c in report.checks}

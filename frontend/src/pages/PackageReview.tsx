@@ -12,7 +12,14 @@ import {
 import type { Package, Question } from '../api/types';
 import { CheckList } from '../components/CheckList';
 import { HighlightedText } from '../components/HighlightedText';
-import { IconAlert, IconCheck, IconHomework, IconLab, IconSearch, IconVideo } from '../components/Icons';
+import {
+  IconAlert,
+  IconCheck,
+  IconHomework,
+  IconLab,
+  IconSearch,
+  IconVideo,
+} from '../components/Icons';
 import { QuestionEditor } from '../components/QuestionEditor';
 import { SmsApproval } from '../components/SmsApproval';
 import { ErrorState, LoadingState } from '../components/StateViews';
@@ -174,8 +181,9 @@ interface ViewProps {
 function QuestionCardView({ pkg, findings, anchors, index }: ViewProps & { index: number }) {
   const question = pkg.questions[index];
   const answerBad = findings.some(
-    (f) => f.check === 'ANSWER' && question.choices.some((c) => f.evidence.includes(c)),
+    (f) => f.check === 'ANSWER' && question.choices.includes(f.evidence),
   );
+  const keyUnconfirmed = findings.some((f) => f.check === 'ANSWER' && f.evidence === question.text);
   const hasAnyFinding = findings.some(
     (f) =>
       f.evidence.includes(question.text) || question.choices.some((c) => f.evidence.includes(c)),
@@ -207,7 +215,9 @@ function QuestionCardView({ pkg, findings, anchors, index }: ViewProps & { index
               </span>
               <span className={styles.choiceText}>{text(`q${index}c${c}`, choice)}</span>
               {isKey ? (
-                <span className={styles.keyTag}>{answerBad ? r.keyWrong : `✓ ${r.answerKey}`}</span>
+                <span className={styles.keyTag}>
+                  {answerBad ? r.keyWrong : keyUnconfirmed ? r.keyUnconfirmed : `✓ ${r.answerKey}`}
+                </span>
               ) : null}
             </li>
           );
@@ -327,7 +337,13 @@ function Decision({ pkg, busy, onApprove, onReject, onRegenerate }: DecisionProp
   }
   return (
     <div className={styles.decision}>
-      {verdict === 'REJECT' ? <p className={styles.blocked}>{r.approveBlocked}</p> : null}
+      {verdict === 'REJECT' ? (
+        <p className={styles.blocked}>
+          {pkg.quality?.checks.some((check) => check.id === 'ANSWER' && check.status === 'FAIL')
+            ? r.answerBlocked
+            : r.approveBlocked}
+        </p>
+      ) : null}
       {verdict === 'REVIEW' ? <p className={styles.reviewNotice}>{r.fixToApprove}</p> : null}
       {verdict === 'REVIEW' ? (
         <label className={styles.ack}>
@@ -605,8 +621,9 @@ function ReviewBody({ initial }: { initial: Package }) {
               {r.approveTitle}
             </h2>
             <Decision
+              key={pkg.version}
               pkg={pkg}
-              busy={review.busy}
+              busy={review.busy || draft !== null}
               onApprove={review.approve}
               onReject={review.reject}
               onRegenerate={review.regenerate}
