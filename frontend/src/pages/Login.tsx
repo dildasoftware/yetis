@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useParams, useLocation } from 'react-router-dom';
 import {
   ApiError,
+  NETWORK_ERROR,
   enrollTeacher,
   getSchoolSession,
   loginSchool,
@@ -17,6 +18,14 @@ import styles from './Login.module.css';
 
 const copy = strings.login;
 const roles: SchoolRole[] = ['student', 'teacher', 'parent'];
+function entryError(err: unknown) {
+  if (!(err instanceof ApiError)) return copy.serviceError;
+  if (err.code === NETWORK_ERROR) return copy.serverHelp;
+  if (err.status === 401) return copy.invalid;
+  if (err.status === 403) return copy.forbiddenLogin;
+  if (err.status === 429) return copy.limited;
+  return err.status >= 500 ? copy.serviceError : err.message;
+}
 const icons = {
   student: 'm2 9 10-5 10 5-10 5L2 9Zm4 2v5c4 3 8 3 12 0v-5',
   teacher: 'M3 4h18v12H3z M12 16v4 M7 21l5-3 5 3 M7 9h6',
@@ -61,13 +70,7 @@ function Credentials({
       const session = await loginSchool(role, code.trim(), pin);
       navigate(schoolHome(session), { replace: true });
     } catch (err) {
-      setError(
-        err instanceof ApiError && err.status === 429
-          ? copy.limited
-          : err instanceof ApiError && err.status === 401
-            ? copy.invalid
-            : copy.offline,
-      );
+      setError(entryError(err));
       setPin('');
     } finally {
       setBusy(false);
@@ -80,7 +83,7 @@ function Credentials({
       </Link>
       <RoleIcon role={role} />
       <h1>{copy[role]}</h1>
-      <p>{quickDemo ? copy.quickDemo[role] : copy.descriptions[role]}</p>
+      <p>{copy.descriptions[role]}</p>
       <form onSubmit={submit}>
         {role !== 'teacher' && (
           <label>
@@ -118,15 +121,34 @@ function Credentials({
         <button className={styles.submit} disabled={busy}>
           {busy ? copy.busy : copy.submit} <span aria-hidden="true">→</span>
         </button>
-        <small>
-          {first ? copy.teacherSetup : role === 'teacher' ? copy.teacherHelp : copy.memberHelp}
-        </small>
+        {quickDemo ? (
+          <aside className={styles.demoHelp}>
+            <strong>{copy.demoTitle}</strong>
+            <p>{copy.quickDemo[role]}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setCode(role === 'teacher' ? '' : '1');
+                setPin('1');
+                setError('');
+              }}
+            >
+              {copy.demoFill}
+            </button>
+          </aside>
+        ) : (
+          <small>
+            {first ? copy.teacherSetup : role === 'teacher' ? copy.teacherHelp : copy.memberHelp}
+          </small>
+        )}
       </form>
     </>
   );
 }
 
-function Register() {
+function Register({ demo }: { demo: boolean }) {
+  const [invite, setInvite] = useState('');
+  const publicInvite = demo && invite.trim() === '1';
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [account, setAccount] = useState<{ role: 'student' | 'parent'; student_id: string } | null>(
@@ -146,11 +168,15 @@ function Register() {
       const result = await request<{ role: 'student' | 'parent'; student_id: string }>(
         'POST',
         '/auth/register',
-        { invite: String(data.get('invite')).trim(), pin },
+        {
+          invite: invite.trim(),
+          pin,
+          ...(publicInvite ? { demo_role: data.get('demoRole') } : {}),
+        },
       );
       setAccount(result);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : copy.offline);
+      setError(entryError(err));
     } finally {
       setBusy(false);
     }
@@ -176,8 +202,25 @@ function Register() {
           <form onSubmit={submit}>
             <label>
               {copy.inviteLabel}
-              <input name="invite" required maxLength={128} autoComplete="off" spellCheck={false} />
+              <input
+                name="invite"
+                required
+                maxLength={128}
+                autoComplete="off"
+                spellCheck={false}
+                value={invite}
+                onChange={(e) => setInvite(e.target.value)}
+              />
             </label>
+            {publicInvite && (
+              <label>
+                {copy.inviteRole}
+                <select name="demoRole">
+                  <option value="student">{copy.inviteStudent}</option>
+                  <option value="parent">{copy.inviteParent}</option>
+                </select>
+              </label>
+            )}
             <label>
               {copy.newPin}
               <input
@@ -210,6 +253,15 @@ function Register() {
             <button className={styles.submit} disabled={busy}>
               {copy.register}
             </button>
+            {demo && (
+              <aside className={styles.demoHelp}>
+                <strong>{copy.demoTitle}</strong>
+                <p>{copy.demoRegister}</p>
+                <button type="button" onClick={() => setInvite('1')}>
+                  {copy.demoFill}
+                </button>
+              </aside>
+            )}
           </form>
         </>
       )}
@@ -221,7 +273,7 @@ export default function Login() {
   const { kind } = useParams();
   const registration = useLocation().pathname === '/kayit';
   const role = roles.find((r) => loginPaths[r] === '/giris/' + kind);
-  const { state } = useApi(getSchoolSession, []);
+  const { state, retry } = useApi(getSchoolSession, []);
   if (kind && !role) return <Navigate to="/" replace />;
   if (state.status === 'ready' && state.data.role)
     return <Navigate to={schoolHome(state.data)} replace />;
@@ -254,8 +306,16 @@ export default function Login() {
           </div>
         </section>
         <section className={styles.panel}>
+          {state.status === 'error' && (
+            <div role="alert" className={styles.demoHelp}>
+              <p>{copy.serverHelp}</p>
+              <button type="button" onClick={retry}>
+                {copy.retryConnection}
+              </button>
+            </div>
+          )}
           {registration ? (
-            <Register />
+            <Register demo={state.status === 'ready' && state.data.demo_registration === true} />
           ) : role ? (
             <Credentials
               key={role}
@@ -279,6 +339,12 @@ export default function Login() {
                   </Link>
                 ))}
               </nav>
+              {state.status === 'ready' && state.data.quick_demo && (
+                <aside className={styles.demoHelp}>
+                  <strong>{copy.demoTitle}</strong>
+                  <p>{copy.demoChoose}</p>
+                </aside>
+              )}
             </>
           )}
           {!registration && role !== 'teacher' && (

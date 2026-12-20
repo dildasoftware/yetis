@@ -33,6 +33,16 @@ export const strings = {
   },
   login: {
     choose: 'Yetiş’e giriş',
+    demoTitle: 'Demo kodu: 1',
+    demoChoose: 'Öğretmen, öğrenci veya veli olarak örnek sınıfı deneyebilirsin.',
+    demoFill: 'Demo bilgilerini doldur',
+    demoRegister:
+      'Örnek öğrenci veya veli hesabı açmak için davet koduna 1 yaz, rolünü seç ve kendi PIN’ini belirle. Hazır öğretmen hesabının PIN’i 1.',
+    retryConnection: 'Bağlantıyı yeniden dene',
+    serverHelp:
+      'Okul hizmetine bağlanılamadı. Paylaşılan Yetiş adresini aç. Kendi bilgisayarında çalışıyorsan sunucunun açık olduğunu kontrol et.',
+    forbiddenLogin: 'Giriş için Yetiş’in güvenli okul adresini aç.',
+    serviceError: 'Okul hizmeti giriş isteğini tamamlayamadı. Biraz sonra yeniden dene.',
     quickDemo: {
       teacher: 'Demoyu açmak için Yetiş PIN’i alanına 1 yaz.',
       student: 'Demoyu açmak için öğrenci koduna ve Yetiş PIN’ine 1 yaz.',

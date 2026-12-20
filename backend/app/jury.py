@@ -1,6 +1,7 @@
 """Run locally from backend with python -m app.jury (single process)."""
 
 import os
+import secrets
 import tempfile
 from pathlib import Path
 
@@ -9,9 +10,7 @@ from pydantic import SecretStr
 
 
 def main():
-    pin = os.environ.get("JURY_DEMO_PIN", "").strip()
-    if not 6 <= len(pin) <= 128:
-        raise SystemExit("JURY_DEMO_PIN için 6–128 karakterlik ayrı bir sunum PIN’i belirleyin.")
+    pin = secrets.token_urlsafe(32)
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
         root = Path(temp)
         os.environ.update(
@@ -42,7 +41,13 @@ def main():
 
         app = create_app()
         enable_jury_sessions(app, root / "visits", seed)
-        uvicorn.run(app, host="127.0.0.1", port=int(os.environ.get("JURY_PORT", "29622")))
+        app.state.public_demo = True
+        hosted = bool(os.environ.get("PORT"))
+        uvicorn.run(
+            app,
+            host="0.0.0.0" if hosted else "127.0.0.1",
+            port=int(os.environ.get("PORT") or os.environ.get("JURY_PORT", "29622")),
+        )
 
 
 if __name__ == "__main__":
