@@ -72,6 +72,7 @@ function PackageCard({
   offline?: boolean;
 }) {
   const href = `/student/${encodeURIComponent(studentId)}/package/${encodeURIComponent(card.package_id)}`;
+  const flags = useOutletContext<Record<string, boolean>>();
   const solved = card.question_states
     ? Object.values(card.question_states).filter((state) => state === 'done' || state === 'stuck')
         .length
@@ -118,6 +119,13 @@ function PackageCard({
         <Link className={styles.cta} to={href}>
           {actionLabel(card.state)}
         </Link>
+        {flags?.journey && card.state === 'in_progress' && (
+          <Link
+            to={`/student/${encodeURIComponent(studentId)}/journey?package=${encodeURIComponent(card.package_id)}`}
+          >
+            {strings.journey.open} · {s.resume}
+          </Link>
+        )}
       </div>
     </li>
   );

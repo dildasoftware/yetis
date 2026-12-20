@@ -10,6 +10,7 @@ import { ErrorState, LoadingState } from '../components/StateViews';
 import { StepProgress } from '../components/StepProgress';
 import { useApi } from '../hooks/useApi';
 import { strings } from '../lib/strings';
+import { readPosition, writePosition } from '../lib/readingPosition';
 import styles from './StudentPackage.module.css';
 
 const s = strings.pages.studentPackage;
@@ -53,10 +54,21 @@ function MissedStep(props: { pkg: Package; card?: StudentPackageCard; onNext: ()
   );
 }
 
-function LearnStep({ summary, onNext }: { summary: string; onNext: () => void }) {
+function LearnStep({
+  summary,
+  onNext,
+  positionKey,
+}: {
+  summary: string;
+  onNext: () => void;
+  positionKey: string;
+}) {
   const features = useOutletContext<Record<string, boolean>>();
   const sentences = splitSentences(summary);
-  const [shown, setShown] = useState(1);
+  const [shown, setShown] = useState(() =>
+    Math.max(1, Math.min(sentences.length, readPosition(positionKey))),
+  );
+  useEffect(() => writePosition(positionKey, shown), [positionKey, shown]);
   const last = shown >= sentences.length;
   return (
     <section className={styles.panel}>
@@ -152,6 +164,7 @@ function PackageFlow({
   const features = useOutletContext<Record<string, boolean>>();
   const resume = card?.state === 'in_progress' || card?.state === 'stuck';
   const practiceKey = `yetis:practice:${studentId}:${pkg.id}:v${pkg.version}`;
+  const positionKey = practiceKey + ':reading';
   const positions = pkg.questions.flatMap((q, index) => {
     const state = card?.question_states?.[q.id];
     const finished =
@@ -163,6 +176,7 @@ function PackageFlow({
     try {
       if (card?.state === 'not_started' && sessionStorage.getItem(practiceKey))
         return STEP.practice;
+      if (card?.state === 'not_started' && readPosition(positionKey)) return STEP.learn;
     } catch {
       /* Session storage is optional on shared school devices. */
     }
@@ -183,7 +197,14 @@ function PackageFlow({
         <MissedStep pkg={pkg} card={card} onNext={() => setStep(STEP.learn)} />
       ) : null}
       {step === STEP.learn ? (
-        <LearnStep summary={pkg.summary} onNext={() => setStep(STEP.practice)} />
+        <LearnStep
+          summary={pkg.summary}
+          positionKey={positionKey}
+          onNext={() => {
+            writePosition(positionKey, 0);
+            setStep(STEP.practice);
+          }}
+        />
       ) : null}
       {step === STEP.practice ? (
         <PracticeStep
