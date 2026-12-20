@@ -1,0 +1,15 @@
+.env*
+**/.env*
+**/.venv*
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/*.sqlite*
+**/*.db
+**/*.pem
+**/*.key
+docs/*.pdf
+!fenbilimleri_chatbot_db/chroma.sqlite3
+frontend/dist
+backend/data/sources

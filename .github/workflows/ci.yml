@@ -7,6 +7,25 @@ on:
 # backend/ ve frontend/ klasörleri T-02 ve T-03 ile gelir. O zamana kadar ilgili iş
 # "atlandı" diye yeşil biter; böylece ilk PR'lar birbirinin eksik klasörü yüzünden kırmızı olmaz.
 jobs:
+  jury-storage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify independent sessions across two API instances
+        working-directory: backend
+        run: |
+          pip install -r requirements.txt -r ../requirements.txt
+          export POSTGRES_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          docker run --rm -d --name jury-test -p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD postgres:16
+          trap 'docker stop jury-test' EXIT
+          for i in {1..40}; do docker exec jury-test pg_isready -U postgres && break; sleep 1; done
+          export YETIS_TEST_POSTGRES="postgresql://postgres:$POSTGRES_PASSWORD@127.0.0.1:5432/postgres"
+          pytest -q tests/test_neon_jury.py
+
   backend:
     runs-on: ubuntu-latest
     defaults:

@@ -9,6 +9,21 @@ import uvicorn
 from pydantic import SecretStr
 
 
+def seed_jury_school(pin: str) -> None:
+    from app.schemas.package import Package
+    from app.services.notes import seed_notes_if_empty
+    from app.services.packages import _save_package, approve
+    from app.services.school_auth import provision_member
+
+    seed_notes_if_empty()
+    for role in ("student", "parent"):
+        provision_member(role, "S6A-01", SecretStr(pin))
+    fixture = Path(__file__).resolve().parents[2] / "docs/contracts/package_pass_v2.json"
+    package = Package.model_validate_json(fixture.read_bytes())
+    _save_package(package)
+    approve(package.id, False)
+
+
 def main():
     pin = secrets.token_urlsafe(32)
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
@@ -25,22 +40,9 @@ def main():
         )
         from app.jury_sessions import enable_jury_sessions
         from app.main import create_app
-        from app.schemas.package import Package
-        from app.services.notes import seed_notes_if_empty
-        from app.services.packages import _save_package, approve
-        from app.services.school_auth import provision_member
-
-        def seed():
-            seed_notes_if_empty()
-            for role in ("student", "parent"):
-                provision_member(role, "S6A-01", SecretStr(pin))
-            fixture = Path(__file__).resolve().parents[2] / "docs/contracts/package_pass_v2.json"
-            package = Package.model_validate_json(fixture.read_bytes())
-            _save_package(package)
-            approve(package.id, False)
 
         app = create_app()
-        enable_jury_sessions(app, root / "visits", seed)
+        enable_jury_sessions(app, root / "visits", lambda: seed_jury_school(pin))
         app.state.public_demo = True
         hosted = bool(os.environ.get("PORT"))
         uvicorn.run(
