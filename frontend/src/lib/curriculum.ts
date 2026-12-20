@@ -384,3 +384,38 @@ export function outcomesBySubject(subject: Subject): CurriculumOutcome[] {
 export function linksForOutcome(outcomeId: string): ContentLink[] {
   return CATALOG_LINKS.filter((link) => link.outcome_ids.includes(outcomeId));
 }
+
+function normalizeTr(text: string): string {
+  return text.replace(/İ/g, 'i').replace(/I/g, 'ı').toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ').trim();
+}
+
+/** Öğretmen notu veya konu girişinden aynı dersin en güçlü eşleşen 6. sınıf kazanımını bulur. */
+export function detectOutcomeFromText(
+  text: string,
+  subject: Subject,
+): CurriculumOutcome | undefined {
+  const norm = normalizeTr(text);
+  if (norm.length < 3) return undefined;
+  const candidates = outcomesBySubject(subject);
+  const byCode = candidates.find((o) => norm.includes(normalizeTr(o.id)));
+  if (byCode) return byCode;
+
+  let best: { outcome: CurriculumOutcome; score: number } | undefined;
+  for (const outcome of candidates) {
+    let score = 0;
+    if (norm.includes(normalizeTr(outcome.shortTitle))) score += 4;
+    for (const kw of outcome.keywords) {
+      if (norm.includes(normalizeTr(kw))) score += 2;
+    }
+    if (score > 0 && (!best || score > best.score)) {
+      best = { outcome, score };
+    }
+  }
+  return best?.outcome;
+}
+
+/** Seçilen müfredat konusunu sunucu eşleştiricisinin kesin okuyacağı kısa ders notuna çevirir. */
+export function formatTopicNote(outcome: CurriculumOutcome): string {
+  const kw = outcome.keywords.slice(0, 3).join(', ');
+  return `${outcome.shortTitle} (${outcome.id}): ${kw}.`.slice(0, 280);
+}

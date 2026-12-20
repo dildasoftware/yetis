@@ -56,7 +56,7 @@ export default function Home() {
         </section>
 
         <section className={styles.mascotCard} aria-label={strings.design.maskot}>
-          <Mascot size={146} variant="box" />
+          <Mascot size={156} variant="turtle" />
           <h2 className={styles.mascotTitle}>{strings.design.maskot}</h2>
           <p className={styles.mascotDesc}>{strings.design.maskotDesc}</p>
         </section>

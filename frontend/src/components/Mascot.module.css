@@ -44,6 +44,76 @@
   stroke-linecap: round;
 }
 
+/* Kaplumbağa maskotu "Bardak" */
+.turtleShadow {
+  fill: rgb(30 27 75 / 14%);
+}
+.turtleSkin {
+  fill: #86efac;
+  stroke: #1e1b4b;
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.turtleShell {
+  fill: #0e9f8a;
+}
+.turtleShellPanel {
+  fill: #0b7a6a;
+  stroke: #1e1b4b;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.turtleShellLine {
+  fill: none;
+  stroke: #1e1b4b;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.turtleOutline {
+  fill: none;
+  stroke: #1e1b4b;
+  stroke-width: 3.8;
+}
+.turtleBelly {
+  fill: #fef3c7;
+  stroke: #1e1b4b;
+  stroke-width: 3.5;
+}
+.turtleCheek {
+  fill: #f9a8d4;
+  opacity: 0.75;
+}
+.turtleSmile {
+  fill: none;
+  stroke: #1e1b4b;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+.bookCover {
+  fill: #4338ca;
+  stroke: #1e1b4b;
+  stroke-width: 3.2;
+  stroke-linejoin: round;
+}
+.bookPage {
+  fill: #ffffff;
+  stroke: #1e1b4b;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.bookLine {
+  fill: none;
+  stroke: #94a3b8;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.turtleThinOutline {
+  stroke: #1e1b4b;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mascot {
     animation: none;

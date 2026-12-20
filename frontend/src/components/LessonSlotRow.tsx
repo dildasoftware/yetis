@@ -1,8 +1,16 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ApiError, deleteNote, generatePackage, postNote } from '../api/client';
 import type { AbsentStudent, MissedSlot, PackageRef } from '../api/types';
+import {
+  detectOutcomeFromText,
+  formatTopicNote,
+  linksForOutcome,
+  outcomesBySubject,
+  type CurriculumOutcome,
+} from '../lib/curriculum';
 import { strings } from '../lib/strings';
+import { IconHomework, IconLab, IconVideo } from './Icons';
 import { ErrorState } from './StateViews';
 import { StatusBadge } from './StatusBadge';
 import styles from './LessonSlotRow.module.css';
@@ -17,6 +25,7 @@ const STAGE_STEP_MS = 2500;
 const t = strings.pages.teacherToday;
 
 type NoteCheck = 'empty' | 'tooShort' | 'ok';
+type InputMode = 'note' | 'topic';
 
 /** Boş not geçerlidir (haftalık plan konusu kullanılır); 1–4 karakter geçersizdir. */
 function checkNote(text: string): NoteCheck {
@@ -70,6 +79,41 @@ function PackageState({ pkg }: { pkg: PackageRef }) {
   );
 }
 
+function CatchupPreview({ outcome }: { outcome: CurriculumOutcome }) {
+  const links = linksForOutcome(outcome.id);
+  const videoCount = links.filter((link) => link.kind !== 'simulation_embed').length;
+  const labs = links.filter((link) => link.kind === 'simulation_embed');
+  return (
+    <div className={styles.previewStrip} aria-label={t.studentWillSee}>
+      <p className={styles.previewLabel}>
+        <span>{t.studentWillSee}</span>
+        <strong>
+          {outcome.id} · {outcome.shortTitle}
+        </strong>
+      </p>
+      <ul className={styles.previewModules}>
+        <li className={styles.previewChip} data-kind="video">
+          <IconVideo size={14} />
+          <span>{t.moduleVideo}</span>
+          <small>{videoCount > 0 ? t.moduleCount(videoCount) : t.moduleOutcomeGuide}</small>
+        </li>
+        {labs.length > 0 ? (
+          <li className={styles.previewChip} data-kind="lab">
+            <IconLab size={14} />
+            <span>{t.moduleLab}</span>
+            <small>{labs[0].title}</small>
+          </li>
+        ) : null}
+        <li className={styles.previewChip} data-kind="homework">
+          <IconHomework size={14} />
+          <span>{t.moduleHomework}</span>
+          <small>{t.moduleReady}</small>
+        </li>
+      </ul>
+    </div>
+  );
+}
+
 function Stages({ active }: { active: number }) {
   return (
     <ol className={styles.stages} aria-label={t.stagesLabel}>
@@ -115,6 +159,8 @@ interface NoteFormProps {
 function NoteForm({ slot, date }: NoteFormProps) {
   const navigate = useNavigate();
   const ids = useId();
+  const [mode, setMode] = useState<InputMode>('note');
+  const [selectedTopicId, setSelectedTopicId] = useState('');
   const [text, setText] = useState(slot.note?.text ?? '');
   const mayHaveSavedNote = useRef(slot.note !== null);
   const [busy, setBusy] = useState(false);
@@ -122,6 +168,22 @@ function NoteForm({ slot, date }: NoteFormProps) {
   const stage = useStage(busy);
   const check = checkNote(text);
   const helpId = `${ids}-help`;
+
+  const subjectOutcomes = useMemo(() => outcomesBySubject(slot.subject), [slot.subject]);
+  const matchedOutcome = useMemo(() => {
+    if (selectedTopicId) {
+      return subjectOutcomes.find((o) => o.id === selectedTopicId);
+    }
+    return detectOutcomeFromText(text, slot.subject);
+  }, [selectedTopicId, subjectOutcomes, text, slot.subject]);
+
+  function selectTopic(outcomeId: string) {
+    setSelectedTopicId(outcomeId);
+    const chosen = subjectOutcomes.find((o) => o.id === outcomeId);
+    if (chosen) {
+      setText(formatTopicNote(chosen));
+    }
+  }
 
   async function prepare() {
     if (busy || check === 'tooShort') return;
@@ -152,6 +214,49 @@ function NoteForm({ slot, date }: NoteFormProps) {
         void prepare();
       }}
     >
+      <div className={styles.modeSwitch} role="group" aria-label={t.modeSwitchLabel}>
+        <button
+          type="button"
+          className={`${styles.modeBtn} ${mode === 'note' ? styles.modeActive : ''}`}
+          aria-pressed={mode === 'note'}
+          onClick={() => setMode('note')}
+          disabled={busy}
+        >
+          {t.modeNote}
+        </button>
+        <button
+          type="button"
+          className={`${styles.modeBtn} ${mode === 'topic' ? styles.modeActive : ''}`}
+          aria-pressed={mode === 'topic'}
+          onClick={() => setMode('topic')}
+          disabled={busy}
+        >
+          {t.modeTopic}
+        </button>
+      </div>
+
+      {mode === 'topic' ? (
+        <div className={styles.topicPicker}>
+          <label className={styles.label} htmlFor={`${ids}-topic`}>
+            {t.topicSelectLabel}
+          </label>
+          <select
+            id={`${ids}-topic`}
+            className={styles.topicSelect}
+            value={selectedTopicId}
+            disabled={busy}
+            onChange={(event) => selectTopic(event.target.value)}
+          >
+            <option value="">{t.topicSelectPlaceholder}</option>
+            {subjectOutcomes.map((outcome) => (
+              <option key={outcome.id} value={outcome.id}>
+                {outcome.id} — {outcome.shortTitle}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : null}
+
       <label className={styles.label} htmlFor={`${ids}-note`}>
         {t.noteLabel}
       </label>
@@ -165,8 +270,14 @@ function NoteForm({ slot, date }: NoteFormProps) {
         aria-describedby={helpId}
         aria-invalid={check === 'tooShort'}
         disabled={busy}
-        onChange={(event) => setText(event.target.value)}
+        onChange={(event) => {
+          setSelectedTopicId('');
+          setText(event.target.value);
+        }}
       />
+
+      {matchedOutcome ? <CatchupPreview outcome={matchedOutcome} /> : null}
+
       <div className={styles.formFooter}>
         <p id={helpId} className={styles.help}>
           <span className={styles.count}>{t.noteCount(text.length, NOTE_MAX)}</span>
@@ -199,7 +310,7 @@ interface LessonSlotRowProps {
   date: string;
 }
 
-/** Bir ders saati: gelemeyenler, not alanı ve paket hazırlama ya da hazır paketin durumu. */
+/** Bir ders saati: gelemeyenler, not alanı / konu seçici ve paket hazırlama ya da hazır paketin durumu. */
 export function LessonSlotRow({ slot, date }: LessonSlotRowProps) {
   const headingId = useId();
   const timeRange = t.periodTimes[slot.period];
@@ -229,7 +340,7 @@ export function LessonSlotRow({ slot, date }: LessonSlotRowProps) {
             className={styles.approvedPill}
             to={`/teacher/package/${encodeURIComponent(slot.package!.id)}`}
           >
-            ✓ {t.approvedBadge}
+            {t.approvedBadge}
           </Link>
         ) : (
           <span className={styles.absentPill}>{t.absentCount(slot.absent_students.length)}</span>

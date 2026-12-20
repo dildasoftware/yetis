@@ -154,7 +154,113 @@
 .form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-3);
+}
+.modeSwitch {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.modeBtn {
+  min-height: 2.15rem;
+  padding: 0 0.85rem;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.modeBtn:hover {
+  color: var(--ink);
+}
+.modeActive {
+  background: var(--surface);
+  color: var(--primary-strong);
+  box-shadow: 0 1px 3px rgb(30 27 75 / 10%);
+}
+.topicPicker {
+  display: grid;
+  gap: 6px;
+}
+.topicSelect {
+  width: 100%;
+  min-height: 2.6rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+.topicSelect:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: var(--focus-ring);
+}
+.previewStrip {
+  display: grid;
+  gap: 8px;
+  padding: 0.75rem 0.9rem;
+  border-radius: 14px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.previewLabel {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.previewLabel strong {
+  color: var(--ink);
+}
+.previewModules {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.previewChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.35rem 0.65rem;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+.previewChip small {
+  font-weight: 600;
+  color: var(--muted);
+}
+.previewChip[data-kind='video'] {
+  border-color: var(--progress-soft);
+  color: var(--progress-ink);
+}
+.previewChip[data-kind='lab'] {
+  border-color: var(--done-soft);
+  background: var(--done-mint);
+  color: var(--done-ink);
+}
+.previewChip[data-kind='homework'] {
+  border-color: var(--sun-soft);
+  background: var(--sun-soft);
+  color: var(--ink);
 }
 .label {
   font-weight: 800;

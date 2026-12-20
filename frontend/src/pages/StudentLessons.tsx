@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { getStudentPackages } from '../api/client';
 import type { ContentLink, StudentPackageCard, Subject } from '../api/types';
 import {
@@ -23,6 +23,7 @@ import { StatusBadge } from '../components/StatusBadge';
 import { useApi } from '../hooks/useApi';
 import {
   OUTCOMES,
+  findOutcome,
   linksForOutcome,
   outcomesBySubject,
   type CurriculumOutcome,
@@ -420,11 +421,19 @@ function TopicDetail({
   );
 }
 
+function parseTabParam(raw: string | null): TopicTab {
+  return raw === 'lab' || raw === 'homework' ? raw : 'video';
+}
+
 export default function StudentLessons() {
   const { id = '' } = useParams();
-  const [subject, setSubject] = useState<Subject>('MATH');
-  const [selectedId, setSelectedId] = useState<string>('MAT.6.1.2');
-  const [tab, setTab] = useState<TopicTab>('video');
+  const [searchParams] = useSearchParams();
+  const paramOutcome = findOutcome(searchParams.get('outcome'));
+  const paramTab = parseTabParam(searchParams.get('tab'));
+
+  const [subject, setSubject] = useState<Subject>(paramOutcome?.subject ?? 'MATH');
+  const [selectedId, setSelectedId] = useState<string>(paramOutcome?.id ?? 'MAT.6.1.2');
+  const [tab, setTab] = useState<TopicTab>(paramTab);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<TopicFilter>('all');
   const [checklist, setChecklist] = useState<ChecklistMap>(() => loadChecklist(id));
@@ -493,8 +502,27 @@ export default function StudentLessons() {
     setTab('lab');
   };
 
+  const activePackage = activeOutcome
+    ? packages.find((p) => p.outcome_id === activeOutcome.id)
+    : undefined;
+
   return (
     <div className={styles.page}>
+      {paramOutcome && activePackage ? (
+        <div className={styles.catchupBanner} role="status">
+          <span>
+            <strong>{paramOutcome.id} · {paramOutcome.shortTitle}:</strong> {l.catchupBanner}
+          </span>
+          <Link
+            className={styles.catchupBannerBtn}
+            to={`/student/${encodeURIComponent(id)}/package/${encodeURIComponent(activePackage.package_id)}`}
+          >
+            <span>{l.catchupGoHomework}</span>
+            <IconArrowRight size={14} />
+          </Link>
+        </div>
+      ) : null}
+
       <header className={styles.header}>
         <div className={styles.headerTop}>
           <Link className={styles.backLink} to={`/student/${encodeURIComponent(id)}`}>

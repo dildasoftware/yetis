@@ -200,6 +200,46 @@
   font-weight: 700;
 }
 
+.unlockStrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.unlockLabel {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.unlockChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.unlockChip[data-kind='video'] {
+  background: var(--progress-soft);
+  color: var(--progress-ink);
+}
+
+.unlockChip[data-kind='lab'] {
+  background: var(--done-soft);
+  color: var(--done-ink);
+}
+
+.unlockChip[data-kind='homework'] {
+  background: var(--sun-soft);
+  color: var(--ink);
+}
+
 .summaryHead {
   display: flex;
   flex-wrap: wrap;
