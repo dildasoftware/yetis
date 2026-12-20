@@ -86,11 +86,18 @@ function LearnStep({ summary, onNext }: { summary: string; onNext: () => void })
   );
 }
 
-function PracticeStep(props: { pkg: Package; studentId: string; onDone: () => void }) {
+function PracticeStep(props: {
+  pkg: Package;
+  positions: number[];
+  card?: StudentPackageCard;
+  studentId: string;
+  onDone: () => void;
+}) {
   const features = useOutletContext<Record<string, boolean>>();
-  const { pkg, studentId, onDone } = props;
+  const { pkg, positions, card, studentId, onDone } = props;
   const [index, setIndex] = useState(0);
-  const question = pkg.questions[index];
+  const position = positions[index];
+  const question = pkg.questions[position];
   const total = pkg.questions.length;
   const answer = (choiceIndex: number) =>
     postProgress({
@@ -109,10 +116,12 @@ function PracticeStep(props: { pkg: Package; studentId: string; onDone: () => vo
       <QuestionCard
         key={question.id}
         question={question}
-        number={index + 1}
+        number={position + 1}
+        initialHint={card?.question_states?.[question.id] === 'in_progress' ? question.hint : null}
+        last={index + 1 === positions.length}
         total={total}
         onAnswer={answer}
-        onNext={() => (index + 1 < total ? setIndex(index + 1) : onDone())}
+        onNext={() => (index + 1 < positions.length ? setIndex(index + 1) : onDone())}
       />
     </section>
   );
@@ -141,7 +150,32 @@ function PackageFlow({
   studentId: string;
 }) {
   const features = useOutletContext<Record<string, boolean>>();
-  const [step, setStep] = useState<number>(STEP.missed);
+  const resume = card?.state === 'in_progress' || card?.state === 'stuck';
+  const practiceKey = `yetis:practice:${studentId}:${pkg.id}:v${pkg.version}`;
+  const positions = pkg.questions.flatMap((q, index) => {
+    const state = card?.question_states?.[q.id];
+    const finished =
+      state === 'done' || state === 'stuck' || card?.solved_question_ids?.includes(q.id);
+    return resume && finished ? [] : [index];
+  });
+  const [step, setStep] = useState<number>(() => {
+    if (resume) return positions.length ? STEP.practice : STEP.done;
+    try {
+      if (card?.state === 'not_started' && sessionStorage.getItem(practiceKey))
+        return STEP.practice;
+    } catch {
+      /* Session storage is optional on shared school devices. */
+    }
+    return STEP.missed;
+  });
+  useEffect(() => {
+    try {
+      if (step === STEP.practice) sessionStorage.setItem(practiceKey, '1');
+      if (step === STEP.done) sessionStorage.removeItem(practiceKey);
+    } catch {
+      /* Saved answers are still available from the server. */
+    }
+  }, [practiceKey, step]);
   return (
     <div className={styles.page}>
       <StepProgress current={step} />
@@ -152,7 +186,13 @@ function PackageFlow({
         <LearnStep summary={pkg.summary} onNext={() => setStep(STEP.practice)} />
       ) : null}
       {step === STEP.practice ? (
-        <PracticeStep pkg={pkg} studentId={studentId} onDone={() => setStep(STEP.done)} />
+        <PracticeStep
+          pkg={pkg}
+          positions={positions}
+          card={card}
+          studentId={studentId}
+          onDone={() => setStep(STEP.done)}
+        />
       ) : null}
       {step === STEP.done ? <DoneStep pkg={pkg} studentId={studentId} /> : null}
       {features?.content_links && pkg.match.outcome_id && (
@@ -178,5 +218,7 @@ export default function StudentPackage() {
   const { state, retry } = useApi(() => loadPackage(id, pid), [id, pid]);
   if (state.status === 'loading') return <LoadingState />;
   if (state.status === 'error') return <ErrorState error={state.error} onRetry={retry} />;
-  return <PackageFlow pkg={state.data.pkg} card={state.data.card} studentId={id} />;
+  return (
+    <PackageFlow key={`${id}/${pid}`} pkg={state.data.pkg} card={state.data.card} studentId={id} />
+  );
 }

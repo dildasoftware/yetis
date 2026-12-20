@@ -12,6 +12,8 @@ interface QuestionCardProps {
   question: Question;
   number: number;
   total: number;
+  last?: boolean;
+  initialHint?: string | null;
   /** Seçimi sunucuya gönderir; doğru/yanlış kararını sunucu verir, istemci vermez. */
   onAnswer: (choiceIndex: number) => Promise<ProgressResponse>;
   onNext: () => void;
@@ -77,10 +79,18 @@ function Feeling() {
 }
 
 /** Tek soru: seç → yanıta göre ipucu, adımlar ya da tebrik; sonra sonraki soru. */
-export function QuestionCard({ question, number, total, onAnswer, onNext }: QuestionCardProps) {
+export function QuestionCard({
+  question,
+  number,
+  total,
+  last = number === total,
+  initialHint = null,
+  onAnswer,
+  onNext,
+}: QuestionCardProps) {
   const [wrong, setWrong] = useState<number[]>([]);
   const [correct, setCorrect] = useState<number | null>(null);
-  const [hint, setHint] = useState<string | null>(null);
+  const [hint, setHint] = useState<string | null>(initialHint);
   const [steps, setSteps] = useState<string[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
@@ -155,7 +165,7 @@ export function QuestionCard({ question, number, total, onAnswer, onNext }: Ques
         <>
           <Feeling />
           <button type="button" className={styles.primary} onClick={onNext}>
-            {number === total ? s.finish : s.nextQuestion}
+            {last ? s.finish : s.nextQuestion}
           </button>
         </>
       ) : null}

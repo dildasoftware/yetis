@@ -70,20 +70,19 @@ function topStuck(rows: DashboardRow[]) {
   return best;
 }
 
-function MiniProgress({ state }: { state: ProgressState }) {
-  const boxes =
-    state === 'done'
-      ? ['done', 'done', 'done']
-      : state === 'stuck'
-        ? ['done', 'done', 'stuck']
-        : state === 'in_progress'
-          ? ['done', 'empty', 'empty']
-          : ['empty', 'empty', 'empty'];
+function MiniProgress({ states }: { states: DashboardRow['question_states'] }) {
+  const boxes = Object.entries(states ?? {});
   return (
-    <span className={styles.miniBoxes} aria-hidden="true">
-      {boxes.map((kind, i) => (
-        <span key={i} className={styles.miniBox} data-kind={kind}>
-          {kind === 'stuck' ? '!' : ''}
+    <span className={styles.miniBoxes}>
+      {boxes.map(([id, kind], i) => (
+        <span
+          key={id}
+          className={styles.miniBox}
+          data-kind={kind}
+          role="img"
+          aria-label={`${strings.pages.studentPackage.questionOf(i + 1, boxes.length)} · ${strings.status.progress[kind]}`}
+        >
+          {kind === 'stuck' ? '!' : kind === 'done' ? '✓' : ''}
         </span>
       ))}
     </span>
@@ -114,16 +113,13 @@ function StudentRow({ row, added, onToggle }: RowProps) {
           </div>
         </div>
         <div className={styles.rowRight}>
-          <MiniProgress state={row.state} />
+          <MiniProgress states={row.question_states} />
           <span className="visually-hidden">
             {c.state}: {strings.status.progress[row.state]}
           </span>
           <StatusBadge kind={row.state} size="sm" />
           {row.state === 'not_started' ? (
-            <Link
-              className={styles.paperBtn}
-              to={`/print/${encodeURIComponent(row.package_id)}`}
-            >
+            <Link className={styles.paperBtn} to={`/print/${encodeURIComponent(row.package_id)}`}>
               {d.paperCta}
             </Link>
           ) : null}
@@ -373,7 +369,10 @@ export default function Dashboard() {
         <h1 className={styles.title}>{d.title}</h1>
         <p className={styles.subtitle}>
           <span>{d.date(formatLongDate(date))}</span>
-          <span> · {strings.app.schoolLine} · {d.lead}</span>
+          <span>
+            {' '}
+            · {strings.app.schoolLine} · {d.lead}
+          </span>
         </p>
       </header>
       {state.status === 'loading' ? <LoadingState /> : null}

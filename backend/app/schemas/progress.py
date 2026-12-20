@@ -42,6 +42,7 @@ class LadderItem(BaseModel):
 
 
 class StudentPackageCard(BaseModel):
+    question_states: dict[str, ProgressState] = {}
     package_id: str
     slot_id: str
     date: str

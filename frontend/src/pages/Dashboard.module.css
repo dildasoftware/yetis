@@ -260,13 +260,18 @@
 
 .miniBox[data-kind='done'] {
   background: var(--done);
+  color: white;
 }
 .miniBox[data-kind='stuck'] {
   background: var(--surface);
   border: 2px solid var(--stuck-bright);
   color: var(--stuck-ink);
 }
-.miniBox[data-kind='empty'] {
+.miniBox[data-kind='in_progress'] {
+  border: 2px solid currentColor;
+  background: linear-gradient(to top, currentColor 45%, transparent 45%);
+}
+.miniBox[data-kind='not_started'] {
   border: 2px dashed var(--line-strong);
 }
 

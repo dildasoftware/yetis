@@ -52,7 +52,10 @@ async function choice(label: string) {
 }
 
 describe('student path', () => {
-  beforeEach(() => resetMocks());
+  beforeEach(() => {
+    sessionStorage.clear();
+    resetMocks();
+  });
 
   it('hides a package under teacher review from the student list', async () => {
     await mockRequest('POST', '/packages/generate', {});
@@ -97,6 +100,30 @@ describe('student path', () => {
     await user.click(await screen.findByRole('button', { name: s.askHint }));
     expect(screen.getByText(s.hintTitle)).toBeVisible();
     expect(screen.queryByText(s.yourAnswer)).toBeNull();
+  });
+
+  it('reopens the remaining question with its saved hint and skips finished questions', async () => {
+    const user = userEvent.setup();
+    for (const [question_id, choice_index] of [
+      ['Q1', 0],
+      ['Q1', 0],
+      ['Q3', 0],
+      ['Q2', 0],
+    ]) {
+      await mockRequest('POST', '/progress', {
+        student_id: 'S6A-01',
+        package_id: PACKAGE,
+        channel: 'app',
+        question_id,
+        choice_index,
+      });
+    }
+    renderAt(`/student/S6A-01/package/${PACKAGE}`);
+    expect(await screen.findByText(s.questionOf(2, 3))).toBeVisible();
+    expect(screen.getByText(s.hintTitle)).toBeVisible();
+    await user.click(await choice('126 TL'));
+    await user.click(await screen.findByRole('button', { name: s.finish }));
+    expect(await screen.findByRole('heading', { name: s.doneTitle })).toBeVisible();
   });
 
   it('reaches the finish screen after three questions', async () => {
