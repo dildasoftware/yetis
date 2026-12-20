@@ -17,6 +17,7 @@ from fastapi.responses import JSONResponse
 
 from app.config import get_settings
 from app.db import init_db, visitor_database
+from app.errors import AppError
 from app.jury import seed_jury_school
 from app.jury_sessions import COOKIE, LIFETIME, MAX_VISITS
 
@@ -54,6 +55,26 @@ def enable_neon_jury(app: FastAPI, dsn: str, pin: str) -> None:
     app.state.public_demo = True
     schema_ready = False
 
+    async def reserve_live_package(limit: int) -> None:
+        # Commit the shared quota before a long model call, including failed attempts.
+        async with await psycopg.AsyncConnection.connect(
+            dsn, connect_timeout=8, prepare_threshold=None
+        ) as conn:
+            cursor = await conn.execute(
+                """INSERT INTO yetis_jury_ai_minute AS quota (id, minute, used)
+                   VALUES (1, date_trunc('minute', now()), 1)
+                   ON CONFLICT (id) DO UPDATE SET minute = EXCLUDED.minute,
+                     used = CASE WHEN quota.minute < EXCLUDED.minute THEN 1 ELSE quota.used+1 END
+                   WHERE quota.minute < EXCLUDED.minute OR quota.used < %s RETURNING used""",
+                (limit,),
+            )
+            if not await cursor.fetchone():
+                raise AppError(
+                    "RATE_LIMIT", "Canlı paket sınırına ulaşıldı. Bir dakika bekleyin.", 429
+                )
+
+    app.state.reserve_live_package = reserve_live_package
+
     async def ensure_schema(conn):
         nonlocal schema_ready
         if not schema_ready:
@@ -62,6 +83,10 @@ def enable_neon_jury(app: FastAPI, dsn: str, pin: str) -> None:
                 await conn.execute(f"""CREATE TABLE IF NOT EXISTS {TABLE} (
                     id bytea PRIMARY KEY, expires timestamptz NOT NULL, school bytea NOT NULL
                 )""")
+                if get_settings().JURY_LIVE_PACKAGES:
+                    await conn.execute("""CREATE TABLE IF NOT EXISTS yetis_jury_ai_minute (
+                        id smallint PRIMARY KEY CHECK (id=1), minute timestamptz NOT NULL,
+                        used integer NOT NULL)""")
             schema_ready = True
 
     @app.middleware("http")

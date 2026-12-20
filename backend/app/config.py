@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     DEMO_MODE: bool = True
+    JURY_LIVE_PACKAGES: bool = False
     AI_PROVIDER: str = ""
     AI_API_KEY: SecretStr = SecretStr("")
     MODEL_GENERATE: str = ""
@@ -60,9 +61,17 @@ class Settings(BaseSettings):
 
     @property
     def ai_ready(self) -> bool:
-        """Canlı modda sağlayıcı ve anahtar tanımlı mı; demo modunda canlı çağrı yoktur."""
+        """Can the configured environment serve a PIN-authorized AI request?"""
         if self.DEMO_MODE:
-            return False
+            return bool(
+                self.JURY_LIVE_PACKAGES
+                and self.AI_PROVIDER == "gemini"
+                and self.AI_API_KEY.get_secret_value().strip()
+                and self.MODEL_GENERATE.strip()
+                and self.MODEL_CHECK.strip()
+                and len(self.LIVE_PIN.get_secret_value().strip()) >= 8
+                and self.LIVE_RATE_PER_MIN > 0
+            )
         return bool(self.AI_PROVIDER and self.AI_API_KEY.get_secret_value())
 
     def features(self) -> dict[str, bool]:

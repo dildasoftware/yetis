@@ -103,6 +103,11 @@ def require_live_pin(
     if settings.DEMO_MODE:
         return False
 
+    return validate_live_pin(x_live_pin)
+
+
+def validate_live_pin(x_live_pin: str | None) -> bool:
+    settings = get_settings()
     configured = settings.LIVE_PIN.get_secret_value().strip()
     if (
         not configured
