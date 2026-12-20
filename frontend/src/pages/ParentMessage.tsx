@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
+import { SchoolIdentity } from '../lib/schoolSession';
 import { useSearchParams } from 'react-router-dom';
 import { getHealth, getStudentPackages, getParentMessage } from '../api/client';
 import styles from '../components/ParentMessagePreview.module.css';
@@ -47,9 +48,9 @@ function DemoFamily() {
     <EmptyState title={strings.journey.familyLogin} />
   );
 }
-function FamilyInbox() {
+function FamilyInbox({ studentId = DEMO_STUDENT_ID }: { studentId?: string }) {
   const [selected, choose] = useState('');
-  const { state, retry } = useApi(() => getStudentPackages(DEMO_STUDENT_ID), []);
+  const { state, retry } = useApi(() => getStudentPackages(studentId), [studentId]);
   if (state.status === 'loading') return <LoadingState />;
   if (state.status === 'error') return <ErrorState error={state.error} onRetry={retry} />;
   if (!state.data.length) return <EmptyState title={strings.journey.inboxEmpty} />;
@@ -68,12 +69,13 @@ function FamilyInbox() {
           ))}
         </select>
       </label>
-      <MessageForSelection key={id} packageId={id} studentId={DEMO_STUDENT_ID} />
+      <MessageForSelection key={id} packageId={id} studentId={studentId} />
     </>
   );
 }
 
 export default function ParentMessage() {
+  const identity = useContext(SchoolIdentity);
   const [params] = useSearchParams();
   const useDemoSelection =
     import.meta.env.VITE_USE_MOCKS === '1' && !params.has('package') && !params.has('student');
@@ -83,7 +85,9 @@ export default function ParentMessage() {
   return (
     <section className={styles.page}>
       <h1>{copy.title}</h1>
-      {packageId && studentId ? (
+      {identity?.role === 'parent' && identity.student_id ? (
+        <FamilyInbox studentId={identity.student_id} />
+      ) : packageId && studentId ? (
         <MessageForSelection packageId={packageId} studentId={studentId} />
       ) : params.has('student') || params.has('package') ? (
         <EmptyState title={copy.missingSelection} />

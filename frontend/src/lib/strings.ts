@@ -4,6 +4,38 @@
 // Kısa, etken cümleler kur. Düğmelerde ve başlıklarda cümle düzeninde büyük harf kullan.
 
 export const strings = {
+  login: {
+    choose: 'Yetiş’e giriş',
+    lead: 'Devam etmek için hesabını seç.',
+    headline: 'Kaçırdığın ders seni bekliyor.',
+    accent: 'Birlikte yetişelim.',
+    intro: 'Ders telafisi, öğretmen desteği ve aile takibi bir arada.',
+    resources: 'Resmî eğitim kaynakları',
+    about: 'Yetiş’i tanı',
+    back: 'Hesap seçimine dön',
+    student: 'Öğrenci girişi',
+    teacher: 'Öğretmen girişi',
+    parent: 'Veli girişi',
+    descriptions: {
+      student: 'Ders paketlerin, soruların ve FenLab.',
+      teacher: 'Derslerin, paket onayların ve sınıf panon.',
+      parent: 'Çocuğunun telafi paketleri ve okul mesajları.',
+    },
+    code: 'Öğrenci kodu',
+    familyCode: 'Çocuğunun öğrenci kodu',
+    pin: 'Yetiş PIN’i',
+    teacherSetup: 'Bu cihazda ilk öğretmen girişin için bir Yetiş PIN’i belirle.',
+    help: 'Yetiş giriş bilgilerini okulundan alabilirsin.',
+    submit: 'Giriş yap',
+    busy: 'Giriş yapılıyor…',
+    show: 'Göster',
+    hide: 'Gizle',
+    invalid: 'Giriş bilgilerini kontrol edip yeniden dene.',
+    limited: 'Çok sayıda deneme yapıldı. Birkaç dakika sonra tekrar dene.',
+    offline: 'Okul sunucusuna ulaşılamadı. Bağlantını kontrol edip tekrar dene.',
+    exit: 'Çıkış yap',
+    exitError: 'Oturum kapatılamadı. Tekrar dene.',
+  },
   resources: {
     offlineSimulation: 'Bu simülasyon için internet gerekir.',
     offlineVideo: 'Bu videoyu izlemek için internet gerekir.',
@@ -423,7 +455,8 @@ export const strings = {
       filterEmptyPending: 'Bekleyen dersin yok, hepsine yetiştin!',
       filterEmptyDone: 'Henüz tamamladığın bir telafi yok.',
       coursesCtaTitle: '6. Sınıf Derslerim',
-      coursesCtaDesc: 'Matematik ve Fen Bilimleri konuları: eğitim videosu, PhET ve FenLab laboratuvarları ve ödevler.',
+      coursesCtaDesc:
+        'Matematik ve Fen Bilimleri konuları: eğitim videosu, PhET ve FenLab laboratuvarları ve ödevler.',
       coursesCtaBtn: 'Derslerime git',
       fenlabCtaTitle: 'FenLab Dijital İkiz',
       fenlabCtaDesc: '6 etkileşimli fen deneyini tarayıcıda internetsiz aç ve dene.',
@@ -465,7 +498,8 @@ export const strings = {
       keywordsTitle: 'Anahtar kavramlar',
       videoTitle: 'Doğrulanmış ders kaynakları',
       videoEmpty: 'Bu konu için henüz doğrulanmış video/kaynak bağlantısı eklenmedi.',
-      videoLoginNote: 'EBA ve MEBİ bağlantıları yeni sekmede açılır; okul hesabınla giriş gerekebilir.',
+      videoLoginNote:
+        'EBA ve MEBİ bağlantıları yeni sekmede açılır; okul hesabınla giriş gerekebilir.',
       videoOpen: 'Kaynağı yeni sekmede aç',
       videoComponentsTitle: 'Bu konuda neler öğreneceksin?',
       labTitle: 'İnteraktif laboratuvar',
@@ -479,7 +513,8 @@ export const strings = {
       labOpenAll: 'Tüm FenLab deneylerini aç',
       labQuickJumpTitle: 'Laboratuvar bulunan konular',
       labEmptyTitle: 'Bu konu için interaktif laboratuvar yok',
-      labEmptyDesc: 'Bu konuyu EBA/MEBİ kaynaklarından izleyebilir veya Ödev sekmesindeki öz-kontrol maddeleriyle pekiştirebilirsin.',
+      labEmptyDesc:
+        'Bu konuyu EBA/MEBİ kaynaklarından izleyebilir veya Ödev sekmesindeki öz-kontrol maddeleriyle pekiştirebilirsin.',
       labGoVideo: 'Eğitim videosuna geç',
       labGoHomework: 'Ödev sekmesine geç',
       homeworkTitle: 'Telafi ödevi ve öz-kontrol',
@@ -488,7 +523,8 @@ export const strings = {
       homeworkStart: 'Ödeve başla',
       homeworkReview: 'Tekrar çöz',
       homeworkNoneTitle: 'Bu konudan atanmış telafi ödevin yok',
-      homeworkNoneDesc: 'Kaçırdığın bir ders olmadığında aşağıdaki öğrenme maddeleriyle kendini kontrol edebilirsin.',
+      homeworkNoneDesc:
+        'Kaçırdığın bir ders olmadığında aşağıdaki öğrenme maddeleriyle kendini kontrol edebilirsin.',
       checklistTitle: 'Kendini kontrol et',
       checklistHint: 'Anladığın her maddeyi işaretle; ilerlemen bu tarayıcıda saklanır.',
       checklistProgress: (done: number, total: number) => `${done} / ${total} madde tamamlandı`,
@@ -518,7 +554,8 @@ export const strings = {
         density: {
           title: 'Yoğunluk & Batma-Yüzme',
           grade: '6. Sınıf',
-          summary: 'Kütle ve hacmi değiştirerek nesnelerin sıvıdaki yüzme ve batma durumlarını test et.',
+          summary:
+            'Kütle ve hacmi değiştirerek nesnelerin sıvıdaki yüzme ve batma durumlarını test et.',
         },
         pressure: {
           title: 'Sıvı Basıncı & Derinlik',

@@ -8,7 +8,9 @@ import styles from './AppShell.module.css';
 import { Logo } from './Logo';
 import { ModeIndicator } from './ModeBadge';
 import { ReadingControls } from './ReadingControls';
-import { RoleSwitch } from './RoleSwitch';
+import { useContext, useState } from 'react';
+import { logoutTeacher } from '../api/client';
+import { SchoolIdentity, schoolHome } from '../lib/schoolSession';
 
 interface NavItem {
   to: string;
@@ -108,8 +110,7 @@ function RoleNav({ flags }: { flags: Record<string, boolean> }) {
   return (
     <nav aria-label={strings.nav.label} className={styles.nav}>
       {items.map((item) => {
-        const isReview =
-          item.icon === 'review' && pathname.startsWith('/teacher/package/');
+        const isReview = item.icon === 'review' && pathname.startsWith('/teacher/package/');
         return (
           <NavLink
             key={item.to}
@@ -150,6 +151,17 @@ function StudentNav({ studentId, flags }: { studentId: string; flags: Record<str
 
 /** Üst çubuk + öğretmen için koyu lacivert yan menü + öğrenci için sade ortaokul üst menüsü. */
 export function AppShell() {
+  const identity = useContext(SchoolIdentity);
+  const [exitError, setExitError] = useState(false);
+  const home = identity ? schoolHome(identity) : '/';
+  async function signOut() {
+    try {
+      await logoutTeacher();
+      window.location.replace('/');
+    } catch {
+      setExitError(true);
+    }
+  }
   const { state } = useApi(getHealth, []);
   const flags = state.status === 'ready' ? state.data.features : {};
   const { pathname, search } = useLocation();
@@ -173,13 +185,21 @@ export function AppShell() {
           </span>
         ) : null}
         {!isHome ? (
-          <Link to="/" className={styles.brand}>
+          <Link to={home} className={styles.brand}>
             <Logo withName name={strings.app.name} size={36} />
           </Link>
         ) : null}
         {isStudent ? <StudentNav studentId={studentId} flags={flags} /> : null}
         <div className={styles.roles}>
-          <RoleSwitch current={role} />
+          {identity?.role && (
+            <>
+              <span>{strings.roles[identity.role]}</span>{' '}
+              <button type="button" onClick={signOut}>
+                {strings.login.exit}
+              </button>
+            </>
+          )}
+          {exitError && <span role="alert">{strings.login.exitError}</span>}
         </div>
         <div className={styles.tools}>
           {isStudent ? <ReadingControls /> : null}
@@ -188,7 +208,7 @@ export function AppShell() {
       </header>
       {hasSideNav && role ? (
         <aside className={styles.side}>
-          <Link className={styles.sideBrand} to="/">
+          <Link className={styles.sideBrand} to={home}>
             <Logo withName name={strings.app.name} size={36} />
           </Link>
           <RoleNav flags={flags} />

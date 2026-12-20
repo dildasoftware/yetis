@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from app.db import get_conn
 from app.main import create_app
 from app.routers.packages import get_ai_provider
+from tests.school_client import teacher_client
 
 T = TypeVar("T", bound=BaseModel)
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -69,7 +70,7 @@ class _FakeFlowProvider:
 def _client_with(provider: _FakeFlowProvider) -> TestClient:
     app = create_app()
     app.dependency_overrides[get_ai_provider] = lambda: provider
-    return TestClient(app)
+    return teacher_client(app)
 
 
 def test_generate_reuse_regenerate_and_missed_ref():
