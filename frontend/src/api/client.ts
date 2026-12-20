@@ -179,6 +179,7 @@ export const askScienceChatbot = (body: ChatRequest) =>
 
 export type SchoolRole = 'teacher' | 'student' | 'parent';
 export type SchoolSession = {
+  quick_demo?: boolean;
   role: SchoolRole | null;
   student_id?: string | null;
   setup: boolean;

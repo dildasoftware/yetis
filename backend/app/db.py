@@ -16,6 +16,10 @@ CREATE TABLE IF NOT EXISTS member_accounts (
 CREATE TABLE IF NOT EXISTS member_sessions (
     digest BLOB PRIMARY KEY, expires INTEGER NOT NULL, role TEXT NOT NULL, student_id TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS school_invites (
+    digest BLOB NOT NULL UNIQUE, role TEXT NOT NULL, student_id TEXT NOT NULL,
+    expires INTEGER NOT NULL, PRIMARY KEY(role, student_id)
+);
 CREATE TABLE IF NOT EXISTS sms_outbox (
     package_id TEXT NOT NULL, student_id TEXT NOT NULL, text TEXT NOT NULL,
     status TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY(package_id,student_id)
