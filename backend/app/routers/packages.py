@@ -31,8 +31,13 @@ async def generate(
     allow_live: Annotated[bool, Depends(require_live_pin)],
     provider: Annotated[AIProvider, Depends(get_ai_provider)],
     regenerate: Annotated[bool, Query()] = False,
+    return_package_id: str | None = None,
 ) -> Package:
     effective_provider = select_provider(provider, allow_live=allow_live)
+    if return_package_id is not None:
+        return await packages.regenerate_return_package(
+            return_package_id, body.slot_id, body.date, effective_provider
+        )
     return await packages.generate_for_slot(
         body.slot_id,
         body.date,

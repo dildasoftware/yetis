@@ -195,7 +195,13 @@ def student_packages(
     for pkg in _approved_packages():
         if student_id not in active_source.absent_ids_for_slot(pkg.slot_id, pkg.date):
             continue
-        if is_over_threshold(student_id, date.fromisoformat(pkg.date), source=active_source):
+        if pkg.id.startswith("RP-"):
+            expected = packages.return_package_id(
+                student_id, pkg.slot_id, pkg.date, pkg.match.outcome_id or ""
+            )
+            if not get_settings().FEATURE_RETURN_PLAN or pkg.id != expected:
+                continue
+        elif is_over_threshold(student_id, date.fromisoformat(pkg.date), source=active_source):
             continue
         progress = load_progress(student_id, pkg.id)
         states = question_states(pkg, progress)

@@ -28,7 +28,7 @@ def _approved_packages_up_to(on_iso: str) -> list[tuple[Package, date]]:
         rows = conn.execute(
             """
             SELECT body, approved_at FROM packages
-            WHERE status = 'approved' AND date <= ?
+            WHERE status = 'approved' AND date <= ? AND id NOT GLOB 'RP-*'
             ORDER BY date ASC, slot_id ASC
             """,
             (on_iso,),
