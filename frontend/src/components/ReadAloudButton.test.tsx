@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ReadAloudButton } from './ReadAloudButton';
+import { QuestionCard } from './QuestionCard';
 
 const sentence = 'Rakamları topla.';
 function speech(languages: string[]) {
@@ -17,6 +18,36 @@ function speech(languages: string[]) {
   return synth;
 }
 afterEach(() => vi.unstubAllGlobals());
+it('reads choices and only includes the hint after it is opened', async () => {
+  const synth = speech(['tr-TR']);
+  const user = userEvent.setup();
+  const question = {
+    id: 'Q1',
+    type: 'choice' as const,
+    text: 'Hangisi çifttir?',
+    choices: ['3', '6'],
+    hint: 'İkişer say.',
+    steps: ['Doğru sonuç altıdır.'],
+    answer_index: 1,
+  };
+  render(
+    <QuestionCard
+      question={question}
+      listen
+      number={1}
+      total={3}
+      onAnswer={vi.fn()}
+      onNext={vi.fn()}
+    />,
+  );
+  await user.click(screen.getByRole('button', { name: 'Dinle' }));
+  expect(synth.speak.mock.calls[0][0].text).toBe('Hangisi çifttir? A. 3 B. 6');
+  await user.click(screen.getByRole('button', { name: 'Takıldım, ipucu ver' }));
+  await user.click(screen.getByRole('button', { name: 'Dinle' }));
+  const text = synth.speak.mock.calls[1][0].text;
+  expect(text).toContain(question.hint);
+  expect(text).not.toContain(question.steps[0]);
+});
 it('uses the selected speed and volume for the utterance', async () => {
   const synth = speech(['tr-TR']);
   const user = userEvent.setup();
