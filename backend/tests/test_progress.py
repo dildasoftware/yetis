@@ -157,6 +157,7 @@ def test_unknown_student_is_404(client):
 
 
 def test_weekly_topic_follows_package_week():
+    assert catalog.weekly_topic(6, "MATH", "2026-12-21") == ""
     assert catalog.weekly_topic(6, "MATH", "2026-12-14") == "Bölünebilme Kriterleri"
     assert (
         catalog.weekly_topic(6, "MATH", "2026-12-08") == "Bir Doğal Sayının Çarpanları ve Katları"

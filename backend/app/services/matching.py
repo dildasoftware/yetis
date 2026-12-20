@@ -65,22 +65,9 @@ async def match_outcome(
     )
 
 
-def match_from_weekly_plan(
-    weekly_plans: list[WeeklyPlan],
-    grade: int,
-    subject: Subject,
-) -> MatchResult:
-    """Not yoksa haftalık plandaki ilk kazanımı tahmini olarak döndürür."""
-    for plan in weekly_plans:
-        if plan.grade == grade and plan.subject == subject and plan.outcome_ids:
-            return MatchResult(
-                outcome_id=plan.outcome_ids[0],
-                confidence="low",
-                evidence_quote="",
-                is_estimated=True,
-            )
+def match_from_weekly_plan(plan: WeeklyPlan) -> MatchResult:
     return MatchResult(
-        outcome_id=None,
+        outcome_id=next(iter(plan.outcome_ids), None),
         confidence="low",
         evidence_quote="",
         is_estimated=True,
