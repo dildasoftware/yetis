@@ -2,8 +2,10 @@ from datetime import date
 
 from app import seed
 from app.config import get_settings
+from app.errors import ValidationFailedError
 from app.schemas.common import Subject
 from app.schemas.curriculum import ContentLink
+from app.schemas.school import WeeklyPlan
 
 MAX_CONTENT_LINKS = 2
 
@@ -17,15 +19,21 @@ KIND_PRIORITY = {
 }
 
 
-def weekly_topic(grade: int, subject: Subject, on_date: str) -> str:
-    """Paketin tarihinin haftasındaki konu; o hafta plan yoksa aynı ders için ilk plan."""
-    iso = date.fromisoformat(on_date).isocalendar()
+def weekly_plan(grade: int, subject: Subject, on_date: str) -> WeeklyPlan | None:
+    try:
+        iso = date.fromisoformat(on_date).isocalendar()
+    except ValueError as exc:
+        raise ValidationFailedError("Geçerli bir ders tarihi girin.") from exc
     week = f"{iso.year}-W{iso.week:02d}"
-    plans = [p for p in seed.load_weekly_plan() if p.grade == grade and p.subject == subject]
-    for plan in plans:
-        if plan.week == week:
-            return plan.topic
-    return plans[0].topic if plans else ""
+    for plan in seed.load_weekly_plan():
+        if plan.grade == grade and plan.subject == subject and plan.week == week:
+            return plan
+    return None
+
+
+def weekly_topic(grade: int, subject: Subject, on_date: str) -> str:
+    plan = weekly_plan(grade, subject, on_date)
+    return plan.topic if plan else ""
 
 
 def _is_verified(link: ContentLink) -> bool:
