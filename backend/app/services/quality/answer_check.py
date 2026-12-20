@@ -54,6 +54,29 @@ def _single_match(indices: list[int]) -> tuple[bool, int | None]:
     return (True, indices[0]) if len(indices) == 1 else (True, None)
 
 
+_MISSING_DIGIT_RE = re.compile(
+    r"üç basamaklı (?P<number>[0-9a-z]{3}) sayısı (?P<divisor>[1-9][0-9]?) ile "
+    r"tam (?:bölünebilmektedir|bölünür)\. buna göre ['’]?(?P<digit>[a-z])['’]? "
+    r"yerine hangi rakam gelebilir\?"
+)
+
+
+def _solve_missing_digit(question: Question) -> tuple[bool, int | None] | None:
+    match = _MISSING_DIGIT_RE.fullmatch(" ".join(lower_tr(question.text).split()))
+    if not match:
+        return None
+    number, divisor, digit = match.groups()
+    choices = [choice.strip() for choice in question.choices]
+    if number.count(digit) != 1 or not number.replace(digit, "").isdigit():
+        return None
+    if not all(re.fullmatch(r"[0-9]", choice) for choice in choices):
+        return None
+    candidates = [number.replace(digit, choice) for choice in choices]
+    return _single_match(
+        [i for i, n in enumerate(candidates) if n[0] != "0" and int(n) % int(divisor) == 0]
+    )
+
+
 def _solve_divisibility(question: Question) -> tuple[bool, int | None] | None:
     norm = lower_tr(question.text)
     if "hangi" not in norm:
@@ -114,6 +137,12 @@ def _solve_int_op(question: Question) -> tuple[bool, int | None] | None:
 
 def solve_by_rule(question: Question) -> tuple[bool, int | None]:
     """Desteklenen matematik kalıplarını yapay zekâ kullanmadan çözer."""
+    digit = _solve_missing_digit(question)
+    if digit is not None:
+        return digit
+    if "yerine hangi rakam" in lower_tr(question.text):
+        # Substituting a digit is a different operation from dividing each choice.
+        return (False, None)
     div = _solve_divisibility(question)
     if div is not None:
         return div
