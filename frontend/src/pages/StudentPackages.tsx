@@ -245,7 +245,7 @@ export default function StudentPackages() {
           </p>
         </div>
         <div className={styles.mascotWrap}>
-          <Mascot size={92} variant="lid" />
+          <Mascot size={92} variant="turtle" />
         </div>
       </header>
 
