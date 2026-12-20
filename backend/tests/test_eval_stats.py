@@ -102,3 +102,29 @@ async def test_evaluate_set1_with_fake_provider(tmp_path):
     assert summary["correct"] == 1
     assert summary["accuracy"] == 1.0
     assert "baseline" in summary
+
+
+async def test_evaluate_set1_counts_final_nonmatches_and_skips_pending(tmp_path):
+    from app import seed
+
+    row = {"split": "test", "subject": "MATH", "grade": 6, "text": "Şiir okuduk."}
+    decisions = [
+        {"gold": None, "resolved_by": None, "gold_finalized": True},
+        {"gold": None, "resolved_by": "reviewer", "text": "3 ile bölünebilme"},
+        {"gold": None, "resolved_by": None},
+        {"gold": None, "gold_finalized": False},
+        {"gold_finalized": True},
+        {"gold": None, "gold_finalized": True, "split": "dev"},
+    ]
+    path = tmp_path / "set1_notes.jsonl"
+    path.write_text(
+        "\n".join(json.dumps(row | decision) for decision in decisions), encoding="utf-8"
+    )
+
+    summary = await evaluate_set1(
+        "test", seed.load_outcomes(), provider=_FakeEvalProvider(), data_dir=tmp_path
+    )
+    for result in (summary, summary["baseline"]):
+        assert result["n"] == 2
+        assert result["correct"] == 1
+        assert result["accuracy"] == 0.5
