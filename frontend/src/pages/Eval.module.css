@@ -71,12 +71,22 @@
   color: var(--primary);
 }
 
-.raw {
-  margin: 0;
-  padding: var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--navy);
-  color: #f4f1ff;
-  font-size: 0.82rem;
-  overflow-x: auto;
+.kpi .details {
+  font: inherit;
+  color: var(--ink);
+}
+.track {
+  display: block;
+  position: relative;
+  height: 0.4rem;
+  margin-top: 0.4rem;
+  border-radius: 1rem;
+  background: var(--surface);
+}
+.track span {
+  position: absolute;
+  min-width: 2px;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
 }
