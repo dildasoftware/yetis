@@ -9,7 +9,9 @@ from pydantic import BaseModel, SecretStr
 from app.ai import LiveAIProvider
 from app.config import get_settings
 from app.main import create_app
+from app.routers.chatbot import get_ai_provider
 from app.schemas.chatbot import ChatRequest
+from app.security import require_live_pin
 from app.services.chatbot import answer_question, load_vocabulary, retrieve_chunks, safe_question
 from app.services.school_auth import provision_member
 from tests.school_client import teacher_client
@@ -96,7 +98,11 @@ def test_chat_endpoint_rejects_parent_session() -> None:
 
 def test_chat_endpoint_allows_student_session() -> None:
     pin = secrets.token_urlsafe()
-    with TestClient(create_app(), base_url="https://school.test") as client:
+    app = create_app()
+    provider = CapturingProvider()
+    app.dependency_overrides[require_live_pin] = lambda: True
+    app.dependency_overrides[get_ai_provider] = lambda: provider
+    with TestClient(app, base_url="https://school.test") as client:
         provision_member("student", SID, SecretStr(pin))
         assert client.post(
             BASE + "/auth/login", json={"role": "student", "student_id": SID, "pin": pin}
@@ -106,6 +112,7 @@ def test_chat_endpoint_allows_student_session() -> None:
     body = response.json()
     assert body["mode"] == "RAG_LOCAL"
     assert len(body["sources"]) >= 1
+    assert provider.calls == []
 
 
 def test_chat_endpoint_allows_teacher_session() -> None:

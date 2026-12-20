@@ -145,7 +145,7 @@ export default function Login() {
               <i />
             </div>
             <div className={styles.figure}>
-              <Mascot size={148} />
+              <Mascot size={148} variant="turtle" />
             </div>
             <b>✦</b>
           </div>

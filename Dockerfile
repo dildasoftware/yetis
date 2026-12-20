@@ -14,6 +14,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/app/ app/
 COPY backend/data/ data/
 COPY backend/eval/ eval/
+COPY fenbilimleri_chatbot_db/chroma.sqlite3 /srv/fenbilimleri_chatbot_db/chroma.sqlite3
 COPY --from=ui /build/frontend/dist /srv/frontend/dist
 RUN useradd --system --create-home yetis && chown yetis /srv/backend
 USER yetis
