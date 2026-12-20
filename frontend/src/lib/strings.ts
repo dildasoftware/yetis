@@ -120,6 +120,9 @@ export const strings = {
       empty: 'Demo bilgileri henüz hazır değil.',
     },
     teacherToday: {
+      caughtUp: 'öğrenci yetişti',
+      underReview: 'paket incelemede',
+      progressUnavailable: 'İlerleme alınamadı',
       title: 'Bugünün dersleri',
       loading: 'Bugünün dersleri yükleniyor…',
       summary: (students: number, lessons: number) =>
@@ -293,6 +296,7 @@ export const strings = {
       finish: 'Isınmayı bitir',
     },
     studentPackages: {
+      boxes: 'Yetiş kutuların',
       title: 'Seni bekleyen dersler',
       loading: 'Derslerin yükleniyor…',
       lead: 'Kaçırdığın dersi kısa adımlarla öğren. Telafilerini öğretmenin onayladı.',

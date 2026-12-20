@@ -79,7 +79,9 @@ it('joins the catch-up reason to the question in the package row', async () => {
 it('submits only new absences and keeps the unsaved lesson note', async () => {
   const user = userEvent.setup();
   const send = setup('/teacher');
-  await screen.findByText(t.markAttendance);
+  const attendance = await screen.findByText(t.markAttendance);
+  expect(attendance).toHaveAttribute('aria-expanded', 'false');
+  await user.click(attendance);
   const note = screen.getAllByRole('textbox')[0];
   await user.type(note, 'XYZ');
   const lesson = screen.getByText(new RegExp(t.period(2)), { selector: 'summary' });
@@ -108,6 +110,7 @@ it('submits only new absences and keeps the unsaved lesson note', async () => {
 it('posts a date range without a reason and reports duplicates', async () => {
   const user = userEvent.setup();
   const send = setup('/teacher');
+  await user.click(await screen.findByText(t.markAttendance));
   const open = await screen.findByRole('button', { name: t.enterAbsenceRange });
   const dialog = document.querySelector('dialog')!;
   dialog.showModal = () => dialog.setAttribute('open', '');
