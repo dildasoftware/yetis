@@ -7,6 +7,8 @@ import {
   getStudentPackages,
   getParentMessage,
 } from '../api/client';
+import { FamilyMessageThread } from '../components/FamilyMessageThread';
+import { FamilyOverviewPanel } from '../components/FamilyOverviewPanel';
 import { Mascot } from '../components/Mascot';
 import { formatLongDate } from '../lib/demo';
 import panel from './FamilyInbox.module.css';
@@ -114,44 +116,49 @@ function FamilyInbox({ studentId = DEMO_STUDENT_ID }: { studentId?: string }) {
   const questions = Object.values(card.question_states ?? {});
   const done = questions.filter((state) => state === 'done').length;
   const family = identity?.role === 'parent' && import.meta.env.VITE_USE_MOCKS !== '1';
+  const canSendMessage = family || import.meta.env.VITE_USE_MOCKS === '1';
   return (
-    <div className={panel.grid}>
-      <section className={panel.card}>
-        <label className={panel.select}>
-          {strings.journey.inbox}{' '}
-          <select value={id} onChange={(e) => choose(e.target.value)}>
-            {state.data.map((p) => (
-              <option key={p.package_id} value={p.package_id}>
-                {strings.subjects[p.subject]} · {p.topic} · {formatLongDate(p.date)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <div className={panel.lesson}>
-          <p className={panel.subject}>{strings.subjects[card.subject]}</p>
-          <h2>{card.topic}</h2>
-          <p>{formatLongDate(card.date)}</p>
-        </div>
-        <h3>{copy.lesson}</h3>
-        <strong className={panel.state}>{strings.status.progress[card.state]}</strong>
-        {questions.length > 0 && (
-          <div className={panel.progress}>
-            <span>{copy.questions(done, questions.length)}</span>
-            <progress
-              aria-label={copy.questions(done, questions.length)}
-              value={done}
-              max={questions.length}
-            />
+    <div className={panel.stack}>
+      <FamilyOverviewPanel studentId={studentId} />
+      <div className={panel.grid}>
+        <section className={panel.card}>
+          <label className={panel.select}>
+            {strings.journey.inbox}{' '}
+            <select value={id} onChange={(e) => choose(e.target.value)}>
+              {state.data.map((p) => (
+                <option key={p.package_id} value={p.package_id}>
+                  {strings.subjects[p.subject]} · {p.topic} · {formatLongDate(p.date)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className={panel.lesson}>
+            <p className={panel.subject}>{strings.subjects[card.subject]}</p>
+            <h2>{card.topic}</h2>
+            <p>{formatLongDate(card.date)}</p>
           </div>
-        )}
-        <p>{copy.support[card.state]}</p>
-      </section>
-      <MessageForSelection
-        key={id + studentId}
-        packageId={id}
-        studentId={studentId}
-        family={family}
-      />
+          <h3>{copy.lesson}</h3>
+          <strong className={panel.state}>{strings.status.progress[card.state]}</strong>
+          {questions.length > 0 && (
+            <div className={panel.progress}>
+              <span>{copy.questions(done, questions.length)}</span>
+              <progress
+                aria-label={copy.questions(done, questions.length)}
+                value={done}
+                max={questions.length}
+              />
+            </div>
+          )}
+          <p>{copy.support[card.state]}</p>
+        </section>
+        <MessageForSelection
+          key={id + studentId}
+          packageId={id}
+          studentId={studentId}
+          family={family}
+        />
+      </div>
+      <FamilyMessageThread studentId={studentId} packageId={id} canSend={canSendMessage} />
     </div>
   );
 }

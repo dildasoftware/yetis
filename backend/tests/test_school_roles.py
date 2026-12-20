@@ -34,11 +34,31 @@ def test_scoped_member_session(role):
         message = base + f"/packages/{PKG_ID}/parent-message"
         if role == "student":
             assert client.post(message + "/acknowledge").status_code == 403
+            assert client.get(base + f"/students/{sid}/family-overview").status_code == 403
+            assert client.get(base + f"/students/{sid}/family-messages").status_code == 403
+            assert (
+                client.post(
+                    base + f"/students/{sid}/family-messages", json={"body": "Merhaba"}
+                ).status_code
+                == 403
+            )
+            assert client.get(base + "/family-messages").status_code == 403
             assert [s["id"] for s in roster.json()["students"]] == [sid]
             assert client.get(base + f"/packages/{PKG_ID}").status_code == 200
             assert client.get(message, params={"student_id": sid}).status_code == 403
         else:
             assert roster.status_code == 403
+            assert client.get(base + f"/students/{sid}/family-overview").status_code == 200
+            assert client.get(base + "/students/S6A-02/family-overview").status_code == 403
+            assert client.get(base + f"/students/{sid}/family-messages").status_code == 200
+            assert client.get(base + "/students/S6A-02/family-messages").status_code == 403
+            assert (
+                client.post(
+                    base + "/students/S6A-02/family-messages", json={"body": "Merhaba"}
+                ).status_code
+                == 403
+            )
+            assert client.get(base + "/family-messages").status_code == 403
             assert client.get(message, params={"student_id": sid}).is_success
             assert client.get(message, params={"student_id": "S6A-02"}).status_code == 403
             assert (

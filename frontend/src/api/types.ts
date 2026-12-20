@@ -334,3 +334,62 @@ export interface ReturnPlanItem {
   package_id: string | null;
   is_estimated: boolean;
 }
+
+export type FamilyAttendanceState = ProgressState | 'preparing';
+export type FamilyMessageRole = 'parent' | 'teacher';
+
+export interface FamilyAttendanceStats {
+  absent_days: number;
+  missed_lessons: number;
+  caught_up_lessons: number;
+  caught_up_days: number;
+  pending_lessons: number;
+  completion_percent: number;
+  caught_up_dates: string[];
+}
+
+export interface FamilyAttendanceEntry {
+  date: string;
+  slot_id: string;
+  period: number;
+  subject: Subject;
+  topic: string;
+  package_id: string | null;
+  state: FamilyAttendanceState;
+  caught_up_at: string | null;
+}
+
+export interface SubjectCurriculumProgress {
+  subject: Subject;
+  current_outcome_id: string;
+  current_theme: string;
+  current_topic: string;
+  current_outcome_text: string;
+  latest_note: string | null;
+  latest_lesson_date: string | null;
+  completed_outcomes: number;
+  total_outcomes: number;
+  progress_percent: number;
+  next_outcome_id: string | null;
+  next_outcome_text: string | null;
+}
+
+export interface FamilyOverview {
+  student_id: string;
+  display_name: string;
+  class_id: string;
+  grade: number;
+  stats: FamilyAttendanceStats;
+  attendance: FamilyAttendanceEntry[];
+  curriculum: SubjectCurriculumProgress[];
+}
+
+export interface FamilyMessageItem {
+  id: number;
+  student_id: string;
+  student_name: string;
+  package_id: string | null;
+  sender_role: FamilyMessageRole;
+  body: string;
+  created: number;
+}
