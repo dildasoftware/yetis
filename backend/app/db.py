@@ -1,6 +1,10 @@
 import sqlite3
+from contextvars import ContextVar
+from pathlib import Path
 
 from app.config import get_settings
+
+visitor_database: ContextVar[Path | None] = ContextVar("visitor_database", default=None)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS seed_history (name TEXT PRIMARY KEY);
@@ -53,7 +57,7 @@ CREATE TABLE IF NOT EXISTS ai_cache (
 
 
 def get_conn() -> sqlite3.Connection:
-    conn = sqlite3.connect(get_settings().DB_PATH)
+    conn = sqlite3.connect(visitor_database.get() or get_settings().DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
 
