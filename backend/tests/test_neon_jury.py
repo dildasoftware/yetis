@@ -17,6 +17,7 @@ async def test_two_function_instances_preserve_visits_and_simultaneous_answers(m
 
     pin = secrets.token_urlsafe(32)
     monkeypatch.setenv("DEMO_TEACHER_PIN", pin)
+    monkeypatch.setenv("FEATURE_JOURNEY", "1")
     get_settings.cache_clear()
 
     def instance():
