@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
@@ -9,9 +9,11 @@ from app.services.school_auth import (
     SESSION_SECONDS,
     AuthProvider,
     Role,
+    activate_invite,
     auth_provider,
     can_enroll,
     enroll,
+    invite_member,
 )
 from app.services.school_sms import Delivery, SmsSender, dispatch, history, sms_sender
 
@@ -37,6 +39,38 @@ class Login(Credentials):
     student_id: str = Field(default="", max_length=80)
 
 
+class InviteRecipient(Recipient):
+    role: Literal["student", "parent"]
+
+
+class Registration(Credentials):
+    invite: SecretStr = Field(min_length=1, max_length=128)
+
+
+def _registration_origin(request: Request) -> None:
+    _same_origin(request)
+    if request.url.scheme != "https" and not _local(request):
+        raise AppError("AUTH_REQUIRED", "Kayıt için güvenli bağlantı gerekir.", 403)
+
+
+@router.post("/auth/invites", status_code=201)
+def create_invite(body: InviteRecipient, request: Request, response: Response, auth: Auth):
+    _registration_origin(request)
+    identity = auth.verify(request.cookies.get(COOKIE, ""))
+    if not identity or identity.role != "teacher":
+        raise AppError("AUTH_REQUIRED", "Öğretmen girişi gerekiyor.", 401)
+    response.headers["Cache-Control"] = "no-store"
+    return {"invite": invite_member(body.role, body.student_id)}
+
+
+@router.post("/auth/register", status_code=201)
+def register(body: Registration, request: Request, response: Response):
+    _registration_origin(request)
+    role, student_id = activate_invite(body.invite, body.pin)
+    response.headers["Cache-Control"] = "no-store"
+    return {"role": role, "student_id": student_id}
+
+
 def _same_origin(request: Request) -> None:
     origin = request.headers.get("origin")
     if origin and origin != str(request.base_url).rstrip("/"):
@@ -59,6 +93,11 @@ def session(request: Request, response: Response, auth: Auth):
         "role": identity.role if identity else None,
         "student_id": identity.student_id if identity else None,
         "setup": _local(request) and can_enroll(),
+        **(
+            {"offline_until": identity.expires}
+            if identity and identity.role == "student" and get_settings().FEATURE_OFFLINE
+            else {}
+        ),
     }
 
 

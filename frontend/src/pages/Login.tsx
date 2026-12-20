@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams, useLocation } from 'react-router-dom';
 import {
   ApiError,
   enrollTeacher,
   getSchoolSession,
   loginSchool,
+  request,
   type SchoolRole,
 } from '../api/client';
 import { Logo } from '../components/Logo';
@@ -31,7 +32,15 @@ function RoleIcon({ role }: { role: SchoolRole }) {
   );
 }
 
-function Credentials({ role, setup }: { role: SchoolRole; setup: boolean }) {
+function Credentials({
+  role,
+  setup,
+  quickDemo,
+}: {
+  role: SchoolRole;
+  setup: boolean;
+  quickDemo: boolean;
+}) {
   const navigate = useNavigate();
   const [code, setCode] = useState('');
   const [pin, setPin] = useState('');
@@ -71,7 +80,7 @@ function Credentials({ role, setup }: { role: SchoolRole; setup: boolean }) {
       </Link>
       <RoleIcon role={role} />
       <h1>{copy[role]}</h1>
-      <p>{copy.descriptions[role]}</p>
+      <p>{quickDemo ? copy.quickDemo[role] : copy.descriptions[role]}</p>
       <form onSubmit={submit}>
         {role !== 'teacher' && (
           <label>
@@ -91,7 +100,7 @@ function Credentials({ role, setup }: { role: SchoolRole; setup: boolean }) {
             id="school-pin"
             type={visible ? 'text' : 'password'}
             autoComplete={first ? 'new-password' : 'current-password'}
-            minLength={6}
+            minLength={quickDemo ? 1 : 6}
             maxLength={128}
             required
             value={pin}
@@ -109,14 +118,108 @@ function Credentials({ role, setup }: { role: SchoolRole; setup: boolean }) {
         <button className={styles.submit} disabled={busy}>
           {busy ? copy.busy : copy.submit} <span aria-hidden="true">→</span>
         </button>
-        <small>{first ? copy.teacherSetup : copy.help}</small>
+        <small>
+          {first ? copy.teacherSetup : role === 'teacher' ? copy.teacherHelp : copy.memberHelp}
+        </small>
       </form>
+    </>
+  );
+}
+
+function Register() {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [account, setAccount] = useState<{ role: 'student' | 'parent'; student_id: string } | null>(
+    null,
+  );
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const pin = String(data.get('pin'));
+    if (pin !== data.get('repeat')) {
+      setError(copy.mismatch);
+      return;
+    }
+    setError('');
+    setBusy(true);
+    try {
+      const result = await request<{ role: 'student' | 'parent'; student_id: string }>(
+        'POST',
+        '/auth/register',
+        { invite: String(data.get('invite')).trim(), pin },
+      );
+      setAccount(result);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : copy.offline);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      <Link className={styles.back} to="/">
+        ← {copy.back}
+      </Link>
+      <h1>{account ? copy.activated : copy.register}</h1>
+      {account ? (
+        <>
+          <p>
+            {copy[account.role]} · {copy.code} <strong>{account.student_id}</strong>
+          </p>
+          <Link className={styles.registerLink} to={loginPaths[account.role]}>
+            {copy.enterAccount} →
+          </Link>
+        </>
+      ) : (
+        <>
+          <p>{copy.registerHelp}</p>
+          <form onSubmit={submit}>
+            <label>
+              {copy.inviteLabel}
+              <input name="invite" required maxLength={128} autoComplete="off" spellCheck={false} />
+            </label>
+            <label>
+              {copy.newPin}
+              <input
+                name="pin"
+                type="password"
+                required
+                minLength={6}
+                maxLength={128}
+                autoComplete="new-password"
+                aria-describedby="pin-help"
+              />
+            </label>
+            <small id="pin-help">{copy.pinHint}</small>
+            <label>
+              {copy.pinRepeat}
+              <input
+                name="repeat"
+                type="password"
+                required
+                minLength={6}
+                maxLength={128}
+                autoComplete="new-password"
+              />
+            </label>
+            {error && (
+              <p className={styles.error} role="alert">
+                {error}
+              </p>
+            )}
+            <button className={styles.submit} disabled={busy}>
+              {copy.register}
+            </button>
+          </form>
+        </>
+      )}
     </>
   );
 }
 
 export default function Login() {
   const { kind } = useParams();
+  const registration = useLocation().pathname === '/kayit';
   const role = roles.find((r) => loginPaths[r] === '/giris/' + kind);
   const { state } = useApi(getSchoolSession, []);
   if (kind && !role) return <Navigate to="/" replace />;
@@ -151,11 +254,14 @@ export default function Login() {
           </div>
         </section>
         <section className={styles.panel}>
-          {role ? (
+          {registration ? (
+            <Register />
+          ) : role ? (
             <Credentials
               key={role}
               role={role}
               setup={state.status === 'ready' && state.data.setup}
+              quickDemo={state.status === 'ready' && state.data.quick_demo === true}
             />
           ) : (
             <>
@@ -175,15 +281,26 @@ export default function Login() {
               </nav>
             </>
           )}
+          {!registration && role !== 'teacher' && (
+            <Link className={styles.registerLink} to="/kayit">
+              {copy.register} →
+            </Link>
+          )}
         </section>
       </div>
       <footer className={styles.footer}>
-        <strong>{copy.resources}</strong>
+        <div>
+          <strong>{copy.resources}</strong>
+          <small>{copy.portals}</small>
+        </div>
         <a href="https://www.eba.gov.tr/" target="_blank" rel="noopener noreferrer">
-          EBA ↗
+          {copy.officialSites[0]} ↗
         </a>
         <a href="https://e-okul.meb.gov.tr/" target="_blank" rel="noopener noreferrer">
-          e-Okul ↗
+          {copy.officialSites[1]} ↗
+        </a>
+        <a href="https://www.meb.gov.tr/" target="_blank" rel="noopener noreferrer">
+          {copy.officialSites[2]} ↗
         </a>
       </footer>
     </main>

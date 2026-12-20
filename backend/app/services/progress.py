@@ -1,10 +1,12 @@
 import json
+import sqlite3
+from contextlib import closing
 from datetime import UTC, date, datetime
 
 from app import seed
 from app.config import get_settings
 from app.db import get_conn
-from app.errors import NotFoundError, ValidationFailedError
+from app.errors import ConflictError, NotFoundError, ValidationFailedError
 from app.schemas.common import ProgressState
 from app.schemas.package import Package, Question
 from app.schemas.progress import (
@@ -39,14 +41,15 @@ def get_approved_package(package_id: str) -> Package:
 
 
 def load_progress(student_id: str, package_id: str) -> Progress | None:
-    conn = get_conn()
-    try:
-        row = conn.execute(
-            "SELECT * FROM progress WHERE student_id = ? AND package_id = ?",
-            (student_id, package_id),
-        ).fetchone()
-    finally:
-        conn.close()
+    with closing(get_conn()) as conn:
+        return _read_progress(conn, student_id, package_id)
+
+
+def _read_progress(conn: sqlite3.Connection, student_id: str, package_id: str) -> Progress | None:
+    row = conn.execute(
+        "SELECT * FROM progress WHERE student_id = ? AND package_id = ?",
+        (student_id, package_id),
+    ).fetchone()
     if row is None:
         return None
     return Progress(
@@ -61,30 +64,25 @@ def load_progress(student_id: str, package_id: str) -> Progress | None:
     )
 
 
-def _save_progress(progress: Progress) -> None:
-    conn = get_conn()
-    try:
-        conn.execute(
-            """
-            INSERT OR REPLACE INTO progress (
-                student_id, package_id, state, attempts, stuck_on, channel,
-                opened_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                progress.student_id,
-                progress.package_id,
-                progress.state,
-                json.dumps(progress.attempts),
-                json.dumps(progress.stuck_on),
-                progress.channel,
-                progress.opened_at.isoformat() if progress.opened_at else None,
-                progress.updated_at.isoformat() if progress.updated_at else None,
-            ),
-        )
-        conn.commit()
-    finally:
-        conn.close()
+def _save_progress(conn: sqlite3.Connection, progress: Progress) -> None:
+    conn.execute(
+        """
+        INSERT OR REPLACE INTO progress (
+            student_id, package_id, state, attempts, stuck_on, channel,
+            opened_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            progress.student_id,
+            progress.package_id,
+            progress.state,
+            json.dumps(progress.attempts),
+            json.dumps(progress.stuck_on),
+            progress.channel,
+            progress.opened_at.isoformat() if progress.opened_at else None,
+            progress.updated_at.isoformat() if progress.updated_at else None,
+        ),
+    )
 
 
 def _find_question(pkg: Package, question_id: str) -> Question:
@@ -145,13 +143,36 @@ def _apply_answer(
 
 
 def record_answer(req: ProgressRequest) -> ProgressResponse:
+    with closing(get_conn()) as conn, conn:
+        conn.execute("BEGIN IMMEDIATE")
+        if req.submission_id is None:
+            return _record_answer(conn, req)
+        key = (req.student_id, str(req.submission_id))
+        body = req.model_dump_json(exclude={"submission_id"})
+        previous = conn.execute(
+            "SELECT request, response FROM progress_receipts "
+            "WHERE student_id=? AND submission_id=?",
+            key,
+        ).fetchone()
+        if previous:
+            if previous["request"] != body:
+                raise ConflictError("Bu gönderim daha önce farklı bir yanıt için kullanıldı.")
+            return ProgressResponse.model_validate_json(previous["response"])
+        result = _record_answer(conn, req)
+        conn.execute(
+            "INSERT INTO progress_receipts VALUES(?,?,?,?)", (*key, body, result.model_dump_json())
+        )
+        return result
+
+
+def _record_answer(conn: sqlite3.Connection, req: ProgressRequest) -> ProgressResponse:
     pkg = get_approved_package(req.package_id)
     question = _find_question(pkg, req.question_id)
     if not 0 <= req.choice_index < len(question.choices):
         raise ValidationFailedError("Seçenek geçersiz.", {"choice_index": req.choice_index})
 
     now = datetime.now(UTC)
-    progress = load_progress(req.student_id, req.package_id) or Progress(
+    progress = _read_progress(conn, req.student_id, req.package_id) or Progress(
         student_id=req.student_id,
         package_id=req.package_id,
         state="not_started",
@@ -163,9 +184,10 @@ def record_answer(req: ProgressRequest) -> ProgressResponse:
     state, stuck_on = compute_state(pkg, attempts)
 
     _save_progress(
+        conn,
         progress.model_copy(
             update={"attempts": attempts, "state": state, "stuck_on": stuck_on, "updated_at": now}
-        )
+        ),
     )
     return ProgressResponse(correct=correct, hint=hint, steps=steps, state=state)
 

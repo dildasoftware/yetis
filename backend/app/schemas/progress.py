@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import Literal
+from uuid import UUID
 
 from pydantic import BaseModel
 
@@ -54,6 +55,7 @@ class StudentPackageCard(BaseModel):
 
 
 class ProgressRequest(BaseModel):
+    submission_id: UUID | None = None
     student_id: str
     package_id: str
     question_id: str

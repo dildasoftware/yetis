@@ -13,15 +13,14 @@ import styles from './Journey.module.css';
 const j = strings.journey;
 const maps = ['2k_earth_daymap', '2k_mars', '2k_jupiter'];
 function Mission({ pkg, student, solved }: { pkg: Package; student: string; solved: string[] }) {
-  const missing = pkg.questions.filter((q) => !solved.includes(q.id));
-  const route = missing.length ? missing : pkg.questions;
+  const route = pkg.questions.filter((q) => !solved.includes(q.id));
   const completed = pkg.questions.length - route.length;
   const [index, setIndex] = useState(0);
   const [started, start] = useState(false);
   const [browse, setBrowse] = useState(0);
   const section = useRef<HTMLDivElement>(null);
   const total = pkg.questions.length;
-  const done = started && index === route.length;
+  const done = index === route.length;
   const world = started ? (done ? 0 : (index + completed) % maps.length) : browse;
   const begin = () => {
     start(true);
@@ -30,9 +29,9 @@ function Mission({ pkg, student, solved }: { pkg: Package; student: string; solv
   const question = route[index];
   return (
     <>
-      <Space world={world} onWorld={started ? undefined : setBrowse} onLand={begin}>
+      <Space world={world} onWorld={started || done ? undefined : setBrowse} onLand={begin}>
         <p>{done ? j.finished : started ? j.progress(index + completed, total) : j.instructions}</p>
-        {!started && (
+        {!started && !done && (
           <button className={styles.action} onClick={begin}>
             {j.launch} →
           </button>
@@ -43,7 +42,7 @@ function Mission({ pkg, student, solved }: { pkg: Package; student: string; solv
         <label>
           {j.progress(index + completed, total)} <progress max={total} value={index + completed} />
         </label>
-        {!started && (
+        {!started && !done && (
           <>
             <p>{j.approach}</p>
             <p>{pkg.summary}</p>

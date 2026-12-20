@@ -10,6 +10,23 @@ from app.services.quality.base import CheckContext
 T = TypeVar("T", bound=BaseModel)
 
 
+def test_missing_digit_is_substituted_before_checking_divisibility():
+    text = (
+        "Üç basamaklı 25A sayısı 3 ile tam bölünebilmektedir. "
+        "Buna göre 'A' yerine hangi rakam gelebilir?"
+    )
+    question = _q("Q1", text, ["1", "2", "3", "4"], 1)
+    assert solve_by_rule(question) == (True, 1)
+    assert solve_by_rule(question.model_copy(update={"choices": ["2", "5", "3", "4"]})) == (
+        True,
+        None,
+    )
+    assert solve_by_rule(question.model_copy(update={"text": text + " İkinci koşulu düşün."})) == (
+        False,
+        None,
+    )
+
+
 class _FakeProvider:
     def __init__(self, payload: dict | None = None, *, fail_unavailable: bool = False) -> None:
         self._payload = payload or {"answer_index": 0, "reason": "Deneme."}

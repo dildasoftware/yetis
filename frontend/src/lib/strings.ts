@@ -4,6 +4,14 @@
 // Kısa, etken cümleler kur. Düğmelerde ve başlıklarda cümle düzeninde büyük harf kullan.
 
 export const strings = {
+  offline: {
+    ready: 'Bu paket çevrimdışı kullanıma hazır.',
+    offline: 'Çevrimdışı, ilerlemen internet gelince gönderilecek.',
+    pending: 'Kaydedilen yanıtların gönderilmeyi bekliyor.',
+    checking: 'Bir yanıtın teslimi doğrulanamadı. İlerlemeni öğretmeninle kontrol et.',
+    unavailable: 'Bu cihazda çevrimdışı kopya hazırlanamadı. Paketi internetle kullanabilirsin.',
+  },
+
   returnPlan: {
     title: 'Dönüş planım',
     teacherTitle: 'Öğrenci dönüş planı',
@@ -25,6 +33,35 @@ export const strings = {
   },
   login: {
     choose: 'Yetiş’e giriş',
+    quickDemo: {
+      teacher: 'Demoyu açmak için Yetiş PIN’i alanına 1 yaz.',
+      student: 'Demoyu açmak için öğrenci koduna ve Yetiş PIN’ine 1 yaz.',
+      parent: 'Demoyu açmak için çocuğunun öğrenci koduna ve Yetiş PIN’ine 1 yaz.',
+    },
+    register: 'Kayıt ol',
+    registerHelp:
+      'Öğretmeninden aldığın tek kullanımlık davet koduyla öğrenci veya veli hesabını aç.',
+    inviteLabel: 'Davet kodu',
+    newPin: 'Yeni Yetiş PIN’i',
+    pinHint: 'En az 6 karakter kullan.',
+    pinRepeat: 'PIN’i tekrar gir',
+    mismatch: 'İki PIN aynı olmalı.',
+    activated: 'Hesabın hazır',
+    enterAccount: 'Hesabımla giriş yap',
+    portals: 'Bu bağlantılar resmî siteleri yeni sekmede açar.',
+    inviteTitle: 'Hesap davetleri',
+    inviteHelp:
+      'Öğrenciyi ve açılacak hesabı seç. Davet kodunu yalnızca ilgili öğrenci veya veliyle paylaş.',
+    inviteRole: 'Açılacak hesap',
+    inviteStudent: 'Öğrenci',
+    inviteParent: 'Veli',
+    issue: 'Davet oluştur',
+    issued: 'Davet 24 saat geçerli ve bir kez kullanılabilir.',
+    teacherHelp:
+      'Öğretmen PIN’ini okul yöneticin verir. Ders paketi üretirken sorulan canlı PIN ayrı bir ayardır.',
+    memberHelp:
+      'Öğrenci kodunu okulundan al. Yetiş PIN’in, kayıt sırasında bu hesap için belirlediğin PIN’dir.',
+    officialSites: ['EBA', 'e-Okul', 'MEB'],
     lead: 'Devam etmek için hesabını seç.',
     headline: 'Kaçırdığın ders seni bekliyor.',
     accent: 'Birlikte yetişelim.',

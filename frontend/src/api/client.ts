@@ -1,4 +1,11 @@
 import { readLivePin, storeLivePin } from '../lib/livePin';
+import {
+  changeAccount,
+  deferSignOut,
+  finishSignOut,
+  offlineStudent,
+  pendingSignOut,
+} from '../lib/offlineSession';
 import { ApiError, NETWORK_ERROR } from './errors';
 import { mockRequest } from './mocks';
 import type {
@@ -165,9 +172,19 @@ export const getWarmup = (id: string, subject: string, date: string) =>
 export const getEvalSummary = () => request<EvalSummary>('GET', '/eval/summary');
 
 export type SchoolRole = 'teacher' | 'student' | 'parent';
-export type SchoolSession = { role: SchoolRole | null; student_id?: string | null; setup: boolean };
-export const loginSchool = (role: SchoolRole, student_id: string, pin: string) =>
-  request<SchoolSession>('POST', '/auth/login', { role, student_id, pin });
+export type SchoolSession = {
+  quick_demo?: boolean;
+  role: SchoolRole | null;
+  student_id?: string | null;
+  setup: boolean;
+  offline_until?: number;
+};
+export const loginSchool = async (role: SchoolRole, student_id: string, pin: string) => {
+  await completePendingSignOut();
+  const result = await request<SchoolSession>('POST', '/auth/login', { role, student_id, pin });
+  changeAccount();
+  return result;
+};
 export type Delivery = {
   status: 'simulated';
   text: string;
@@ -176,12 +193,32 @@ export type Delivery = {
   student_id: string;
 };
 export const getSmsHistory = () => request<Delivery[]>('GET', '/sms/outbox');
-export const getSchoolSession = () => request<SchoolSession>('GET', '/auth/session');
+let closingSession: Promise<void> | undefined;
+async function completePendingSignOut() {
+  if (!pendingSignOut()) return;
+  closingSession ??= request<void>('POST', '/auth/logout')
+    .then(finishSignOut)
+    .finally(() => {
+      closingSession = undefined;
+    });
+  await closingSession;
+}
+export const getSchoolSession = async () => {
+  await completePendingSignOut();
+  return request<SchoolSession>('GET', '/auth/session');
+};
 export const enrollTeacher = (pin: string) => request<void>('POST', '/auth/setup', { pin });
-export const loginTeacher = (pin: string) =>
-  request<{ role: 'teacher' }>('POST', '/auth/login', { pin });
+export const loginTeacher = (pin: string) => loginSchool('teacher', '', pin);
 export const logoutTeacher = async () => {
-  await request<void>('POST', '/auth/logout');
+  try {
+    await request<void>('POST', '/auth/logout');
+    finishSignOut();
+    changeAccount();
+  } catch (error) {
+    if (!(error instanceof ApiError && error.code === NETWORK_ERROR && offlineStudent()))
+      throw error;
+    deferSignOut();
+  }
   storeLivePin('');
   window.dispatchEvent(new Event('yetis-session-change'));
 };

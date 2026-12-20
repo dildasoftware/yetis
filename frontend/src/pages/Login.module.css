@@ -287,6 +287,56 @@
   outline: 3px solid #6756db;
   outline-offset: 3px;
 }
+.registerLink {
+  display: block;
+  padding: 13px 18px;
+  margin-top: 18px;
+  color: #3d319f;
+  border: 1px solid #cec8ee;
+  background: #f7f5ff;
+  border-radius: 12px;
+  text-align: center;
+  font-weight: 700;
+  text-decoration: none;
+}
+.registerLink:hover {
+  background: #ede9ff;
+}
+.inviteFields {
+  padding: 0;
+  border: 0;
+  max-width: 34rem;
+}
+.inviteFields select {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin: 6px 0 18px;
+  padding: 8px;
+  border: 1px solid #bcb6cd;
+  border-radius: 10px;
+  font: inherit;
+  background: white;
+  color: inherit;
+}
+.inviteReceipt {
+  background: #e3f6ef;
+  padding: 16px;
+  border-radius: 12px;
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+.footer div {
+  margin-right: auto;
+}
+.footer small {
+  display: block;
+  margin-top: 4px;
+}
+.panel form > small {
+  display: block;
+  margin-bottom: 12px;
+}
 @media (max-width: 740px) {
   .page {
     padding: 0 16px 24px;
