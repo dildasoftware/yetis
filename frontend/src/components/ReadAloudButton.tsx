@@ -8,6 +8,8 @@ export function ReadAloudButton({ text, className }: { text: string; className?:
   const active = useRef<SpeechSynthesisUtterance | null>(null);
   const [voice, setVoice] = useState<SpeechSynthesisVoice>();
   const [reading, setReading] = useState(false);
+  const [rate, setRate] = useState(1);
+  const [volume, setVolume] = useState(1);
 
   useEffect(() => {
     if (!synth || !window.SpeechSynthesisUtterance) return;
@@ -42,6 +44,8 @@ export function ReadAloudButton({ text, className }: { text: string; className?:
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.voice = voice;
     utterance.lang = voice.lang;
+    utterance.rate = rate;
+    utterance.volume = volume;
     const finish = () => {
       if (active.current === utterance) {
         active.current = null;
@@ -58,8 +62,39 @@ export function ReadAloudButton({ text, className }: { text: string; className?:
     }
   }
   return (
-    <button type="button" className={className} onClick={toggle}>
-      {reading ? s.stopReading : s.listen}
-    </button>
+    <div>
+      <button type="button" className={className} onClick={toggle}>
+        {reading ? s.stopReading : s.listen}
+      </button>
+      <details>
+        <summary>{s.voiceSettings}</summary>
+        <label>
+          {s.voiceSpeed}{' '}
+          <select
+            value={rate}
+            onChange={(event) => setRate(Number(event.target.value))}
+            disabled={reading}
+          >
+            {[0.75, 1, 1.25, 1.5].map((value) => (
+              <option key={value} value={value}>
+                {value.toLocaleString('tr-TR')}×
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {s.voiceVolume}{' '}
+          <input
+            type="range"
+            min="0"
+            max="1"
+            step="0.1"
+            value={volume}
+            disabled={reading}
+            onChange={(event) => setVolume(Number(event.target.value))}
+          />
+        </label>
+      </details>
+    </div>
   );
 }

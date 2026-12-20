@@ -15,6 +15,8 @@ import { StepProgress } from '../components/StepProgress';
 import { useApi } from '../hooks/useApi';
 import { linksForOutcome } from '../lib/curriculum';
 import { strings } from '../lib/strings';
+import { readPosition, writePosition } from '../lib/readingPosition';
+import { readingSections } from '../lib/guidedReading';
 import styles from './StudentPackage.module.css';
 
 const s = strings.pages.studentPackage;
@@ -58,25 +60,66 @@ function MissedStep(props: { pkg: Package; card?: StudentPackageCard; onNext: ()
   );
 }
 
-function LearnStep({ summary, onNext }: { summary: string; onNext: () => void }) {
+function LearnStep({
+  summary,
+  onNext,
+  positionKey,
+}: {
+  summary: string;
+  onNext: () => void;
+  positionKey: string;
+}) {
   const features = useOutletContext<Record<string, boolean>>();
-  const sentences = splitSentences(summary);
-  const [shown, setShown] = useState(1);
+  const sections = readingSections(summary);
+  const sentences = splitSentences(sections.normal || sections.easy || sections.example);
+  const [focus, setFocus] = useState(false);
+  const [shown, setShown] = useState(() =>
+    Math.max(1, Math.min(sentences.length, readPosition(positionKey))),
+  );
+  useEffect(() => writePosition(positionKey, shown), [positionKey, shown]);
   const last = shown >= sentences.length;
   return (
     <section className={styles.panel}>
       <StepHeading>{s.learnTitle}</StepHeading>
-      {features?.tts && <ReadAloudButton text={summary} className={styles.secondary} />}
+      {features?.tts && (
+        <ReadAloudButton
+          text={focus ? (sentences[shown - 1] ?? '') : sentences.slice(0, shown).join(' ')}
+          className={styles.secondary}
+        />
+      )}
+      <button
+        type="button"
+        className={styles.secondary}
+        aria-pressed={focus}
+        onClick={() => setFocus(!focus)}
+      >
+        {focus ? strings.guided.all : strings.guided.focus}
+      </button>
       <ol className={styles.sentences} aria-live="polite">
-        {sentences.slice(0, shown).map((sentence, index) => (
-          <li key={index} className={styles.sentence}>
-            <span className={styles.sentenceNumber} aria-hidden="true">
-              {index + 1}
-            </span>
-            <span>{sentence}</span>
-          </li>
-        ))}
+        {sentences.slice(0, shown).map(
+          (sentence, index) =>
+            (!focus || index === shown - 1) && (
+              <li key={index} className={styles.sentence}>
+                <span className={styles.sentenceNumber} aria-hidden="true">
+                  {index + 1}
+                </span>
+                <span>{sentence}</span>
+              </li>
+            ),
+        )}
       </ol>
+      {(['easy', 'example'] as const).map(
+        (kind) =>
+          sections[kind] && (
+            <details key={kind}>
+              <summary>{strings.guided[kind]}</summary>
+              <p>{sections[kind]}</p>
+              {features?.tts && (
+                <ReadAloudButton text={sections[kind]} className={styles.secondary} />
+              )}
+            </details>
+          ),
+      )}
       <p className={styles.muted}>{s.learnStep(shown, sentences.length)}</p>
       {last ? (
         <button type="button" className={styles.primary} onClick={onNext}>
@@ -115,12 +158,10 @@ function PracticeStep(props: {
   return (
     <section className={styles.practice}>
       <StepHeading>{s.tryTitle}</StepHeading>
-      {features?.tts && (
-        <ReadAloudButton key={question.id} text={question.text} className={styles.secondary} />
-      )}
       <QuestionCard
         key={question.id}
         question={question}
+        listen={features?.tts}
         number={position + 1}
         initialHint={card?.question_states?.[question.id] === 'in_progress' ? question.hint : null}
         last={index + 1 === positions.length}
@@ -157,6 +198,7 @@ function PackageFlow({
   const features = useOutletContext<Record<string, boolean>>();
   const resume = card?.state === 'in_progress' || card?.state === 'stuck';
   const practiceKey = `yetis:practice:${studentId}:${pkg.id}:v${pkg.version}`;
+  const positionKey = practiceKey + ':reading';
   const positions = pkg.questions.flatMap((q, index) => {
     const state = card?.question_states?.[q.id];
     const finished =
@@ -168,6 +210,7 @@ function PackageFlow({
     try {
       if (card?.state === 'not_started' && sessionStorage.getItem(practiceKey))
         return STEP.practice;
+      if (card?.state === 'not_started' && readPosition(positionKey)) return STEP.learn;
     } catch {
       /* Session storage is optional on shared school devices. */
     }
@@ -196,7 +239,14 @@ function PackageFlow({
         <MissedStep pkg={pkg} card={card} onNext={() => setStep(STEP.learn)} />
       ) : null}
       {step === STEP.learn ? (
-        <LearnStep summary={pkg.summary} onNext={() => setStep(STEP.practice)} />
+        <LearnStep
+          summary={pkg.summary}
+          positionKey={positionKey}
+          onNext={() => {
+            writePosition(positionKey, 0);
+            setStep(STEP.practice);
+          }}
+        />
       ) : null}
       {step === STEP.practice ? (
         <PracticeStep
