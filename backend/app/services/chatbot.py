@@ -277,7 +277,7 @@ def _format_history(req: ChatRequest) -> str:
         return "(Yeni sohbet)"
     lines = []
     for msg in req.history[-6:]:
-        speaker = "Öğrenci" if msg.role == "user" else "Bardak"
+        speaker = "Öğrenci" if msg.role == "user" else "Bilge Kaplumbağa"
         lines.append(f"{speaker}: {msg.content.strip()}")
     return "\n".join(lines)
 

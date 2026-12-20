@@ -18,7 +18,7 @@ interface ScienceChatbotProps {
   hasBottomNav?: boolean;
 }
 
-/** Sağ alt köşede duran "Bardak" kaplumbağa maskotu ve Fen Bilimleri RAG sohbet penceresi. */
+/** Sağ alt köşede duran "Bilge Kaplumbağa" maskotu ve Fen Bilimleri RAG sohbet penceresi. */
 export function ScienceChatbot({ hasBottomNav = false }: ScienceChatbotProps) {
   const [open, setOpen] = useState(false);
   const [showBubble, setShowBubble] = useState(true);

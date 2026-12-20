@@ -6,7 +6,7 @@ interface MascotProps {
   variant?: 'box' | 'lid' | 'turtle';
 }
 
-/** Maskot bileşeni: ana sayfada kitap tutan kaplumbağa "Bardak", öğrenci akışında kutu varyantları. */
+/** Maskot bileşeni: ana sayfada kitap tutan "Bilge Kaplumbağa", öğrenci akışında kutu varyantları. */
 export function Mascot({ size = 120, mood = 'happy', variant = 'box' }: MascotProps) {
   if (variant === 'turtle') {
     return (

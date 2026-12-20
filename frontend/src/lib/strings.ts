@@ -752,13 +752,13 @@ export const strings = {
   subjects: { MATH: 'Matematik', SCI: 'Fen Bilimleri' },
   chatbot: {
     bubblePrompt: 'Bir sorun var mı?',
-    openLabel: 'Fen Bilimleri sohbet asistanı Bardak’ı aç',
+    openLabel: 'Fen Bilimleri sohbet asistanı Bilge Kaplumbağa’yı aç',
     closeBubbleLabel: 'Mesaj balonunu gizle',
     closeLabel: 'Sohbeti kapat',
-    title: 'Bardak',
+    title: 'Bilge Kaplumbağa',
     subtitle: '6. Sınıf Fen Bilimleri Asistanı',
     welcome:
-      'Merhaba! Ben Bardak. 6. sınıf Fen Bilimleri ders kitabından aklına takılanları sorabilirsin.',
+      'Merhaba! Ben Bilge Kaplumbağa. 6. sınıf Fen Bilimleri ders kitabından aklına takılanları sorabilirsin.',
     suggestionsLabel: 'Örnek sorular',
     suggestions: [
       'Bileşke kuvvet nedir?',
@@ -769,7 +769,7 @@ export const strings = {
     inputLabel: 'Fen Bilimleri sorun',
     inputPlaceholder: 'Fen Bilimleri sorunu yaz…',
     sendLabel: 'Gönder',
-    thinking: 'Bardak ders kitabına bakıyor…',
+    thinking: 'Bilge Kaplumbağa ders kitabına bakıyor…',
     sourcesTitle: 'Ders kitabı kaynakları',
     pageLabel: (page: string) => `MEB 6. Sınıf Fen Kitabı · s. ${page}`,
     privacyNote: 'Yalnız Fen Bilimleri sorun gönderilir; adın paylaşılmaz.',
