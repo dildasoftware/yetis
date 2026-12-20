@@ -4,9 +4,9 @@ from app import seed
 from app.ai import AIProvider
 from app.db import get_conn
 from app.errors import ConflictError, NotFoundError, ValidationFailedError
-from app.schemas.common import Subject
 from app.schemas.package import Package, PackageDraft, Question
 from app.schemas.school import LessonSlot
+from app.services.catalog import weekly_plan
 from app.services.generator import generate_package
 from app.services.matching import match_from_weekly_plan, match_outcome
 from app.services.quality.gate import run_gate
@@ -31,13 +31,6 @@ def _load_note_text(slot_id: str, on_date: str) -> str | None:
         return str(row["text"]) if row is not None else None
     finally:
         conn.close()
-
-
-def _weekly_topic(grade: int, subject: Subject) -> str:
-    for plan in seed.load_weekly_plan():
-        if plan.grade == grade and plan.subject == subject:
-            return plan.topic
-    return ""
 
 
 def _select_content_link_ids(outcome_id: str) -> list[str]:
@@ -107,12 +100,16 @@ async def generate_for_slot(
 
     outcomes = seed.load_outcomes()
     note_text = _load_note_text(slot_id, on_date)
-    if note_text is not None:
+    if note_text and note_text.strip():
         match = await match_outcome(
             note_text, slot.grade, slot.subject, outcomes, provider=provider
         )
     else:
-        match = match_from_weekly_plan(seed.load_weekly_plan(), slot.grade, slot.subject)
+        plan = weekly_plan(slot.grade, slot.subject, on_date)
+        if plan is None or not plan.outcome_ids:
+            raise ValidationFailedError("Bu hafta için planlanmış kazanım yok. Ders notu girin.")
+        match = match_from_weekly_plan(plan)
+        note_text = plan.topic
 
     if match.outcome_id is None:
         raise ValidationFailedError("Not hiçbir kazanıma uymadı; notu açıklaştırın.")
@@ -121,7 +118,7 @@ async def generate_for_slot(
     if outcome is None:
         raise ValidationFailedError("Not hiçbir kazanıma uymadı; notu açıklaştırın.")
 
-    gen_note = note_text or _weekly_topic(slot.grade, slot.subject) or outcome.text
+    gen_note = note_text or outcome.text
     draft = await generate_package(outcome, gen_note, slot.grade, slot.subject, provider=provider)
     draft = draft.model_copy(
         update={

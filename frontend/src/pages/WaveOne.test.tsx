@@ -46,7 +46,7 @@ function setup(path: string, on = true) {
 it('keeps the menu and attendance controls hidden when disabled', async () => {
   setup('/teacher', false);
   await screen.findByText(strings.mode.demo);
-  await screen.findByText(t.lessonsTitle);
+  await screen.findByRole('heading', { name: t.allLessonsTitle });
   expect(screen.queryByText(t.markAttendance)).toBeNull();
   expect(screen.queryByText(strings.nav.warmup)).toBeNull();
 });
@@ -79,7 +79,9 @@ it('joins the catch-up reason to the question in the package row', async () => {
 it('submits only new absences and keeps the unsaved lesson note', async () => {
   const user = userEvent.setup();
   const send = setup('/teacher');
-  await screen.findByText(t.markAttendance);
+  const attendance = await screen.findByText(t.markAttendance);
+  expect(attendance).toHaveAttribute('aria-expanded', 'false');
+  await user.click(attendance);
   const note = screen.getAllByRole('textbox')[0];
   await user.type(note, 'XYZ');
   const lesson = screen.getByText(new RegExp(t.period(2)), { selector: 'summary' });
@@ -108,6 +110,7 @@ it('submits only new absences and keeps the unsaved lesson note', async () => {
 it('posts a date range without a reason and reports duplicates', async () => {
   const user = userEvent.setup();
   const send = setup('/teacher');
+  await user.click(await screen.findByText(t.markAttendance));
   const open = await screen.findByRole('button', { name: t.enterAbsenceRange });
   const dialog = document.querySelector('dialog')!;
   dialog.showModal = () => dialog.setAttribute('open', '');

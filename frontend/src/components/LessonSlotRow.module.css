@@ -302,3 +302,26 @@
     transform: scale(1.12);
   }
 }
+
+@media (max-width: 767px) {
+  .body {
+    padding: var(--space-3);
+    gap: var(--space-3);
+  }
+  .head {
+    padding: var(--space-2) var(--space-3);
+  }
+  .people {
+    gap: var(--space-1);
+  }
+  .person {
+    min-height: 2rem;
+    gap: var(--space-1);
+    font-size: var(--text-sm);
+  }
+  .avatar {
+    inline-size: 1.6rem;
+    block-size: 1.6rem;
+    font-size: 0.72rem;
+  }
+}

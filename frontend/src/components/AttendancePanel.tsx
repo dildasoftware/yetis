@@ -45,7 +45,6 @@ export function AttendancePanel({
   return (
     <section className={styles.panel}>
       <div className={styles.bar}>
-        <h2>{t.markAttendance}</h2>
         <AbsenceRangeDialog students={students} save={save} busy={busy} />
       </div>
       {timetable

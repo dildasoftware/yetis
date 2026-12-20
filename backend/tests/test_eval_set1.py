@@ -77,10 +77,12 @@ def test_set1_has_fifty_sequential_rows() -> None:
     assert actual_ids == expected_ids
 
 
-def test_set1_rows_have_exact_fields() -> None:
+def test_set1_rows_have_expected_fields() -> None:
     for row in load_set1_rows():
         note_id = row.get("id")
-        assert set(row.keys()) == EXPECTED_FIELDS, f"{note_id}: alan kümesi hatalı."
+        assert set(row) - {"gold_finalized"} == EXPECTED_FIELDS, f"{note_id}: alan kümesi hatalı."
+        if "gold_finalized" in row:
+            assert isinstance(row["gold_finalized"], bool), f"{note_id}: karar durumu geçersiz."
 
 
 def test_set1_grade_subject_style_and_split_values() -> None:

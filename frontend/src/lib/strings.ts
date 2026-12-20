@@ -58,8 +58,7 @@ export const strings = {
   design: {
     week: 'Bu hafta 6/A',
     weekLegend: ['Matematik', 'Fen', 'Türkçe'],
-    weekCaption:
-      'Kesikli kutu kaçırılan ders, koyu kutu telafisi biten ders. Yarı dolu kutuda telafi sürüyor.',
+    weekCaption: 'Her sütun bir günü, her satır bir ders saatini gösterir.',
     days: ['Pzt', 'Sal', 'Çar', 'Per', 'Cum'],
     board: 'Kim yetişti? panosunu aç',
     empty: 'Ders yok',
@@ -170,6 +169,9 @@ export const strings = {
       empty: 'Demo bilgileri henüz hazır değil.',
     },
     teacherToday: {
+      caughtUp: 'öğrenci yetişti',
+      underReview: 'paket incelemede',
+      progressUnavailable: 'İlerleme alınamadı',
       title: 'Bugünün dersleri',
       loading: 'Bugünün dersleri yükleniyor…',
       summary: (students: number, lessons: number) =>
@@ -387,6 +389,7 @@ export const strings = {
       finish: 'Isınmayı bitir',
     },
     studentPackages: {
+      boxes: 'Yetiş kutuların',
       title: 'Seni bekleyen dersler',
       loading: 'Derslerin yükleniyor…',
       lead: 'Kaçırdığın dersi kısa adımlarla öğren. Telafilerini öğretmenin onayladı.',
@@ -546,6 +549,8 @@ export const strings = {
       missedTopic: 'Bugün öğreneceğin konu',
       estimated: 'Tahmini konu',
       startLearning: 'Başla',
+      listen: 'Dinle',
+      stopReading: 'Okumayı durdur',
       learnTitle: 'Örnekle öğren',
       learnStep: (step: number, total: number) => `${step} / ${total}`,
       nextSentence: 'Sonraki adım',

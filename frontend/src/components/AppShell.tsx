@@ -1,7 +1,7 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { getHealth } from '../api/client';
 import { useApi } from '../hooks/useApi';
-import { DEMO_CLASS_ID, DEMO_DATE, DEMO_STUDENT_ID, formatLongDate } from '../lib/demo';
+import { DEMO_CLASS_ID, DEMO_STUDENT_ID, formatLongDate, lessonDateFromQuery } from '../lib/demo';
 import { roleFromPath } from '../lib/roles';
 import { strings } from '../lib/strings';
 import styles from './AppShell.module.css';
@@ -152,7 +152,7 @@ function StudentNav({ studentId, flags }: { studentId: string; flags: Record<str
 export function AppShell() {
   const { state } = useApi(getHealth, []);
   const flags = state.status === 'ready' ? state.data.features : {};
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const role = roleFromPath(pathname);
   const hasSideNav = role === 'teacher';
   const isHome = pathname === '/';
@@ -168,7 +168,9 @@ export function AppShell() {
       </a>
       <header className={styles.topbar}>
         {hasSideNav ? (
-          <span className={styles.topDate}>{formatLongDate(DEMO_DATE)}</span>
+          <span className={styles.topDate}>
+            {formatLongDate(lessonDateFromQuery(new URLSearchParams(search)))}
+          </span>
         ) : null}
         {!isHome ? (
           <Link to="/" className={styles.brand}>

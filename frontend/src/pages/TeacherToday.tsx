@@ -1,14 +1,14 @@
-import { useState } from 'react';
-import { useOutletContext } from 'react-router-dom';
-import { getClass, getMissed } from '../api/client';
-import type { LessonSlot, MissedResponse, MissedSlot } from '../api/types';
-import { AttendancePanel } from '../components/AttendancePanel';
-import { LessonSlotRow } from '../components/LessonSlotRow';
 import { LivePinField } from '../components/LivePinField';
-import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
+import { useState } from 'react';
+import { useOutletContext, useSearchParams } from 'react-router-dom';
+import { AttendancePanel } from '../components/AttendancePanel';
 import { WeekSchedule } from '../components/WeekSchedule';
+import { getClass, getDashboard, getMissed } from '../api/client';
+import type { DashboardRow, LessonSlot, MissedResponse, MissedSlot } from '../api/types';
+import { LessonSlotRow } from '../components/LessonSlotRow';
+import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
 import { useApi } from '../hooks/useApi';
-import { DEMO_CLASS_ID, DEMO_DATE } from '../lib/demo';
+import { DEMO_CLASS_ID, lessonDateFromQuery } from '../lib/demo';
 import { strings } from '../lib/strings';
 import styles from './TeacherToday.module.css';
 
@@ -25,7 +25,7 @@ interface Todo {
 }
 
 /** Ekrandaki verilerden öğretmenin sıradaki işlerini çıkarır: not, inceleme, rehberlik. */
-function deriveTodos(slots: MissedSlot[]): Todo[] {
+function deriveTodos({ slots, date }: MissedResponse): Todo[] {
   const todos: Todo[] = [];
   for (const slot of slots) {
     const anchor = `#slot-${slot.slot_id}`;
@@ -56,7 +56,7 @@ function deriveTodos(slots: MissedSlot[]): Todo[] {
       key: `guidance-${student.id}`,
       title: t.todoGuidance(student.display_name),
       hint: t.todoGuidanceHint(student.absent_streak),
-      href: '/teacher/dashboard',
+      href: '/teacher/dashboard?date=' + encodeURIComponent(date),
       tone: 'guidance',
     });
   }
@@ -120,52 +120,45 @@ function Todos({ todos }: { todos: Todo[] }) {
 }
 
 function TodayContent({ data, timetable }: { data: MissedResponse; timetable: LessonSlot[] }) {
-  if (data.slots.length === 0) {
-    return <EmptyState title={t.empty}>{t.emptyHint}</EmptyState>;
-  }
-  const day = WEEKDAYS[new Date(`${data.date}T12:00:00Z`).getUTCDay()];
-  const daySlots = timetable
-    .filter((s) => s.day === day)
+  const day = WEEKDAYS[new Date(data.date + 'T12:00:00Z').getUTCDay()];
+  const missedIds = new Set(data.slots.map((slot) => slot.slot_id));
+  const presentSlots = timetable
+    .filter((slot) => slot.day === day && !missedIds.has(slot.slot_id))
     .sort((a, b) => a.period - b.period);
-  const missedMap = new Map(data.slots.map((s) => [s.slot_id, s]));
-  const combined = daySlots.length
-    ? daySlots.map((slot) => ({ slot, missed: missedMap.get(slot.slot_id) }))
-    : data.slots.map((m) => ({ slot: null, missed: m }));
-
   return (
-    <>
-      <Todos todos={deriveTodos(data.slots)} />
-      <div className={styles.lessonLayout}>
-        <section className={styles.lessons} aria-labelledby="lessons-title">
-          <h2 id="lessons-title" className={styles.sectionTitle}>
-            <span className="visually-hidden">{t.lessonsTitle}</span>
-            <span>{t.allLessonsTitle}</span>
-          </h2>
-          {combined.map(({ slot, missed }) =>
-            missed ? (
-              <LessonSlotRow key={missed.slot_id} slot={missed} date={data.date} />
-            ) : slot ? (
-              <PresentSlotRow key={slot.slot_id} slot={slot} />
-            ) : null,
-          )}
-        </section>
-        <WeekSchedule date={data.date} />
-      </div>
-    </>
+    <div className={styles.lessonLayout}>
+      <section className={styles.lessons} aria-labelledby="lessons-title">
+        <h2 id="lessons-title" className={styles.sectionTitle}>
+          {t.allLessonsTitle}
+        </h2>
+        {data.slots.map((slot) => (
+          <LessonSlotRow key={slot.slot_id} slot={slot} date={data.date} />
+        ))}
+        {presentSlots.map((slot) => (
+          <PresentSlotRow key={slot.slot_id} slot={slot} />
+        ))}
+        {data.slots.length === 0 && <EmptyState title={t.empty}>{t.emptyHint}</EmptyState>}
+      </section>
+      {data.slots.length > 0 && <Todos todos={deriveTodos(data)} />}
+      {timetable.length > 0 && <WeekSchedule date={data.date} slots={timetable} />}
+    </div>
   );
 }
 
-function TodayHeader({ data }: { data?: MissedResponse }) {
-  const reviewCount =
-    data?.slots.filter((s) => s.package?.status === 'review' || s.package?.status === 'draft')
-      .length ?? 0;
-  const approvedCount = data?.slots.filter((s) => s.package?.status === 'approved').length ?? 0;
-  const totalSlots = data?.slots.length ?? 0;
+function caughtUpRatio(rows: DashboardRow[]) {
+  const assigned = new Set(rows.map((row) => row.student_id));
+  const unfinished = new Set(
+    rows.filter((row) => row.state !== 'done').map((row) => row.student_id),
+  );
+  return `${assigned.size - unfinished.size}/${assigned.size}`;
+}
+
+function TodayHeader({ data, children }: { data: MissedResponse; children: React.ReactNode }) {
   return (
     <header className={styles.hero}>
       <div className={styles.heroMain}>
         <h1 className={styles.title}>
-          {data && data.slots.length ? (
+          {data.slots.length ? (
             <>
               <span className="visually-hidden">{t.title}</span>
               <span>
@@ -178,60 +171,109 @@ function TodayHeader({ data }: { data?: MissedResponse }) {
         </h1>
         <p className={styles.lead}>{t.lead}</p>
       </div>
-      {data && totalSlots > 0 ? (
-        <div className={styles.heroStats}>
-          <div className={styles.statCard} data-tone="light">
-            <strong>
-              {approvedCount}/{totalSlots}
-            </strong>
-            <span>{t.heroStatDone}</span>
-          </div>
-          <div className={styles.statCard} data-tone="sun">
-            <strong>{reviewCount}</strong>
-            <span>{t.heroStatReview}</span>
-          </div>
-        </div>
-      ) : null}
+      {children}
     </header>
   );
 }
 
-function Lessons({ initial }: { initial: MissedResponse }) {
+function Lessons({
+  initial,
+  attendanceOpen,
+}: {
+  initial: MissedResponse;
+  attendanceOpen: boolean;
+}) {
   const [data, setData] = useState(initial);
   const flags = useOutletContext<Record<string, boolean>>();
-  const classState = useApi(() => getClass(DEMO_CLASS_ID), []);
-  const timetable = classState.state.status === 'ready' ? classState.state.data.timetable : [];
+  const board = useApi(() => getDashboard(data.class_id, data.date), [data.class_id, data.date]);
+  const school = useApi(() => getClass(data.class_id), [data.class_id]);
+  const timetable = school.state.status === 'ready' ? school.state.data.timetable : [];
+  const reviewing = data.slots.filter((slot) => slot.package?.status === 'review').length;
   return (
     <>
-      <TodayHeader data={data} />
-      {flags?.manual_attendance && <AttendancePanel data={data} onChange={setData} />}
+      <TodayHeader data={data}>
+        <dl className={styles.metrics}>
+          <div>
+            <dt>{t.caughtUp}</dt>
+            <dd>
+              {board.state.status === 'ready' ? (
+                caughtUpRatio(board.state.data.rows)
+              ) : (
+                <>
+                  <span aria-hidden="true">—</span>
+                  <span className="visually-hidden">
+                    {board.state.status === 'error'
+                      ? t.progressUnavailable
+                      : strings.states.loading}
+                  </span>
+                </>
+              )}
+              {board.state.status === 'error' && (
+                <button type="button" onClick={board.retry}>
+                  {strings.states.retry}
+                </button>
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt>{t.underReview}</dt>
+            <dd>{reviewing}</dd>
+          </div>
+        </dl>
+      </TodayHeader>
+      {flags?.manual_attendance && (
+        <div id="attendance-panel" hidden={!attendanceOpen}>
+          <AttendancePanel
+            data={data}
+            onChange={(updated) => {
+              setData(updated);
+              board.retry();
+            }}
+          />
+        </div>
+      )}
       <TodayContent data={data} timetable={timetable} />
     </>
   );
 }
-
 export default function TeacherToday() {
-  const [date, setDate] = useState(DEMO_DATE);
+  const [params, setParams] = useSearchParams();
+  const date = lessonDateFromQuery(params);
+  const [attendanceOpen, setAttendanceOpen] = useState(false);
+  const flags = useOutletContext<Record<string, boolean>>();
   const { state, retry } = useApi(() => getMissed(DEMO_CLASS_ID, date), [date]);
   return (
     <div className={styles.page}>
       <div className={styles.utilityBar}>
-        <LivePinField />
         <label className={styles.datePicker}>
-          <span>{strings.journey.lessonDate}</span>
+          {strings.journey.lessonDate}{' '}
           <input
             type="date"
             value={date}
             onChange={(e) => {
-              if (e.target.value) setDate(e.target.value);
+              if (e.target.value) setParams({ date: e.target.value });
             }}
           />
         </label>
+        {flags?.manual_attendance && state.status === 'ready' && (
+          <button
+            className={styles.attendanceToggle}
+            type="button"
+            aria-controls="attendance-panel"
+            aria-expanded={attendanceOpen}
+            onClick={() => setAttendanceOpen(!attendanceOpen)}
+          >
+            {t.markAttendance}
+          </button>
+        )}
       </div>
-      {state.status !== 'ready' && <TodayHeader />}
+      {state.status !== 'ready' && <h1>{t.title}</h1>}
       {state.status === 'loading' ? <LoadingState /> : null}
       {state.status === 'error' ? <ErrorState error={state.error} onRetry={retry} /> : null}
-      {state.status === 'ready' ? <Lessons initial={state.data} /> : null}
+      {state.status === 'ready' ? (
+        <Lessons initial={state.data} attendanceOpen={attendanceOpen} />
+      ) : null}
+      <LivePinField />
     </div>
   );
 }

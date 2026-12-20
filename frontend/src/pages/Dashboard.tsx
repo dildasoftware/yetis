@@ -13,7 +13,7 @@ import { StateMark } from '../components/StateMark';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
 import { StatusBadge } from '../components/StatusBadge';
 import { useApi } from '../hooks/useApi';
-import { DEMO_CLASS_ID, DEMO_DATE, formatLongDate } from '../lib/demo';
+import { DEMO_CLASS_ID, formatLongDate, lessonDateFromQuery } from '../lib/demo';
 import { strings } from '../lib/strings';
 import styles from './Dashboard.module.css';
 
@@ -350,14 +350,7 @@ async function loadBoard(date: string) {
 
 export default function Dashboard() {
   const [params, setParams] = useSearchParams();
-  const raw = params.get('date') ?? '';
-  const parsed = new Date(raw + 'T12:00:00Z');
-  const date =
-    /^\d{4}-\d{2}-\d{2}$/.test(raw) &&
-    !Number.isNaN(parsed.valueOf()) &&
-    parsed.toISOString().startsWith(raw + 'T')
-      ? raw
-      : DEMO_DATE;
+  const date = lessonDateFromQuery(params);
   const { state, retry } = useApi(() => loadBoard(date), [date]);
   return (
     <div className={styles.page}>

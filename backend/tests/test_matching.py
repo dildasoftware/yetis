@@ -102,8 +102,8 @@ async def test_match_outcome_accepts_turkish_case_and_whitespace_differences():
 
 
 def test_match_from_weekly_plan_returns_estimated():
-    plans = seed.load_weekly_plan()
-    result = match_from_weekly_plan(plans, 6, "MATH")
+    plan = next(p for p in seed.load_weekly_plan() if p.week == "2026-W50" and p.subject == "MATH")
+    result = match_from_weekly_plan(plan)
     assert result.outcome_id == "MAT.6.1.1"
     assert result.is_estimated is True
     assert result.confidence == "low"

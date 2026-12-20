@@ -87,6 +87,15 @@ async def _run_rules_only_statuses(
     }
 
 
+def _has_final_gold(row: dict[str, Any]) -> bool:
+    if "gold" not in row:
+        return False
+    if "gold_finalized" in row:
+        return row["gold_finalized"] is True
+    # Legacy drafts use null for a pending decision and a final non-match.
+    return bool(row["gold"]) or bool(row.get("resolved_by"))
+
+
 async def evaluate_set1(
     split: str,
     outcomes: list[Outcome],
@@ -98,7 +107,7 @@ async def evaluate_set1(
     rows = [
         row
         for row in _load_jsonl(data_dir / "set1_notes.jsonl")
-        if row.get("split") == split and row.get("gold")
+        if row.get("split") == split and _has_final_gold(row)
     ]
     if not rows:
         return {"available": False, "reason": "Etiketli Set 1 (T-24) verisi henüz yok."}
@@ -111,7 +120,7 @@ async def evaluate_set1(
         note_text = str(row.get("text") or row.get("note_text") or "")
         grade = int(row.get("grade", 6))
         subject = row["subject"]
-        gold = str(row["gold"])
+        gold = row["gold"]
 
         base_res = keyword_match(note_text, outcomes, grade=grade, subject=subject)
         if base_res.outcome_id == gold:
