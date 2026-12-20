@@ -2,12 +2,14 @@ import json
 from pathlib import Path
 from typing import TypeVar
 
+import pytest
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
 
 from app.db import get_conn
 from app.main import create_app
 from app.routers.packages import get_ai_provider
+from tests.school_client import teacher_client
 
 T = TypeVar("T", bound=BaseModel)
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -68,7 +70,7 @@ class _FakeFlowProvider:
 def _client_with(provider: _FakeFlowProvider) -> TestClient:
     app = create_app()
     app.dependency_overrides[get_ai_provider] = lambda: provider
-    return TestClient(app)
+    return teacher_client(app)
 
 
 def test_generate_reuse_regenerate_and_missed_ref():
@@ -209,7 +211,7 @@ def test_reject_verdict_stays_review_and_cannot_be_approved():
             conn.close()
 
 
-def test_unmatched_note_returns_422_and_missing_note_uses_weekly_plan():
+def test_unmatched_note_returns_422():
     no_match = _FakeFlowProvider(
         match_payload={"outcome_id": None, "confidence": "low", "evidence_quote": ""}
     )
@@ -221,23 +223,44 @@ def test_unmatched_note_returns_422_and_missing_note_uses_weekly_plan():
         assert bad.status_code == 422
         assert bad.json()["error"]["code"] == "VALIDATION_ERROR"
 
-        # Not silindiğinde haftalık plandan tahmini kazanım kullanılır
-        conn = get_conn()
-        try:
-            conn.execute(
-                "DELETE FROM notes WHERE slot_id = ? AND date = ?",
-                ("MON-2-6A", "2026-12-14"),
-            )
-            conn.commit()
-        finally:
-            conn.close()
 
-        estimated = client.post(
-            "/api/v1/packages/generate",
-            json={"slot_id": "MON-2-6A", "date": "2026-12-14"},
-        )
-        assert estimated.status_code == 200
-        assert estimated.json()["match"]["is_estimated"] is True
+@pytest.mark.parametrize(
+    ("day", "expected_outcome", "summary_fragment"),
+    [
+        ("2026-12-07", "MAT.6.1.1", "çarpanları"),
+        ("2026-12-14", "MAT.6.1.2", "rakamlarını topla"),
+    ],
+)
+def test_generate_without_note_uses_lesson_week(client, day, expected_outcome, summary_fragment):
+    slot = {"slot_id": "MON-2-6A", "date": day}
+    assert client.delete("/api/v1/notes", params=slot).status_code == 204
+    response = client.post("/api/v1/packages/generate", json=slot)
+    response.raise_for_status()
+    pkg = response.json()
+    assert pkg["match"] == {
+        "outcome_id": expected_outcome,
+        "confidence": "low",
+        "is_estimated": True,
+        "evidence_quote": "",
+    }
+    assert summary_fragment in pkg["summary"]
+    assert pkg["status"] == "review"
+
+
+def test_no_weekly_plan_requests_note_before_generation():
+    fake = _FakeFlowProvider()
+    slot = {"slot_id": "MON-2-6A", "date": "2026-12-21"}
+    with _client_with(fake) as client:
+        response = client.post("/api/v1/packages/generate", json=slot)
+        assert response.status_code == 422
+        assert "Ders notu girin" in response.json()["error"]["message"]
+        assert not fake.calls
+        assert client.get("/api/v1/packages/PKG-2026-12-21-MON-2-6A").status_code == 404
+
+        client.post("/api/v1/notes", json={**slot, "text": "3 ile bölünebilme"}).raise_for_status()
+        response = client.post("/api/v1/packages/generate", json=slot)
+        response.raise_for_status()
+        assert response.json()["match"]["is_estimated"] is False
 
 
 def test_missing_package_returns_404():

@@ -15,23 +15,24 @@ export function ParentMessagePreview({ message }: ParentMessagePreviewProps) {
   return (
     <figure className={styles.preview} aria-label={copy.previewTitle}>
       <div className={styles.phone}>
+        <span className={styles.phoneSender} aria-hidden="true">
+          {strings.journey.sender}
+        </span>
         <p className={styles.bubble}>{message.text}</p>
+        <p className={styles.phoneCount}>
+          <span className="visually-hidden">{copy.characterCountLabel} </span>
+          {copy.characterCount(characterCount, MAX_SMS_CHARACTERS)}
+        </p>
       </div>
       <figcaption className={styles.caption}>
-        <div className={styles.countRow}>
-          <p className={styles.count}>
-            <span className="visually-hidden">{copy.characterCountLabel} </span>
-            {copy.characterCount(characterCount, MAX_SMS_CHARACTERS)}
+        {characterCount > MAX_SMS_CHARACTERS && (
+          <p className={styles.warning} role="alert">
+            <span className={styles.warningIcon} aria-hidden="true">
+              !
+            </span>
+            {copy.tooLong(MAX_SMS_CHARACTERS)}
           </p>
-          {characterCount > MAX_SMS_CHARACTERS && (
-            <p className={styles.warning} role="alert">
-              <span className={styles.warningIcon} aria-hidden="true">
-                !
-              </span>
-              {copy.tooLong(MAX_SMS_CHARACTERS)}
-            </p>
-          )}
-        </div>
+        )}
         <p className={styles.note}>{copy.previewOnly}</p>
         <p className={styles.note}>{copy.schoolNote}</p>
       </figcaption>

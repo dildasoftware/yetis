@@ -99,6 +99,12 @@ def parent_message(
 ) -> ParentMessage:
     """Öğretmen inceleme ekranındaki veli SMS önizlemesi; gönderim yapılmaz."""
     pkg = packages.get(package_id)
+    if package_id.startswith("RP-") and (
+        not get_settings().FEATURE_RETURN_PLAN
+        or package_id
+        != packages.return_package_id(student_id, pkg.slot_id, pkg.date, pkg.match.outcome_id or "")
+    ):
+        raise NotFoundError("Bu öğrenciye ait dönüş paketi bulunamadı.")
     school_class = seed.load_class()
     student = (
         next((s for s in school_class.students if s.id == student_id), None)

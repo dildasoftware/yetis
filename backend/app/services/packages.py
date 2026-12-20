@@ -2,11 +2,13 @@ from datetime import UTC, datetime
 
 from app import seed
 from app.ai import AIProvider
+from app.config import get_settings
 from app.db import get_conn
 from app.errors import ConflictError, NotFoundError, ValidationFailedError
-from app.schemas.common import Subject
-from app.schemas.package import Package, PackageDraft, Question
+from app.schemas.curriculum import Outcome
+from app.schemas.package import MatchResult, Package, PackageDraft, Question
 from app.schemas.school import LessonSlot
+from app.services.catalog import weekly_plan
 from app.services.generator import generate_package
 from app.services.matching import match_from_weekly_plan, match_outcome
 from app.services.quality.gate import run_gate
@@ -33,13 +35,6 @@ def _load_note_text(slot_id: str, on_date: str) -> str | None:
         conn.close()
 
 
-def _weekly_topic(grade: int, subject: Subject) -> str:
-    for plan in seed.load_weekly_plan():
-        if plan.grade == grade and plan.subject == subject:
-            return plan.topic
-    return ""
-
-
 def _select_content_link_ids(outcome_id: str) -> list[str]:
     return [link.id for link in seed.load_catalog() if outcome_id in link.outcome_ids][
         :MAX_CONTENT_LINKS
@@ -63,12 +58,13 @@ def _save_package(
     approved_at: str | None = None,
     acknowledged_warnings: bool = False,
     reject_reason: str | None = None,
+    create_only: bool = False,
 ) -> None:
     conn = get_conn()
     try:
         conn.execute(
-            """
-            INSERT OR REPLACE INTO packages (
+            f"""
+            INSERT OR {"IGNORE" if create_only else "REPLACE"} INTO packages (
                 id, slot_id, date, status, version, body,
                 approved_at, acknowledged_warnings, reject_reason
             )
@@ -107,12 +103,16 @@ async def generate_for_slot(
 
     outcomes = seed.load_outcomes()
     note_text = _load_note_text(slot_id, on_date)
-    if note_text is not None:
+    if note_text and note_text.strip():
         match = await match_outcome(
             note_text, slot.grade, slot.subject, outcomes, provider=provider
         )
     else:
-        match = match_from_weekly_plan(seed.load_weekly_plan(), slot.grade, slot.subject)
+        plan = weekly_plan(slot.grade, slot.subject, on_date)
+        if plan is None or not plan.outcome_ids:
+            raise ValidationFailedError("Bu hafta için planlanmış kazanım yok. Ders notu girin.")
+        match = match_from_weekly_plan(plan)
+        note_text = plan.topic
 
     if match.outcome_id is None:
         raise ValidationFailedError("Not hiçbir kazanıma uymadı; notu açıklaştırın.")
@@ -121,11 +121,28 @@ async def generate_for_slot(
     if outcome is None:
         raise ValidationFailedError("Not hiçbir kazanıma uymadı; notu açıklaştırın.")
 
-    gen_note = note_text or _weekly_topic(slot.grade, slot.subject) or outcome.text
-    draft = await generate_package(outcome, gen_note, slot.grade, slot.subject, provider=provider)
+    version = existing.version + 1 if existing else 1
+    pkg = await build_review_package(
+        package_id, slot, on_date, outcome, match, note_text or outcome.text, version, provider
+    )
+    _save_package(pkg)
+    return pkg
+
+
+async def build_review_package(
+    package_id: str,
+    slot: LessonSlot,
+    on_date: str,
+    outcome: Outcome,
+    match: MatchResult,
+    topic: str,
+    version: int,
+    provider: AIProvider | None,
+) -> Package:
+    draft = await generate_package(outcome, topic, slot.grade, slot.subject, provider=provider)
     draft = draft.model_copy(
         update={
-            "slot_id": slot_id,
+            "slot_id": slot.slot_id,
             "date": on_date,
             "match": match,
             "content_link_ids": _select_content_link_ids(outcome.id),
@@ -133,16 +150,13 @@ async def generate_for_slot(
     )
 
     quality = await run_gate(draft, outcome, slot.subject, provider=provider)
-    version = (existing.version + 1) if existing is not None else 1
-    pkg = Package(
+    return Package(
         id=package_id,
         status="review",
         version=version,
         quality=quality,
         **draft.model_dump(),
     )
-    _save_package(pkg)
-    return pkg
 
 
 def get(package_id: str) -> Package:
@@ -150,6 +164,59 @@ def get(package_id: str) -> Package:
     if pkg is None:
         raise NotFoundError("Paket bulunamadı.", {"id": package_id})
     return pkg
+
+
+def return_package_id(student_id: str, slot_id: str, day: str, outcome_id: str) -> str:
+    return f"RP-{day}-{slot_id}-{outcome_id}-{student_id}"
+
+
+async def prepare_return_package(
+    student_id: str,
+    slot: LessonSlot,
+    day: str,
+    outcome: Outcome,
+    topic: str,
+    provider: AIProvider,
+) -> Package:
+    package_id = return_package_id(student_id, slot.slot_id, day, outcome.id)
+    existing = _load_package(package_id)
+    if existing:
+        return existing
+    match = MatchResult(outcome_id=outcome.id, confidence="low", is_estimated=True)
+    package = await build_review_package(
+        package_id,
+        slot.model_copy(update={"subject": outcome.subject}),
+        day,
+        outcome,
+        match,
+        topic,
+        1,
+        provider,
+    )
+    # A simultaneous preparation must never overwrite a teacher edit or approval.
+    _save_package(package, create_only=True)
+    return get(package_id)
+
+
+async def regenerate_return_package(
+    package_id: str, slot_id: str, day: str, provider: AIProvider
+) -> Package:
+    if not get_settings().FEATURE_RETURN_PLAN or not package_id.startswith("RP-"):
+        raise NotFoundError("Dönüş paketi bulunamadı.")
+    existing = get(package_id)
+    if (existing.slot_id, existing.date) != (slot_id, day) or existing.status == "approved":
+        raise ConflictError("Bu paket yeniden üretilemez.")
+    outcome = next((o for o in seed.load_outcomes() if o.id == existing.match.outcome_id), None)
+    if not outcome:
+        raise NotFoundError("Kazanım bulunamadı.")
+    slot = _find_slot(slot_id).model_copy(update={"subject": outcome.subject})
+    plan = weekly_plan(slot.grade, slot.subject, day)
+    topic = plan.topic if plan and outcome.id in plan.outcome_ids else outcome.text
+    updated = await build_review_package(
+        package_id, slot, day, outcome, existing.match, topic, existing.version + 1, provider
+    )
+    _save_package(updated)
+    return updated
 
 
 async def update(

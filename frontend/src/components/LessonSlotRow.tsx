@@ -37,12 +37,17 @@ function AbsentList({ students }: { students: AbsentStudent[] }) {
   return (
     <ul className={styles.people} aria-label={t.absentLabel}>
       {students.map((student) => (
-        <li key={student.id} className={styles.person}>
+        <li
+          key={student.id}
+          className={`${styles.person} ${student.over_threshold ? styles.personGuidance : ''}`}
+        >
           <span className={styles.avatar} aria-hidden="true">
             {initials(student.display_name)}
           </span>
           <span>{student.display_name}</span>
-          {student.over_threshold ? <StatusBadge kind="guidance" size="sm" /> : null}
+          {student.over_threshold ? (
+            <span className={styles.guidanceTag}>{strings.status.progress.guidance}</span>
+          ) : null}
         </li>
       ))}
     </ul>
@@ -77,8 +82,10 @@ function Stages({ active }: { active: number }) {
             <span className={styles.stageMark} aria-hidden="true">
               {state === 'done' ? '✓' : index + 1}
             </span>
-            <span>{name}</span>
-            <span className={styles.stageState}>{label}</span>
+            <span className={styles.stageCopy}>
+              <strong>{name}</strong>
+              <span className={styles.stageState}>{label}</span>
+            </span>
           </li>
         );
       })}
@@ -160,24 +167,28 @@ function NoteForm({ slot, date }: NoteFormProps) {
         disabled={busy}
         onChange={(event) => setText(event.target.value)}
       />
-      <p id={helpId} className={styles.help}>
-        <span className={styles.count}>{t.noteCount(text.length, NOTE_MAX)}</span>
-        {check === 'tooShort' ? (
-          <span className={styles.reason}>{t.noteTooShort(NOTE_MIN)}</span>
-        ) : check === 'empty' ? (
-          <span>{t.noteEmptyHint}</span>
-        ) : null}
-        <span>{t.notePrivacy}</span>
-      </p>
-      <button
-        type="submit"
-        className={styles.primary}
-        disabled={busy || check === 'tooShort'}
-        aria-describedby={helpId}
-      >
-        {busy ? t.preparing : t.prepare}
-      </button>
-      <div aria-live="polite">{busy ? <Stages active={stage} /> : null}</div>
+      <div className={styles.formFooter}>
+        <p id={helpId} className={styles.help}>
+          <span className={styles.count}>{t.noteCount(text.length, NOTE_MAX)}</span>
+          {check === 'tooShort' ? (
+            <span className={styles.reason}>{t.noteTooShort(NOTE_MIN)}</span>
+          ) : check === 'empty' ? (
+            <span>{t.noteEmptyHint}</span>
+          ) : null}
+          <span>{t.notePrivacy}</span>
+        </p>
+        <button
+          type="submit"
+          className={styles.primary}
+          disabled={busy || check === 'tooShort'}
+          aria-describedby={helpId}
+        >
+          {busy ? t.preparing : t.prepare}
+        </button>
+      </div>
+      <div aria-live="polite">
+        <Stages active={busy ? stage : -1} />
+      </div>
       {error ? <ErrorState error={error} onRetry={() => void prepare()} /> : null}
     </form>
   );
@@ -191,10 +202,12 @@ interface LessonSlotRowProps {
 /** Bir ders saati: gelemeyenler, not alanı ve paket hazırlama ya da hazır paketin durumu. */
 export function LessonSlotRow({ slot, date }: LessonSlotRowProps) {
   const headingId = useId();
+  const timeRange = t.periodTimes[slot.period];
+  const isApproved = slot.package?.status === 'approved';
   return (
     <article
       id={`slot-${slot.slot_id}`}
-      className={styles.row}
+      className={`${styles.row} ${isApproved ? styles.rowCompact : ''}`}
       data-subject={slot.subject}
       aria-labelledby={headingId}
     >
@@ -202,15 +215,36 @@ export function LessonSlotRow({ slot, date }: LessonSlotRowProps) {
         <span className={styles.period} aria-hidden="true">
           {slot.period}
         </span>
-        <div>
+        <div className={styles.headCopy}>
           <h3 id={headingId} className={styles.subject}>
             {strings.subjects[slot.subject]} · {t.period(slot.period)}
           </h3>
-          <p className={styles.meta}>{t.absentCount(slot.absent_students.length)}</p>
+          <p className={styles.meta}>
+            {timeRange ? `${timeRange} · ` : ''}
+            {t.absentCount(slot.absent_students.length)}
+          </p>
         </div>
+        {isApproved ? (
+          <Link
+            className={styles.approvedPill}
+            to={`/teacher/package/${encodeURIComponent(slot.package!.id)}`}
+          >
+            ✓ {t.approvedBadge}
+          </Link>
+        ) : (
+          <span className={styles.absentPill}>{t.absentCount(slot.absent_students.length)}</span>
+        )}
       </header>
-      <AbsentList students={slot.absent_students} />
-      {slot.package ? <PackageState pkg={slot.package} /> : <NoteForm slot={slot} date={date} />}
+      {isApproved ? null : (
+        <div className={styles.body}>
+          <AbsentList students={slot.absent_students} />
+          {slot.package ? (
+            <PackageState pkg={slot.package} />
+          ) : (
+            <NoteForm slot={slot} date={date} />
+          )}
+        </div>
+      )}
     </article>
   );
 }

@@ -12,8 +12,8 @@
   position: absolute;
   left: var(--space-3);
   top: -4rem;
-  z-index: 10;
-  background: var(--ink);
+  z-index: 20;
+  background: var(--navy);
   color: var(--surface);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-sm);
@@ -27,18 +27,23 @@
   grid-area: top;
   position: sticky;
   top: 0;
-  z-index: 5;
+  z-index: 10;
   display: grid;
   grid-template-columns: auto 1fr;
   grid-template-areas:
     'brand tools'
     'roles roles';
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2) var(--space-3);
   padding: var(--space-3) var(--space-4);
-  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
   backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--line);
+}
+.topDate {
+  display: none;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 .brand {
   grid-area: brand;
@@ -64,34 +69,87 @@
   min-width: 0;
 }
 
+.homeShell .topbar {
+  grid-template-columns: 1fr;
+  grid-template-areas: 'roles';
+  justify-items: end;
+  padding-bottom: 0;
+}
+
+.studentShell .topbar {
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    'brand tools'
+    'snav snav'
+    'roles roles';
+}
+.studentNav {
+  grid-area: snav;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.studentNavItem {
+  min-height: 2.3rem;
+  padding: 0 0.95rem;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--text-sm);
+  font-weight: 800;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  text-decoration: none;
+}
+.studentNavItem:hover {
+  color: var(--ink);
+  background: var(--primary-soft);
+}
+.studentNavActive,
+.studentNavActive:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
 .main {
   grid-area: main;
   min-width: 0;
   width: 100%;
   max-width: var(--content-max);
   margin: 0 auto;
-  padding: var(--space-5) var(--space-4) var(--space-7);
+  padding: var(--space-4) var(--space-4) var(--space-7);
   outline: none;
+}
+
+.studentShell .main {
+  max-width: 1080px;
+  padding-top: var(--space-3);
 }
 
 /* Telefonda öğretmen menüsü alt gezinti çubuğu olur. */
 .side {
   position: fixed;
   inset: auto 0 0 0;
-  z-index: 5;
-  background: var(--ink);
-  padding: var(--space-2) var(--space-3) calc(var(--space-2) + env(safe-area-inset-bottom));
+  z-index: 12;
+  background: var(--navy);
+  padding: var(--space-2) var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom));
 }
 .withNav .main {
   padding-bottom: calc(var(--space-7) + 4.5rem);
 }
-.school {
+.sideBrand {
+  display: none;
+}
+.schoolCard {
   display: none;
 }
 .nav {
   display: flex;
   justify-content: space-around;
-  gap: var(--space-1);
+  gap: 2px;
+  overflow-x: auto;
 }
 .navItem {
   min-height: var(--tap);
@@ -100,46 +158,85 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  padding: var(--space-1) var(--space-3);
+  gap: 3px;
+  padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-md);
-  color: #ffffff;
+  color: #e4e2fa;
   text-decoration: none;
-  font-size: var(--text-sm);
+  font-size: 0.72rem;
   font-weight: 700;
+  white-space: nowrap;
 }
-.navActive {
+.navItem:hover {
+  background: var(--navy-surface);
+}
+.navActive,
+.navActive:hover {
   background: var(--sun);
   color: var(--on-sun);
 }
+.navLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .icon {
-  inline-size: 1.9rem;
-  block-size: 1.9rem;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
   border-radius: 9px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--ink);
+  color: #ffffff;
   flex: none;
 }
 .icon_today {
   background: var(--sun);
+  color: var(--ink);
+}
+.icon_review {
+  background: var(--stuck-bright);
+  color: #ffffff;
 }
 .icon_board {
   background: var(--accent-mint);
+  color: #ffffff;
+}
+.icon_warmup {
+  background: var(--accent-sky);
+  color: var(--ink);
+}
+.icon_ladder {
+  background: #8b5cf6;
+  color: #ffffff;
 }
 .icon_chart {
   background: var(--accent-pink);
+  color: var(--ink);
 }
 .icon_lessons {
   background: var(--primary-soft);
+  color: var(--ink);
+}
+.icon_courses {
+  background: var(--subject-sci-soft);
+  color: var(--ink);
+}
+.icon_lab {
+  background: var(--done-soft);
+  color: var(--done-ink);
+}
+.icon_journey {
+  background: var(--sun-soft);
+  color: var(--ink);
 }
 .icon_message {
   background: var(--subject-sci-soft);
+  color: var(--ink);
 }
 .navActive .icon {
-  background: var(--ink);
-  color: var(--sun);
+  background: transparent;
+  color: var(--ink);
 }
 
 @media (min-width: 768px) {
@@ -148,8 +245,13 @@
     grid-template-areas: 'brand roles tools';
     padding: var(--space-3) var(--space-5);
   }
+  .studentShell .topbar {
+    grid-template-columns: auto auto 1fr auto;
+    grid-template-areas: 'brand snav roles tools';
+    gap: var(--space-3);
+  }
   .main {
-    padding: var(--space-6) var(--space-5) var(--space-7);
+    padding: var(--space-5) var(--space-5) var(--space-7);
   }
   .withNav {
     grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
@@ -167,7 +269,7 @@
     inset: auto;
     align-self: start;
     height: calc(100vh - 4.5rem);
-    margin: var(--space-4) 0 var(--space-4) var(--space-4);
+    margin: var(--space-3) 0 var(--space-4) var(--space-4);
     border-radius: var(--radius-xl);
     padding: var(--space-4);
     display: flex;
@@ -177,74 +279,88 @@
   .nav {
     flex-direction: column;
     justify-content: flex-start;
+    gap: 6px;
+    overflow-x: visible;
   }
   .navItem {
     flex-direction: row;
     justify-content: flex-start;
     gap: var(--space-3);
-    padding: var(--space-2) var(--space-3);
-    font-size: var(--text-md);
+    padding: 0.6rem 0.75rem;
+    font-size: 0.92rem;
+    white-space: normal;
+    line-height: 1.25;
   }
-  .school {
+  .schoolCard {
     display: block;
-    margin: 0;
-    color: #e0e7ff;
-    font-size: var(--text-sm);
-    padding: var(--space-3);
-    background: #2b2766;
+    padding: var(--space-4);
+    background: var(--navy-surface);
+    border: 1px solid var(--navy-border);
     border-radius: var(--radius-md);
+    color: #ffffff;
   }
-}
-
-@media (min-width: 1024px) {
-  .roles {
-    justify-content: flex-end;
+  .schoolName {
+    margin: 0;
+    font-weight: 800;
+    font-size: var(--text-sm);
+  }
+  .schoolMeta {
+    margin: 4px 0 var(--space-3);
+    color: var(--navy-muted);
+    font-size: 0.8rem;
+  }
+  .schoolMode {
+    display: flex;
+  }
+  /* Mockup 5: koyu yan menüde düz sarı "Demo modu" hapı (kesik kare yok). */
+  .schoolMode :global(span[data-mode='DEMO'] span[aria-hidden='true']) {
+    display: none;
   }
 }
 
 @media (min-width: 1024px) {
   .withNav {
-    grid-template-columns: clamp(12.5rem, 17vw, 15.6rem) minmax(0, 1fr);
-    grid-template-areas: 'side top' 'side main';
+    grid-template-columns: 244px minmax(0, 1fr);
+    grid-template-areas:
+      'side top'
+      'side main';
   }
   .withNav .side {
     margin: 0;
     top: 0;
     height: 100vh;
     border-radius: 0;
-    padding: 1.2rem;
-  }
-  .withNav .topbar {
-    justify-content: end;
-    grid-template-columns: 1fr auto;
-  }
-  .withNav .brand {
-    display: none;
+    padding: var(--space-5) var(--space-4);
+    justify-content: flex-start;
+    gap: var(--space-5);
   }
   .sideBrand {
-    color: white;
+    display: inline-flex;
+    align-items: center;
+    color: #ffffff;
     text-decoration: none;
-    font-size: 1.55rem;
-    font-weight: 800;
+    padding: 0 var(--space-2);
   }
-  .side .nav {
-    margin-top: 1.6rem;
-  }
-  .side .school {
+  .side .schoolCard {
     margin-top: auto;
   }
-  .side {
-    justify-content: flex-start;
+  .withNav .topbar {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'date roles';
+    padding: var(--space-4) var(--space-6) var(--space-2);
   }
-}
-@media (max-width: 1023px) {
-  .sideBrand {
+  .withNav .brand,
+  .withNav .tools {
     display: none;
   }
-}
-
-@media (min-width: 1024px) {
-  .withNav .topbar {
-    grid-template-areas: 'roles tools';
+  .topDate {
+    display: block;
+    grid-area: date;
+  }
+  .roles {
+    justify-content: flex-end;
+  }
+  .withNav .main {
+    padding: var(--space-3) var(--space-6) var(--space-7);
   }
 }

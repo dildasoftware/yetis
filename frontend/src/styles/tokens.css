@@ -10,6 +10,10 @@
   --bp-wide: 1440px;
 
   --ink: #1e1b4b;
+  --navy: #181842;
+  --navy-surface: #252259;
+  --navy-border: #36327a;
+  --navy-muted: #c7c4e8;
   --paper: #f4f1fa;
   --surface: #ffffff;
   --line: #e4dff0;
@@ -19,6 +23,7 @@
   --primary: #4338ca;
   --primary-strong: #2e2694;
   --primary-soft: #e8ebff;
+  --primary-gradient: linear-gradient(135deg, #4338ca 0%, #5b4ee6 100%);
   --on-primary: #ffffff;
   --primary-tint: #5b50e6;
 
@@ -30,6 +35,7 @@
   --done: #059669;
   --done-ink: #065f46;
   --done-soft: #d1fae5;
+  --done-mint: #e6fbf3;
   --progress: #0369a1;
   --progress-ink: #075985;
   --progress-soft: #e0f2fe;
@@ -37,6 +43,7 @@
   --stuck-ink: #7c2d12;
   --stuck-soft: #ffe4cc;
   --stuck-bright: #f97316;
+  --stuck-peach: #fff2e6;
   --guidance: #6d28d9;
   --guidance-ink: #4c1d95;
   --guidance-soft: #ede9fe;
@@ -50,6 +57,10 @@
   --subject-sci: #0e9f8a;
   --subject-sci-ink: #0b6b5e;
   --subject-sci-soft: #ddf7f1;
+  --subject-tur: #ea580c;
+  --subject-tur-soft: #fff3e0;
+  --subject-soc: #db2777;
+  --subject-soc-soft: #fce7f3;
 
   --focus: #2f5fd0;
   --focus-ring: 0 0 0 3px var(--surface), 0 0 0 6px var(--focus);
@@ -73,11 +84,11 @@
 
   --radius-sm: 10px;
   --radius-md: 16px;
-  --radius-lg: 24px;
-  --radius-xl: 28px;
+  --radius-lg: 22px;
+  --radius-xl: 26px;
   --radius-pill: 999px;
-  --shadow-card: 0 1px 0 var(--line), 0 10px 24px rgb(30 27 75 / 6%);
-  --shadow-press: 0 4px 0 var(--primary-strong);
+  --shadow-card: 0 1px 2px rgb(30 27 75 / 5%), 0 6px 20px rgb(30 27 75 / 5%);
+  --shadow-press: 0 1px 2px rgb(30 27 75 / 12%);
 
   --tap: 44px;
   --sidebar-width: 264px;
@@ -87,6 +98,10 @@
 /* Yüksek kontrast: bütün metin en az 7:1. Seçim localStorage'da (lib/preferences.ts). */
 :root[data-theme='high-contrast'] {
   --ink: #000000;
+  --navy: #000000;
+  --navy-surface: #000000;
+  --navy-border: #ffffff;
+  --navy-muted: #ffffff;
   --paper: #ffffff;
   --surface: #ffffff;
   --line: #000000;
@@ -95,17 +110,20 @@
   --primary: #1e1b4b;
   --primary-strong: #000000;
   --primary-soft: #ffffff;
+  --primary-gradient: #1e1b4b;
   --primary-tint: #1e1b4b;
   --sun-soft: #ffffff;
   --done: #04553c;
   --done-ink: #000000;
   --done-soft: #ffffff;
+  --done-mint: #ffffff;
   --progress: #003a5c;
   --progress-ink: #000000;
   --progress-soft: #ffffff;
   --stuck: #7c2d12;
   --stuck-ink: #000000;
   --stuck-soft: #ffffff;
+  --stuck-peach: #ffffff;
   --guidance: #3b0f80;
   --guidance-ink: #000000;
   --guidance-soft: #ffffff;
@@ -114,6 +132,10 @@
   --subject-sci: #04554a;
   --subject-sci-ink: #000000;
   --subject-sci-soft: #ffffff;
+  --subject-tur: #7c2d12;
+  --subject-tur-soft: #ffffff;
+  --subject-soc: #831843;
+  --subject-soc-soft: #ffffff;
   --shadow-card: 0 0 0 2px #000000;
 }
 

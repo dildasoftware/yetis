@@ -1,4 +1,5 @@
-import { ApiError, NETWORK_ERROR, postProgress } from '../api/client';
+import { ApiError, NETWORK_ERROR, getSchoolSession, postProgress } from '../api/client';
+import { offlineStudent } from './offlineSession';
 import type { Package, ProgressRequest, ProgressResponse, StudentPackageCard } from '../api/types';
 
 type Lesson = {
@@ -7,7 +8,7 @@ type Lesson = {
   card: StudentPackageCard;
   wrong: Record<string, number>;
 };
-type Answer = { seq?: number; body: ProgressRequest; sending: boolean };
+type Answer = { seq?: number; body: ProgressRequest; sending: boolean; needsReview?: boolean };
 const marker = 'yetis.offline.student';
 const scope = '/student/';
 const changed = 'yetis-offline-change';
@@ -102,10 +103,11 @@ export async function configureOffline(enabled: boolean) {
 }
 
 export async function savedLesson(student: string, id: string): Promise<Lesson | undefined> {
-  if (!offlineEnabled()) return;
+  if (!offlineEnabled() || offlineStudent()?.student !== student) return;
   return read((await db()).transaction('lessons').objectStore('lessons').get([student, id]));
 }
 export async function savedCards(student: string): Promise<StudentPackageCard[]> {
+  if (!offlineEnabled() || offlineStudent()?.student !== student) return [];
   const store = (await db()).transaction('lessons').objectStore('lessons');
   const lessons: Lesson[] = await read(store.index('student').getAll(student));
   return lessons
@@ -128,7 +130,13 @@ export async function pruneLessons(student: string, allowed: string[]) {
   await committed(tx);
 }
 export async function saveLesson(student: string, pkg: Package, card: StudentPackageCard) {
-  if (pkg.status !== 'approved' || card.package_id !== pkg.id || !offlineEnabled()) return false;
+  if (
+    pkg.status !== 'approved' ||
+    card.package_id !== pkg.id ||
+    !offlineEnabled() ||
+    offlineStudent()?.student !== student
+  )
+    return false;
   const tx = (await db()).transaction(['lessons', 'answers'], 'readwrite');
   const store = tx.objectStore('lessons');
   const previous: Lesson | undefined = await read(store.get([student, pkg.id]));
@@ -155,9 +163,26 @@ export function applyOfflineAnswer(lesson: Lesson, body: ProgressRequest): Progr
   )
     throw Error('Unknown choice');
   const correct = q.answer_index === body.choice_index;
-  const count = correct ? 0 : (lesson.wrong[q.id] ?? 0) + 1;
+  const previousState = lesson.card.question_states?.[q.id];
+  const wrong =
+    previousState === 'stuck' ? 2 : previousState === 'in_progress' ? 1 : (lesson.wrong[q.id] ?? 0);
+  const count = correct ? 0 : wrong + 1;
   if (!correct) lesson.wrong[q.id] = count;
-  const solved = new Set(lesson.card.solved_question_ids ?? []);
+  lesson.card.question_states = {
+    ...lesson.card.question_states,
+    [q.id]:
+      previousState === 'stuck' || count >= 2
+        ? 'stuck'
+        : correct || previousState === 'done'
+          ? 'done'
+          : 'in_progress',
+  };
+  const solved = new Set([
+    ...(lesson.card.solved_question_ids ?? []),
+    ...Object.keys(lesson.card.question_states).filter((id) =>
+      ['done', 'stuck'].includes(lesson.card.question_states![id]),
+    ),
+  ]);
   if (correct || count >= 2) solved.add(q.id);
   lesson.card.solved_question_ids = [...solved];
   if (lesson.card.state !== 'stuck' && count >= 2) lesson.card.state = 'stuck';
@@ -173,39 +198,22 @@ export function applyOfflineAnswer(lesson: Lesson, body: ProgressRequest): Progr
 }
 
 export async function answerLesson(body: ProgressRequest) {
-  if (!offlineEnabled()) return postProgress(body);
+  if (!offlineEnabled() || offlineStudent()?.student !== body.student_id) return postProgress(body);
   const tx = (await db()).transaction(['lessons', 'answers'], 'readwrite');
-  const store = tx.objectStore('lessons');
-  const lesson: Lesson | undefined = await read(store.get([body.student_id, body.package_id]));
-  const queue = tx.objectStore('answers');
-  const pending: Answer[] = await read(queue.getAll());
-  if (
-    !lesson ||
-    (navigator.onLine &&
-      !pending.some(
-        (a) => a.body.student_id === body.student_id && a.body.package_id === body.package_id,
-      ))
-  ) {
-    const response = await postProgress(body);
-    if (lesson) {
-      const update = (await db()).transaction('lessons', 'readwrite');
-      const saved = update.objectStore('lessons');
-      const current: Lesson | undefined = await read(saved.get([body.student_id, body.package_id]));
-      if (current && current.pkg.version === lesson.pkg.version) {
-        applyOfflineAnswer(current, body);
-        current.card.state = response.state;
-        saved.put(current);
-      }
-      await committed(update);
-    }
-    return response;
-  }
+  const lessons = tx.objectStore('lessons');
+  const lesson: Lesson | undefined = await read(lessons.get([body.student_id, body.package_id]));
+  if (!lesson) return postProgress(body);
   const response = applyOfflineAnswer(lesson, body);
-  store.put(lesson);
-  queue.add({ body: { ...body, channel: 'school_device' }, sending: false });
+  const submission = {
+    ...body,
+    channel: navigator.onLine ? body.channel : 'school_device',
+    submission_id: crypto.randomUUID(),
+  };
+  lessons.put(lesson);
+  tx.objectStore('answers').add({ body: submission, sending: false });
   await committed(tx);
   signal();
-  if (navigator.onLine) void flushAnswers().catch(() => {});
+  if (navigator.onLine) void flushAnswers(body.student_id).catch(() => {});
   return response;
 }
 
@@ -216,26 +224,49 @@ export async function syncState(student: string, id: string) {
   const rows = (await answers()).filter(
     (a) => a.body.student_id === student && a.body.package_id === id,
   );
-  return rows.some((row) => row.sending) ? 'checking' : rows.length ? 'pending' : 'ready';
+  return rows.some((row) => row.needsReview || (row.sending && !row.body.submission_id))
+    ? 'checking'
+    : rows.length
+      ? 'pending'
+      : 'ready';
 }
-export async function flushAnswers() {
-  if (!offlineEnabled() || !navigator.onLine || !navigator.locks) return;
+export async function flushAnswers(student: string) {
+  if (
+    !offlineEnabled() ||
+    !navigator.onLine ||
+    !navigator.locks ||
+    offlineStudent()?.student !== student
+  )
+    return;
   await navigator.locks.request('yetis-progress-sync', async () => {
+    const rows = (await answers()).filter((row) => row.body.student_id === student);
+    if (!rows.length) return;
+    const session = await getSchoolSession();
+    if (session.role !== 'student' || session.student_id !== student || !session.offline_until)
+      return;
     const blocked = new Set<string>();
-    for (const row of await answers()) {
-      if (!navigator.onLine || !offlineEnabled()) break;
-      const group = JSON.stringify([row.body.student_id, row.body.package_id]);
-      if (row.sending) blocked.add(group);
+    for (const row of rows) {
+      if (!navigator.onLine || !offlineEnabled() || offlineStudent()?.student !== student) break;
+      const group = row.body.package_id;
+      // Older clients may already have posted an answer without an idempotency key.
+      if (row.needsReview || (row.sending && !row.body.submission_id)) blocked.add(group);
       if (blocked.has(group)) continue;
-      // A lost response may follow a committed POST. Keep the receipt for review instead of counting twice.
-      const mark = (await db()).transaction('answers', 'readwrite');
-      mark.objectStore('answers').put({ ...row, sending: true });
-      await committed(mark);
+      if (!row.body.submission_id) {
+        row.body.submission_id = crypto.randomUUID();
+        const mark = (await db()).transaction('answers', 'readwrite');
+        mark.objectStore('answers').put(row);
+        await committed(mark);
+      }
       try {
         await postProgress(row.body);
-      } catch {
+      } catch (error) {
         blocked.add(group);
-        signal();
+        if (error instanceof ApiError && [404, 409, 422].includes(error.status ?? 0)) {
+          const update = (await db()).transaction('answers', 'readwrite');
+          update.objectStore('answers').put({ ...row, needsReview: true });
+          await committed(update);
+          signal();
+        }
         continue;
       }
       const remove = (await db()).transaction('answers', 'readwrite');
@@ -244,4 +275,14 @@ export async function flushAnswers() {
       signal();
     }
   });
+}
+
+export async function pendingCards(student: string, cards: StudentPackageCard[]) {
+  if (!offlineEnabled() || offlineStudent()?.student !== student) return cards;
+  const pending = new Set(
+    (await answers()).filter((r) => r.body.student_id === student).map((r) => r.body.package_id),
+  );
+  if (!pending.size) return cards;
+  const local = new Map((await savedCards(student)).map((c) => [c.package_id, c]));
+  return cards.map((c) => (pending.has(c.package_id) ? (local.get(c.package_id) ?? c) : c));
 }

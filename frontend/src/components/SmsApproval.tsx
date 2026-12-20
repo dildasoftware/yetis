@@ -103,8 +103,13 @@ function Recipients({ pkg, onRecord }: { pkg: Package; onRecord: () => void }) {
   const [choice, setChoice] = useState('');
   if (state.status === 'loading') return <LoadingState />;
   if (state.status === 'error') return <ErrorState error={state.error} onRetry={retry} />;
-  const students =
+  const absent =
     state.data.slots.find((slot) => slot.slot_id === pkg.slot_id)?.absent_students ?? [];
+  const students = pkg.id.startsWith('RP-')
+    ? absent.filter(
+        (s) => pkg.id === `RP-${pkg.date}-${pkg.slot_id}-${pkg.match.outcome_id}-${s.id}`,
+      )
+    : absent;
   if (!students.length) return <p>{strings.pages.parentMessage.empty}</p>;
   const id = choice || students[0].id;
   return (

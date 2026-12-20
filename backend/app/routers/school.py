@@ -8,6 +8,7 @@ from app.errors import AppError
 from app.services.school_auth import (
     SESSION_SECONDS,
     AuthProvider,
+    Role,
     auth_provider,
     can_enroll,
     enroll,
@@ -31,6 +32,11 @@ class Recipient(BaseModel):
     student_id: str = Field(min_length=1, max_length=80)
 
 
+class Login(Credentials):
+    role: Role = "teacher"
+    student_id: str = Field(default="", max_length=80)
+
+
 def _same_origin(request: Request) -> None:
     origin = request.headers.get("origin")
     if origin and origin != str(request.base_url).rstrip("/"):
@@ -48,9 +54,16 @@ def _local(request: Request) -> bool:
 @router.get("/auth/session")
 def session(request: Request, response: Response, auth: Auth):
     response.headers["Cache-Control"] = "no-store"
+    identity = auth.verify(request.cookies.get(COOKIE, ""))
     return {
-        "role": auth.verify(request.cookies.get(COOKIE, "")),
+        "role": identity.role if identity else None,
+        "student_id": identity.student_id if identity else None,
         "setup": _local(request) and can_enroll(),
+        **(
+            {"offline_until": identity.expires}
+            if identity and identity.role == "student" and get_settings().FEATURE_OFFLINE
+            else {}
+        ),
     }
 
 
@@ -65,11 +78,12 @@ def setup(request: Request, body: Credentials):
 
 
 @router.post("/auth/login")
-def login(request: Request, response: Response, body: Credentials, auth: Auth):
+def login(request: Request, response: Response, body: Login, auth: Auth):
     _same_origin(request)
     if request.url.scheme != "https" and not _local(request):
-        raise AppError("AUTH_REQUIRED", "Öğretmen girişi için güvenli bağlantı gerekir.", 403)
-    token = auth.login(body.pin)
+        raise AppError("AUTH_REQUIRED", "Yetiş girişi için güvenli bağlantı gerekir.", 403)
+    token = auth.login(body.pin, body.role, body.student_id)
+    auth.revoke(request.cookies.get(COOKIE, ""))
     response.set_cookie(
         COOKIE,
         token,
@@ -80,7 +94,7 @@ def login(request: Request, response: Response, body: Credentials, auth: Auth):
         path=SESSION_PATH,
     )
     response.headers["Cache-Control"] = "no-store"
-    return {"role": "teacher"}
+    return {"role": body.role, "student_id": body.student_id if body.role != "teacher" else None}
 
 
 @router.post("/auth/logout", status_code=204)
@@ -99,14 +113,16 @@ def send_sms(
     sender: Annotated[SmsSender, Depends(sms_sender)],
 ):
     _same_origin(request)
-    if auth.verify(request.cookies.get(COOKIE, "")) != "teacher":
+    identity = auth.verify(request.cookies.get(COOKIE, ""))
+    if not identity or identity.role != "teacher":
         raise AppError("AUTH_REQUIRED", "Öğretmen girişi gerekiyor.", 401)
     return dispatch(package_id, body.student_id, sender)
 
 
 @router.get("/sms/outbox", response_model=list[Delivery])
 def sms_history(request: Request, response: Response, auth: Auth):
-    if auth.verify(request.cookies.get(COOKIE, "")) != "teacher":
+    identity = auth.verify(request.cookies.get(COOKIE, ""))
+    if not identity or identity.role != "teacher":
         raise AppError("AUTH_REQUIRED", "Öğretmen girişi gerekiyor.", 401)
     response.headers["Cache-Control"] = "no-store"
     return history()

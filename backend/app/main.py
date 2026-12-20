@@ -2,11 +2,12 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.access import require_access
 from app.config import BACKEND_DIR, get_settings
 from app.db import init_db
 from app.errors import register_error_handlers
@@ -31,9 +32,18 @@ def mount_frontend(app: FastAPI, dist: Path) -> None:
 
     if (dist / "journey").is_dir():
         app.mount("/journey", StaticFiles(directory=dist / "journey"), name="journey")
+    if (dist / "fenlab").is_dir():
+        app.mount("/fenlab", StaticFiles(directory=dist / "fenlab", html=True), name="fenlab")
 
     @app.get("/{path:path}", include_in_schema=False)
     def frontend(path: str) -> FileResponse:
+        if path == "student/sw.js":
+            worker = dist / path
+            if not worker.is_file():
+                raise HTTPException(status_code=404)
+            return FileResponse(
+                worker, media_type="application/javascript", headers={"Cache-Control": "no-cache"}
+            )
         if path == "favicon.svg":
             return FileResponse(dist / "favicon.svg")
         if path.split("/", 1)[0] == "api":
@@ -52,13 +62,8 @@ def create_app() -> FastAPI:
     register_error_handlers(app)
     app.include_router(school.router, prefix=API_PREFIX)
     app.include_router(health.router, prefix=API_PREFIX)
-    app.include_router(attendance.router, prefix=API_PREFIX)
-    app.include_router(notes.router, prefix=API_PREFIX)
-    app.include_router(packages.router, prefix=API_PREFIX)
-    app.include_router(student.router, prefix=API_PREFIX)
-    app.include_router(dashboard.router, prefix=API_PREFIX)
-    app.include_router(warmup.router, prefix=API_PREFIX)
-    app.include_router(eval_router.router, prefix=API_PREFIX)
+    for module in (attendance, notes, packages, student, dashboard, warmup, eval_router):
+        app.include_router(module.router, prefix=API_PREFIX, dependencies=[Depends(require_access)])
     mount_frontend(app, BACKEND_DIR.parent / "frontend" / "dist")
     return app
 

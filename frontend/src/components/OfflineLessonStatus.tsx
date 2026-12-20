@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
+import { SchoolIdentity } from '../lib/schoolSession';
 import type { Package, StudentPackageCard } from '../api/types';
 import {
   configureOffline,
@@ -21,7 +22,10 @@ export function OfflineLessonStatus({
   enabled?: boolean;
 }) {
   const [message, setMessage] = useState('');
+  const identity = useContext(SchoolIdentity);
+  const own = identity?.role === 'student' && identity.student_id === student;
   useEffect(() => {
+    if (!own) return;
     let active = true;
     let saved = false;
     const update = async () => {
@@ -52,6 +56,6 @@ export function OfflineLessonStatus({
       window.removeEventListener('online', refresh);
       window.removeEventListener('offline', refresh);
     };
-  }, [student, pkg, card, enabled]);
+  }, [student, pkg, card, enabled, own]);
   return message ? <p role="status">{message}</p> : null;
 }

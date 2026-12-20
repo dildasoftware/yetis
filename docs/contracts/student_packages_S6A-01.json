@@ -6,6 +6,7 @@
     "subject": "MATH",
     "outcome_id": "MAT.6.1.2",
     "topic": "Bölünebilme kuralları",
-    "state": "not_started"
+    "state": "not_started",
+    "question_states": { "Q1": "not_started", "Q2": "not_started", "Q3": "not_started" }
   }
 ]

@@ -1,9 +1,17 @@
-import { readLivePin } from '../lib/livePin';
+import { readLivePin, storeLivePin } from '../lib/livePin';
+import {
+  changeAccount,
+  deferSignOut,
+  finishSignOut,
+  offlineStudent,
+  pendingSignOut,
+} from '../lib/offlineSession';
 import { ApiError, NETWORK_ERROR } from './errors';
 import { mockRequest } from './mocks';
 import type {
   Attendance,
   Question,
+  ReturnPlanItem,
   ApproveRequest,
   ClassResponse,
   ContentLink,
@@ -45,11 +53,13 @@ export async function toApiError(response: Response): Promise<ApiError> {
 }
 
 export async function request<T>(method: Method, path: string, body?: unknown): Promise<T> {
-  if (USE_MOCKS) return mockRequest<T>(method, path, body);
+  if (USE_MOCKS && !path.startsWith('/auth/')) return mockRequest<T>(method, path, body);
   const headers: Record<string, string> = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const protectedRequest =
-    (method === 'POST' && path.split('?')[0] === '/packages/generate') ||
+    (method === 'POST' &&
+      (path.split('?')[0] === '/packages/generate' ||
+        /^\/students\/[^/?]+\/return-plan\/packages\/[^/?]+\?/.test(path))) ||
     (method === 'PUT' && /^\/packages\/[^/?]+$/.test(path));
   if (protectedRequest) {
     const pin = readLivePin();
@@ -66,7 +76,13 @@ export async function request<T>(method: Method, path: string, body?: unknown): 
   } catch {
     throw new ApiError(NETWORK_ERROR, 'Network request failed');
   }
-  if (!response.ok) throw await toApiError(response);
+  if (!response.ok) {
+    const error = await toApiError(response);
+    if (response.status === 401 && error.code === 'AUTH_REQUIRED' && !path.startsWith('/auth/')) {
+      window.dispatchEvent(new Event('yetis-session-change'));
+    }
+    throw error;
+  }
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
@@ -86,8 +102,33 @@ export const postNote = (note: NoteRequest) => request<LessonNote>('POST', '/not
 export const deleteNote = (slotId: string, date: string) =>
   request<void>('DELETE', `/notes?slot_id=${q(slotId)}&date=${q(date)}`);
 
-export const generatePackage = (body: GenerateRequest, regenerate = false) =>
-  request<Package>('POST', `/packages/generate${regenerate ? '?regenerate=true' : ''}`, body);
+export const generatePackage = (
+  body: GenerateRequest,
+  regenerate = false,
+  returnPackageId?: string,
+) =>
+  request<Package>(
+    'POST',
+    `/packages/generate${regenerate ? '?regenerate=true' : ''}${regenerate && returnPackageId ? '&return_package_id=' + q(returnPackageId) : ''}`,
+    body,
+  );
+
+export const getReturnPlan = (student: string, start: string, end: string) =>
+  request<ReturnPlanItem[]>(
+    'GET',
+    `/students/${q(student)}/return-plan?from=${q(start)}&to=${q(end)}`,
+  );
+
+export const prepareReturnPackage = (
+  student: string,
+  outcome: string,
+  start: string,
+  end: string,
+) =>
+  request<{ package_id: string }>(
+    'POST',
+    `/students/${q(student)}/return-plan/packages/${q(outcome)}?from=${q(start)}&to=${q(end)}`,
+  );
 
 export const getPackage = (id: string) => request<Package>('GET', `/packages/${q(id)}`);
 
@@ -130,7 +171,19 @@ export const getWarmup = (id: string, subject: string, date: string) =>
 
 export const getEvalSummary = () => request<EvalSummary>('GET', '/eval/summary');
 
-export type SchoolSession = { role: 'teacher' | null; setup: boolean };
+export type SchoolRole = 'teacher' | 'student' | 'parent';
+export type SchoolSession = {
+  role: SchoolRole | null;
+  student_id?: string | null;
+  setup: boolean;
+  offline_until?: number;
+};
+export const loginSchool = async (role: SchoolRole, student_id: string, pin: string) => {
+  await completePendingSignOut();
+  const result = await request<SchoolSession>('POST', '/auth/login', { role, student_id, pin });
+  changeAccount();
+  return result;
+};
 export type Delivery = {
   status: 'simulated';
   text: string;
@@ -139,11 +192,35 @@ export type Delivery = {
   student_id: string;
 };
 export const getSmsHistory = () => request<Delivery[]>('GET', '/sms/outbox');
-export const getSchoolSession = () => request<SchoolSession>('GET', '/auth/session');
+let closingSession: Promise<void> | undefined;
+async function completePendingSignOut() {
+  if (!pendingSignOut()) return;
+  closingSession ??= request<void>('POST', '/auth/logout')
+    .then(finishSignOut)
+    .finally(() => {
+      closingSession = undefined;
+    });
+  await closingSession;
+}
+export const getSchoolSession = async () => {
+  await completePendingSignOut();
+  return request<SchoolSession>('GET', '/auth/session');
+};
 export const enrollTeacher = (pin: string) => request<void>('POST', '/auth/setup', { pin });
-export const loginTeacher = (pin: string) =>
-  request<{ role: 'teacher' }>('POST', '/auth/login', { pin });
-export const logoutTeacher = () => request<void>('POST', '/auth/logout');
+export const loginTeacher = (pin: string) => loginSchool('teacher', '', pin);
+export const logoutTeacher = async () => {
+  try {
+    await request<void>('POST', '/auth/logout');
+    finishSignOut();
+    changeAccount();
+  } catch (error) {
+    if (!(error instanceof ApiError && error.code === NETWORK_ERROR && offlineStudent()))
+      throw error;
+    deferSignOut();
+  }
+  storeLivePin('');
+  window.dispatchEvent(new Event('yetis-session-change'));
+};
 export const recordSms = (packageId: string, studentId: string) =>
   request<Delivery & { duplicate: boolean }>('POST', '/packages/' + q(packageId) + '/sms', {
     student_id: studentId,
