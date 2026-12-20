@@ -4,6 +4,15 @@
 // Kısa, etken cümleler kur. Düğmelerde ve başlıklarda cümle düzeninde büyük harf kullan.
 
 export const strings = {
+  guided: {
+    easy: 'Kolay anlatım',
+    example: 'Alternatif örnek',
+    add: 'Kolay anlatım ve örnek alanlarını ekle',
+    instructions:
+      'Her başlığın altına kendi açıklamanı yaz. Kaydettiğinde bu metinler de paketle birlikte yeniden denetlenir.',
+    focus: 'Bir adım göster',
+    all: 'Önceki adımları da göster',
+  },
   returnPlan: {
     title: 'Dönüş planım',
     teacherTitle: 'Öğrenci dönüş planı',
