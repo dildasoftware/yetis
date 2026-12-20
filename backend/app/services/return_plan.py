@@ -13,7 +13,7 @@ from app.schemas.curriculum import Outcome
 from app.schemas.school import LessonSlot
 from app.services import packages
 from app.services.attendance import AttendanceSource
-from app.services.catalog import weekly_plan
+from app.services.catalog import package_topic, weekly_plan
 from app.services.progress import student_packages
 
 
@@ -24,7 +24,7 @@ class PlanItem(BaseModel):
     order: int
     level: Literal[1, 2]
     package_id: str | None
-    is_estimated: Literal[True] = True
+    is_estimated: bool = True
 
 
 @dataclass(frozen=True)
@@ -33,6 +33,7 @@ class MissedOutcome:
     day: str
     slot: LessonSlot
     topic: str
+    is_estimated: bool = True
 
 
 def _sequence(student_id: str, start: date, end: date) -> list[MissedOutcome]:
@@ -52,6 +53,12 @@ def _sequence(student_id: str, start: date, end: date) -> list[MissedOutcome]:
         slot = slots.get(slot_id)
         if not slot:
             continue
+        pkg = packages.approved_for(slot_id, day)
+        if pkg and not pkg.match.is_estimated:
+            outcome = catalog.get(pkg.match.outcome_id or "")
+            if outcome and outcome.subject == slot.subject:
+                missed[outcome.id] = MissedOutcome(outcome, day, slot, package_topic(pkg), False)
+            continue
         plan = weekly_plan(slot.grade, slot.subject, day)
         if plan:
             for oid in plan.outcome_ids:
@@ -69,7 +76,12 @@ def _sequence(student_id: str, start: date, end: date) -> list[MissedOutcome]:
         visiting.add(oid)
         for key in item.outcome.prerequisite_ids:
             if key in catalog:
-                add(missed.get(key) or replace(item, outcome=catalog[key], topic=catalog[key].text))
+                add(
+                    missed.get(key)
+                    or replace(
+                        item, outcome=catalog[key], topic=catalog[key].text, is_estimated=True
+                    )
+                )
         visiting.remove(oid)
         ordered[oid] = item
 
@@ -97,6 +109,7 @@ def build(student_id: str, start: date, end: date) -> list[PlanItem]:
             subject=item.outcome.subject,
             order=item.outcome.order,
             level=1 if index < _limit() else 2,
+            is_estimated=item.is_estimated,
             package_id=available.get(item.outcome.id) if index < _limit() else None,
         )
         for index, item in enumerate(ordered)

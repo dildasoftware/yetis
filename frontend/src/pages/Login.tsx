@@ -274,6 +274,7 @@ export default function Login() {
   const registration = useLocation().pathname === '/kayit';
   const role = roles.find((r) => loginPaths[r] === '/giris/' + kind);
   const { state, retry } = useApi(getSchoolSession, []);
+  const needsHttps = state.status === 'ready' && state.data.secure_entry_required;
   if (kind && !role) return <Navigate to="/" replace />;
   if (state.status === 'ready' && state.data.role)
     return <Navigate to={schoolHome(state.data)} replace />;
@@ -314,7 +315,12 @@ export default function Login() {
               </button>
             </div>
           )}
-          {registration ? (
+          {needsHttps ? (
+            <div role="status">
+              <h1>{copy.secureTitle}</h1>
+              <p>{copy.secureHelp}</p>
+            </div>
+          ) : registration ? (
             <Register demo={state.status === 'ready' && state.data.demo_registration === true} />
           ) : role ? (
             <Credentials
@@ -326,7 +332,13 @@ export default function Login() {
           ) : (
             <>
               <h1>{copy.choose}</h1>
-              <p>{copy.lead}</p>
+              {state.status === 'ready' && state.data.quick_demo ? (
+                <p className={styles.demoEntry}>
+                  <strong>{copy.demoTitle}</strong> · {copy.demoChoose}
+                </p>
+              ) : (
+                <p>{copy.lead}</p>
+              )}
               <nav className={styles.cards} aria-label={copy.choose}>
                 {roles.map((r) => (
                   <Link to={loginPaths[r]} key={r}>
@@ -339,17 +351,11 @@ export default function Login() {
                   </Link>
                 ))}
               </nav>
-              {state.status === 'ready' && state.data.quick_demo && (
-                <aside className={styles.demoHelp}>
-                  <strong>{copy.demoTitle}</strong>
-                  <p>{copy.demoChoose}</p>
-                </aside>
-              )}
             </>
           )}
-          {!registration && role !== 'teacher' && (
+          {!registration && !needsHttps && (
             <Link className={styles.registerLink} to="/kayit">
-              {copy.register} →
+              {role === 'teacher' ? copy.familyRegistration : copy.register} →
             </Link>
           )}
         </section>

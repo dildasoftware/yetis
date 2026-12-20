@@ -32,6 +32,7 @@ export const strings = {
     invalid: 'Başlangıç tarihi bitiş tarihinden sonra olamaz.',
     empty: 'Bu aralıkta haftalık planla eşleşen bir ders bulunamadı.',
     estimated: 'Tahmini konu',
+    confirmed: 'Onaylı ders kaydı',
     school: 'Okulda öğretmeninle',
     waiting: 'Öğretmen onayından sonra açılır',
     open: 'Paketi aç',
@@ -43,7 +44,11 @@ export const strings = {
   login: {
     choose: 'Yetiş’e giriş',
     demoTitle: 'Demo kodu: 1',
-    demoChoose: 'Öğretmen, öğrenci veya veli olarak örnek sınıfı deneyebilirsin.',
+    demoChoose: 'Örnek sınıfı denemek için bir rol seç.',
+    familyRegistration: 'Öğrenci veya veli kaydı',
+    secureTitle: 'Giriş için güvenli bağlantı gerekiyor',
+    secureHelp:
+      'Okulun paylaştığı https:// ile başlayan Yetiş adresini aç. Bu adreste giriş ve kayıt kullanılamıyor.',
     demoFill: 'Demo bilgilerini doldur',
     demoRegister:
       'Örnek öğrenci veya veli hesabı açmak için davet koduna 1 yaz, rolünü seç ve kendi PIN’ini belirle. Hazır öğretmen hesabının PIN’i 1.',
@@ -295,7 +300,7 @@ export const strings = {
       todoGuidanceHint: (days: number) => `${days} ders günüdür gelemedi.`,
       lessonsTitle: 'Gelemeyen öğrencisi olan dersler',
       allLessonsTitle: 'Bugünün dersleri',
-      everyonePresent: 'Herkes derste',
+      everyonePresent: 'Gelmeyen öğrenci kaydı yok',
       approvedBadge: 'Uygun · onaylandı',
       heroStatDone: 'yetişti',
       heroStatReview: 'paket incelemede',

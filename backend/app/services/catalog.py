@@ -5,6 +5,7 @@ from app.config import get_settings
 from app.errors import ValidationFailedError
 from app.schemas.common import Subject
 from app.schemas.curriculum import ContentLink
+from app.schemas.package import Package
 from app.schemas.school import WeeklyPlan
 
 MAX_CONTENT_LINKS = 2
@@ -34,6 +35,24 @@ def weekly_plan(grade: int, subject: Subject, on_date: str) -> WeeklyPlan | None
 def weekly_topic(grade: int, subject: Subject, on_date: str) -> str:
     plan = weekly_plan(grade, subject, on_date)
     return plan.topic if plan else ""
+
+
+def package_topic(pkg: Package) -> str:
+    """Use a short catalog label only when it identifies the package's matched outcome."""
+    oid = pkg.match.outcome_id
+    if not oid:
+        return ""
+    for plan in seed.load_weekly_plan():
+        if plan.grade == pkg.grade and plan.subject == pkg.subject and plan.outcome_ids == [oid]:
+            return plan.topic
+    return next(
+        (
+            o.text
+            for o in seed.load_outcomes()
+            if o.grade == pkg.grade and o.subject == pkg.subject and o.id == oid
+        ),
+        "",
+    )
 
 
 def _is_verified(link: ContentLink) -> bool:

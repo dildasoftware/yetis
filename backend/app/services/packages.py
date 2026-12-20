@@ -8,6 +8,7 @@ from app.errors import ConflictError, NotFoundError, ValidationFailedError
 from app.schemas.curriculum import Outcome
 from app.schemas.package import MatchResult, Package, PackageDraft, Question
 from app.schemas.school import LessonSlot
+from app.services.attendance import slot_on_date
 from app.services.catalog import weekly_plan
 from app.services.generator import generate_package
 from app.services.matching import match_from_weekly_plan, match_outcome
@@ -50,6 +51,11 @@ def _load_package(package_id: str) -> Package | None:
         return Package.model_validate_json(str(row["body"]))
     finally:
         conn.close()
+
+
+def approved_for(slot_id: str, on_date: str) -> Package | None:
+    pkg = _load_package(f"PKG-{on_date}-{slot_id}")
+    return pkg if pkg and pkg.status == "approved" else None
 
 
 def _save_package(
@@ -95,7 +101,7 @@ async def generate_for_slot(
     provider: AIProvider | None = None,
 ) -> Package:
     """Ders saati için paket üretir ve denetler; kayıt varsa ve regenerate değilse onu döner."""
-    slot = _find_slot(slot_id)
+    slot = slot_on_date(slot_id, on_date)
     package_id = f"PKG-{on_date}-{slot_id}"
     existing = _load_package(package_id)
     if existing is not None and not regenerate:

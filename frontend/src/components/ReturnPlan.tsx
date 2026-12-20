@@ -51,7 +51,8 @@ function Results({
             </span>
             <div>
               <small>
-                {strings.subjects[item.subject]} · {item.outcome_id} · {t.estimated}
+                {strings.subjects[item.subject]} · {item.outcome_id} ·{' '}
+                {item.is_estimated ? t.estimated : t.confirmed}
               </small>
               <p>{item.text}</p>
               {item.level === 2 ? (

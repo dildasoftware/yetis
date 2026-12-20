@@ -8,7 +8,7 @@ from app.schemas.progress import ParentMessage
 from app.schemas.school import LessonSlot
 from app.services import packages
 from app.services.attendance import AttendanceSource, absent_streak
-from app.services.catalog import weekly_topic
+from app.services.catalog import package_topic
 from app.services.parent_templates import MAX_PARENT_MESSAGE_CHARS, render_f26_message
 
 SUBJECT_NAMES: dict[Subject, str] = {"MATH": "matematik", "SCI": "fen bilimleri"}
@@ -86,7 +86,8 @@ def _missed_topics_in_month(
         for slot in slots_by_day.get(day_code, []):
             if student_id not in source.absent_ids_for_slot(slot.slot_id, d_iso):
                 continue
-            topic = weekly_topic(slot.grade, slot.subject, d_iso).strip()
+            pkg = packages.approved_for(slot.slot_id, d_iso)
+            topic = package_topic(pkg) if pkg and not pkg.match.is_estimated else ""
             if topic:
                 topics.append((topic, slot.subject))
     return topics
@@ -116,7 +117,7 @@ def parent_message(
 
     settings = get_settings()
     if not settings.FEATURE_PARENT_ABSENCE_COUNT:
-        text = render_parent_text(pkg.subject, weekly_topic(pkg.grade, pkg.subject, pkg.date))
+        text = render_parent_text(pkg.subject, "" if pkg.match.is_estimated else package_topic(pkg))
         return ParentMessage(
             student_id=student_id,
             package_id=package_id,
@@ -130,7 +131,7 @@ def parent_message(
     monthly_days = count_absent_days_in_month(student_id, pkg_date, source=active_source)
     topics = _missed_topics_in_month(student_id, pkg_date, active_source)
     if not topics:
-        fallback_topic = weekly_topic(pkg.grade, pkg.subject, pkg.date).strip()
+        fallback_topic = "" if pkg.match.is_estimated else package_topic(pkg)
         topics = [(fallback_topic, pkg.subject)] if fallback_topic else []
 
     is_guidance = (
