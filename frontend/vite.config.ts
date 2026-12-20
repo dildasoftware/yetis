@@ -19,6 +19,7 @@ export default defineConfig({
           if (worker?.type !== 'chunk') this.error('Missing student service worker');
           const assets = Object.keys(bundle)
             .filter((name) => name.startsWith('assets/'))
+            .concat('favicon.svg')
             .sort();
           worker.code = worker.code
             .replaceAll('STUDENT_ASSETS', JSON.stringify(assets.map((name) => '/' + name)))

@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet, useLocation, useMatch } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { getHealth } from '../api/client';
 import { useApi } from '../hooks/useApi';
 import { DEMO_CLASS_ID, DEMO_STUDENT_ID, formatLongDate, lessonDateFromQuery } from '../lib/demo';
@@ -9,6 +9,7 @@ import { Logo } from './Logo';
 import { ModeIndicator } from './ModeBadge';
 import { ReadingControls } from './ReadingControls';
 import { ScienceChatbot } from './ScienceChatbot';
+import { ChatLauncherSlot } from './ChatLauncherSlot';
 import { useContext, useEffect, useState } from 'react';
 import { logoutTeacher } from '../api/client';
 import { configureOffline, flushAnswers } from '../lib/offlineQueue';
@@ -192,7 +193,7 @@ export function AppShell() {
   }, [retry]);
   const flags = state.status === 'ready' ? state.data.features : {};
   const { pathname, search } = useLocation();
-  const studentInbox = useMatch('/student/:id');
+  const [chatSlot, setChatSlot] = useState<HTMLDivElement | null>(null);
   const role = roleFromPath(pathname);
   const hasSideNav = role === 'teacher';
   const isHome = pathname === '/';
@@ -250,9 +251,11 @@ export function AppShell() {
         </aside>
       ) : null}
       <main id="main" className={styles.main} tabIndex={-1}>
-        <Outlet context={flags} />
+        <ChatLauncherSlot.Provider value={isStudent ? setChatSlot : null}>
+          <Outlet context={flags} />
+        </ChatLauncherSlot.Provider>
         {identity?.role === 'student' || identity?.role === 'teacher' ? (
-          <ScienceChatbot hasBottomNav={hasSideNav} inline={Boolean(studentInbox)} />
+          <ScienceChatbot hasBottomNav={hasSideNav} slot={chatSlot} />
         ) : null}
       </main>
     </div>
