@@ -1,6 +1,6 @@
 import { Mascot } from '../components/Mascot';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
-import { getStudentPackages } from '../api/client';
+import { studentCards } from '../lib/studentCards';
 import type { ProgressState, StudentPackageCard } from '../api/types';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
 import { StatusBadge } from '../components/StatusBadge';
@@ -96,7 +96,7 @@ function LessonBoxes({ cards }: { cards: StudentPackageCard[] }) {
 export default function StudentPackages() {
   const flags = useOutletContext<Record<string, boolean>>();
   const { id = '' } = useParams();
-  const { state, retry } = useApi(() => getStudentPackages(id), [id]);
+  const { state, retry } = useApi(() => studentCards(id), [id]);
   return (
     <div className={styles.page}>
       <header className={styles.hero}>

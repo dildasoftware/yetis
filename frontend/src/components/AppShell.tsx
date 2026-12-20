@@ -10,6 +10,8 @@ import { ModeIndicator } from './ModeBadge';
 import { ReadingControls } from './ReadingControls';
 import { RoleSwitch, type Role } from './RoleSwitch';
 import { roleFromPath } from '../lib/roles';
+import { useEffect } from 'react';
+import { configureOffline, flushAnswers, offlineEnabled } from '../lib/offlineQueue';
 
 interface NavItem {
   to: string;
@@ -79,10 +81,24 @@ function RoleNav({ role, warmup }: { role: Role; warmup?: boolean }) {
 
 /** Üst çubuk + (öğretmen için) yan menü; 768 px altında yan menü alt gezintiye döner. */
 export function AppShell() {
-  const { state } = useApi(getHealth, []);
+  const { state, retry } = useApi(getHealth, []);
   const flags = state.status === 'ready' ? state.data.features : {};
   const role = roleFromPath(useLocation().pathname);
   const hasSideNav = role === 'teacher';
+  const offlineFlag = state.status === 'ready' ? !!flags.offline : undefined;
+  useEffect(() => {
+    if (offlineFlag === false && offlineEnabled()) void configureOffline(false).catch(() => {});
+    if (role !== 'student') return;
+    const sync = () => {
+      void flushAnswers().catch(() => {});
+    };
+    if (offlineFlag)
+      void configureOffline(true).then((ok) => {
+        if (ok) sync();
+      });
+    window.addEventListener('online', retry);
+    return () => window.removeEventListener('online', retry);
+  }, [role, offlineFlag, retry]);
   return (
     <div className={`${styles.shell} ${hasSideNav ? styles.withNav : ''}`}>
       <a className={styles.skip} href="#main">
