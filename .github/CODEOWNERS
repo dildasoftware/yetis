@@ -1,9 +1,1 @@
-*                         @dildasoftware
-/frontend/                @dildasoftware
-/docs/                    @dildasoftware
-/.github/                 @dildasoftware
-/backend/app/             @ilydasnck
-/backend/data/seed/       @Batuhan-Ceylan @ilydasnck
-/backend/eval/data/       @sbelinaygenc @ilydasnck
-/README.md                @sbelinaygenc @dildasoftware
-/frontend/src/lib/strings.ts @sbelinaygenc @dildasoftware
+* @dildasoftware

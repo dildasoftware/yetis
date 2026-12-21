@@ -15,29 +15,26 @@ Demo: 6. sınıf (6/A), matematik çekirdek (MAT.6.1.2 bölünebilme), fen eklen
 Hedef çocuklar: kısa hastalık, kaza, mevsimlik tarım işçiliği gibi nedenlerle ders kaçıranlar.
 Devamsızlığın nedeni ASLA sorulmaz, tutulmaz, tahmin edilmez.
 
-## 2. Ekip ve sahiplik
-| Kişi | Rol | Sahibi olduğu yerler |
-|---|---|---|
-| Dilara | Proje lideri, arayüz, entegrasyon, son birleştirme | `frontend/`, `docs/`, `.github/` |
-| İlayda | Sunucu ve yapay zekâ, kalite kapısı | `backend/app/` |
-| Batuhan | Veri ve içerik | `backend/data/seed/` |
-| Sümeyye | Ölçüm verisi, README, demo metni, arayüz metinleri | `backend/eval/data/`, `README.md`, `docs/demo-script.md`, `frontend/src/lib/strings.ts` |
+## 2. Proje bakımı
 
-Sahibi olmadığın klasörde değişiklik gerekiyorsa önce issue'ya yorum yaz, sahibine sor.
+Yetiş'in bütün bileşenlerini ve açık işlerini proje lideri Dilara (`@dildasoftware`) yürütür.
+Yeni görevleri ve inceleme taleplerini Dilara'ya yönlendir. Hackathon ekibinin
+katkıları README'de yer alır. Önceki görev kartlarındaki ekip atamaları tarihsel kayıttır.
 
 ## 3. Görev alma protokolü (her oturumda aynı)
 Kullanıcı sana "Ben <isim>, <T-xx> görevim" dediğinde:
 1. GitHub issue'yu oku (`gh issue view <no>` ya da kullanıcı yapıştırır). Kabul kriterlerini listele.
 2. Belgenin ilgili bölümünü oku (issue'da yazar). Eksik bilgi varsa sor.
-3. En fazla 5 maddelik plan yaz, hangi dosyalara dokunacağını söyle. ONAY BEKLE.
+3. En fazla 5 maddelik plan yaz ve dokunacağın dosyaları belirt. Dilara iş için yetki verdiyse ilerle.
 4. Dal aç: `git checkout main && git pull --rebase origin main && git checkout -b <dal-adı>`.
    Dal adı issue'da yazar (ör. `feat/T09-matching`).
 5. Kodu yaz. Yalnız plandaki dosyalar. Küçük, okunur fonksiyonlar.
 6. Testleri ve lint'i ÇALIŞTIR (komutlar aşağıda). Kırmızıysa düzelt; geçmiş gibi davranma.
 7. Commit (Conventional Commits) ve push.
-8. PR aç: şablonu doldur, `Closes #<no>` yaz, ekran görüntüsü ya da örnek çıktı ekle,
-   inceleyen olarak dosya sahibini ekle. PR'ı kendin birleştirme.
-9. Issue'yu panoda "İncelemede" sütununa taşı.
+8. PR aç, test sonucunu ve varsa ekran görüntüsünü ekle. Görevi tamamlıyorsa
+   `Closes #<no>` yaz. Ekip üyelerine inceleme isteği gönderme.
+9. Birleştirmeden önce dalı güncelle ve son commit'te `backend` ile `frontend` CI sonuçlarını
+   doğrula. Birleştirme ve yayına alma kararı Dilara'ya aittir.
 
 ## 4. Teknoloji
 - `backend/`: Python 3.12, FastAPI, Pydantic v2, SQLite (sqlite3 ya da SQLModel), pytest, ruff
@@ -87,8 +84,8 @@ bayrakları `FEATURE_*` (hepsi varsayılan 0). Örnek: `.env.example`.
 6. Yalnız sentetik veri. Gerçek kişi adı, okul adı, T.C. kimlik no yok.
 7. Kod, değişken, dosya adları İngilizce. Arayüz metinleri Türkçe ve YALNIZ
    `frontend/src/lib/strings.ts` içinde.
-8. Şemalar (belge bölüm "Veri modeli" ve "API sözleşmesi") sözleşmedir. Alan adı değiştirme,
-   alan ekleme; gerekiyorsa önce Dilara ve İlayda'ya sor.
+8. Şemalar (belge bölüm "Veri modeli" ve "API sözleşmesi") sözleşmedir. Alan adı veya
+   şema değişikliği gerekiyorsa Dilara'ya danış.
 9. Arayüzde renk tek başına bilgi taşımaz; her şey klavyeyle kullanılabilir.
 10. Bilmediğin şeyi uydurma: kazanım kodu, URL, kütüphane fonksiyonu, API alanı.
 11. Kazanım kimliği MEB kodudur (ör. `MAT.6.1.2`); metin programdan aynen alınır (belge 8.3).
@@ -109,7 +106,8 @@ Kabul kriterleri sağlanıyor; testler ve lint temiz; yeni mantık için test va
 ekran görüntüsü ya da örnek çıktı eklendi; `.env` ya da gerçek veri yok.
 
 ## 10. Git
-- `main`'e doğrudan push YOK. Force push YOK. Her iş: issue → dal → PR → inceleme → Dilara birleştirir.
+- `main`'e doğrudan push YOK. Force push YOK. Her değişiklik görev dalı ve PR üzerinden
+  ilerler. `backend` ve `frontend` CI geçince birleştirme kararını Dilara verir.
 - Dal adları: `feat/T09-matching`, `fix/T12-color-rule`, `data/T05-class`, `eval/T24-notes`, `docs/T27-readme`.
 - Commit: `feat(matching): validate evidence quote`, `data(outcomes): add grade 6 math`,
   `test(rules): past tense purchase is not a barrier`, `fix(gate): ...`, `docs(...)`, `chore(...)`.
