@@ -55,6 +55,8 @@ export const strings = {
     secureHelp:
       'Okulun paylaştığı https:// ile başlayan Yetiş adresini aç. Bu adreste giriş ve kayıt kullanılamıyor.',
     demoFill: 'Demo bilgilerini doldur',
+    demoEnter: 'Örnek sınıfa gir',
+    demoEnterHelp: 'Bir hesap açmadan bu rolü örnek verilerle dene.',
     demoRegister:
       'Örnek öğrenci veya veli hesabı açmak için davet koduna 1 yaz, rolünü seç ve kendi PIN’ini belirle. Hazır öğretmen hesabının PIN’i 1.',
     retryConnection: 'Bağlantıyı yeniden dene',
@@ -62,11 +64,6 @@ export const strings = {
       'Okul hizmetine bağlanılamadı. Paylaşılan Yetiş adresini aç. Kendi bilgisayarında çalışıyorsan sunucunun açık olduğunu kontrol et.',
     forbiddenLogin: 'Giriş için Yetiş’in güvenli okul adresini aç.',
     serviceError: 'Okul hizmeti giriş isteğini tamamlayamadı. Biraz sonra yeniden dene.',
-    quickDemo: {
-      teacher: 'Demoyu açmak için Yetiş PIN’i alanına 1 yaz.',
-      student: 'Demoyu açmak için öğrenci koduna ve Yetiş PIN’ine 1 yaz.',
-      parent: 'Demoyu açmak için çocuğunun öğrenci koduna ve Yetiş PIN’ine 1 yaz.',
-    },
     register: 'Kayıt ol',
     registerHelp:
       'Öğretmeninden aldığın tek kullanımlık davet koduyla öğrenci veya veli hesabını aç.',
