@@ -1,14 +1,88 @@
-# Yetiş
+<p align="center">
+  <img src="frontend/public/favicon.svg" width="68" height="68" alt="Yetiş logosu">
+</p>
 
-Yetiş, ortaokul öğrencisinin kaçırdığı ders saatini yoklama ve ders programından
-bulur. Öğretmenin kısa notunu bir kazanımla eşleştirip özet, alıştırma, ipucu ve
-çözüm içeren bir telafi paketi hazırlar. Paket kalite kapısından ve öğretmen
-onayından geçince öğrenci ekranında ve A4 çıktıda açılır. Öğretmen telafi
-durumunu panoda görür, veli için SMS önizlemesi oluşur.
+<h1 align="center">Yetiş</h1>
 
-![Paket incelemesinde özet, sorular ve kalite bulguları](docs/ekran/T-17/inceleme-1440.png)
+<p align="center"><strong>Kaçırılan dersten, nereden devam edeceğini bilen öğrenciye.</strong></p>
 
-## Hızlı başlangıç
+<p align="center">
+  <a href="https://yetis-juri.vercel.app/"><strong>Canlı demoyu aç ↗</strong></a>
+  · <a href="#üründen-kareler">Ekranlar</a>
+  · <a href="#teknik-tasarım">Teknik tasarım</a>
+  · <a href="#yerelde-çalıştır">Kurulum</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/dildasoftware/yetis/actions/workflows/ci.yml"><img src="https://github.com/dildasoftware/yetis/actions/workflows/ci.yml/badge.svg?branch=main" alt="Ana dal CI durumu"></a>
+</p>
+
+## Öğrenci derse döndüğünde nereden başlayacak?
+
+Bir ortaokul öğrencisi hastalık, sert kış koşulları veya ailesinin mevsimlik iş için yer değiştirmesi nedeniyle ders kaçırabiliyor. Sınıfa döndüğünde önce neyi kaçırdığını, sonra nasıl telafi edeceğini öğrenmesi gerekiyor. **Yetiş**, Fırat Üniversitesi BİLTAG Hackathon’da *Eğitim Eşitliğinde Yapay Zekâ* temasıyla bu problem için geliştirdiğimiz, 6. sınıf matematik ve fen akışlarını gösteren bir demo.
+
+![Yetiş Bugün ekranında öğretmenin haftalık ders programı, kaçırılan dersler ve telafi durumu](docs/ekran/portfolio/teacher-dashboard.png)
+
+## Demoda ne deneyebilirim?
+
+[Canlı demoyu](https://yetis-juri.vercel.app/) aç, bir rol seç ve giriş ekranındaki demo seçeneğini kullan. İçerik örnek bir sınıf üzerinden çalışır.
+
+| Rol | Deneyebileceğin akış |
+| --- | --- |
+| [Öğretmen](https://yetis-juri.vercel.app/giris/ogretmen) | **Bugün** ekranından kaçırılan dersleri gör. Paket incelemesini ve **Kim yetişti?** panosunu aç. |
+| [Öğrenci](https://yetis-juri.vercel.app/giris/ogrenci) | **Telafilerim** bölümünde onaylı paketi aç. Konuyu oku, soruları çöz ve takıldığında ipucu al. |
+| [Veli](https://yetis-juri.vercel.app/giris/veli) | Örnek öğrencinin telafi ilerlemesini ve okul mesajlarını aile panosunda gör. |
+
+## Üründen kareler
+
+<table>
+  <tr>
+    <th>Telafilerim ve dönüş planı</th>
+    <th>Beceri Adası</th>
+  </tr>
+  <tr>
+    <td><img src="docs/ekran/portfolio/student-mobile.png" width="280" alt="Mobil öğrenci ekranında bekleyen dersler ve tarih aralığıyla dönüş planı"></td>
+    <td><img src="docs/ekran/portfolio/skill-island-mobile.png" width="280" alt="Beceri Adası oyununda öğrenci bir ders kristaline yaklaşırken"></td>
+  </tr>
+</table>
+
+**FenLab, MatLab ve Bilge Kaplumbağa.** Öğrenci etkileşimli etkinliklerle konuyu çalışabilir ve Bilge’ye fen sorusu sorabilir. Görselde Bilge, bileşke kuvvet yanıtının hangi ders kitabı sayfasına dayandığını gösteriyor.
+
+![MatLab etkinliği yanında Bilge Kaplumbağa’nın kaynak sayfası gösteren cevabı](docs/ekran/portfolio/lab-and-bilge.png)
+
+## Teknik tasarım
+
+**Sınıfın dijital ikizi.** Örnek okulun yoklaması, ders programı, haftalık planı, paketleri ve soru ilerlemesi birbirine bağlı. Sistem eksik ders saatini bulur ve öğrencinin dönüş planını bu kayıtlardan çıkarır.
+
+**Öğretmen onaylı üretim.** Öğretmenin kısa notu MEB kazanımıyla eşleştirilir. Üretilen özet, alıştırmalar, ipuçları ve çözümler erişim, görsel bağımlılık, dil, cevap anahtarı ve konu uyumu açısından incelenir. Onaydan sonra paket öğrenciye açılır. [Paket inceleme ekranı](docs/ekran/T-17/inceleme-1440.png) · [A4 paket örneği](docs/ekran/T-19/yetis-paket-A4.pdf)
+
+**Kaynaklı yanıt ve entegrasyonlar.** Bilge, RAG yaklaşımıyla yerel fen ders kitabı dizininde ilgili parçaları bulur ve kaynak sayfasını gösterir. Kazanım kataloğu MEB programına dayanır. EBA ve MEBİ için katalog bağlantıları, uygun etkinliklerde PhET için simülasyonlar kullanılır. e-Okul entegrasyonu, gerekli kurum izinleriyle değerlendirilecek bir yol haritası maddesidir. [Kaynak envanteri](backend/data/sources/README.md) · [Yol haritası](docs/PROJE.md#23-ileride-yapılacaklar-yol-haritası)
+
+| Katman | Teknoloji |
+| --- | --- |
+| Arayüz | React, TypeScript, Vite, Vitest |
+| Sunucu | Python 3.12, FastAPI, Pydantic, SQLite, pytest |
+| Jüri yayını | Vercel, Neon/PostgreSQL üzerinde örnek okul oturumları |
+| Yerel dağıtım | Tek servis Docker kurulumu |
+
+[Mimari şeması ve API tasarımı](docs/PROJE.md) · [Veri akışı görseli](docs/mimari.png) · [Ölçüm yöntemi](backend/eval/README.md)
+
+> Herkese açık demo sentetik okul ve öğrenci kayıtları kullanır. Yapay zekâ akışı kayıtlı demo yanıtlarıyla gösterilir. Veli SMS’i simüle edilir. Yazdırılabilir A4 desteği vardır. Çevrimdışı paket özelliği kodda bulunur ve bu yayında kapalıdır.
+
+## Ekip
+
+| Ekip üyesi | Katkı |
+| --- | --- |
+| [Dilara Bilişik](https://github.com/dildasoftware) | Proje liderliği, ürün akışı, arayüz, entegrasyon ve jüri yayını |
+| [İlayda Şenocak](https://github.com/ilydasnck) | Sunucu, yapay zekâ ve kalite denetimleri |
+| [Sümeyye Belinay Genç](https://github.com/sbelinaygenc) | Ölçüm verisi, arayüz metinleri ve demo sunumu |
+| [Batuhan Ceylan](https://github.com/Batuhan-Ceylan) | Müfredat verisi, sentetik sınıf ve eğitim içerikleri |
+
+## Yerelde çalıştır
+
+<details>
+<summary>Windows, macOS ve Linux kurulum adımları</summary>
+
 
 Git, Python **3.12** ve Node.js **20.19 veya üstü** gerekir. Sürüm dayanakları
 [backend teknoloji yığını](AGENTS.md#4-teknoloji) ve [frontend motor gereksinimi](frontend/package.json)
@@ -96,33 +170,10 @@ Sunucu ayarları [kök örnek ortam dosyasında](.env.example), arayüz ayarlar�
 Canlı sağlayıcı kimlik bilgilerini sunucu ortamında tut. Yerel `.env` dosyalarını
 depoya ekleme.
 
-## Mimari
+</details>
 
-React arayüzü FastAPI uç noktalarını kullanır. FastAPI, ders notunu kazanımla
-eşleştirir, paketi üretir ve kalite kontrollerini yürütür. Paketler SQLite’ta
-saklanır. Öğretmen onayı öğrenci erişimini açar. [Mimari ve API tasarımı](docs/PROJE.md)
+## Proje belgeleri
 
-![Yetiş bileşenleri ve veri akışı](docs/mimari.png)
-
-## Veri, gizlilik ve bilinen sınırlar
-
-- Demo öğrenci ve okul kayıtları sentetiktir. Kazanım kayıtları resmî programa
-  dayanır. [Sentetik veri](backend/data/seed/README.md) · [Kazanımların kaynakları](backend/data/sources/README.md)
-- Yapay zekâya öğretmen notu, sınıf düzeyi, ders ve kazanım listesi gönderilir.
-  Öğrenci adı, kimliği ve devamsızlık bilgisi bu girdilerin dışındadır.
-  Devamsızlığın nedeni sorulmaz veya saklanmaz. [Veri kuralları](AGENTS.md#7-değişmez-kurallar)
-- Devamsızlık serisi iş günleri üzerinden hesaplanır. Resmî tatil takvimi
-  hesaba katılmaz. [Devamsızlık hesabı](backend/app/services/attendance.py)
-- Veli mesajı yalnız önizlemedir. e-Okul entegrasyonu ve gerçek bildirim gönderimi
-  ileriki çalışma kapsamındadır. [Yol haritası](docs/PROJE.md#23-ileride-yapılacaklar-yol-haritası)
-
-## Sunum ve ölçüm
-
-- [90 saniyelik demo](docs/demo-script.md)
-- [Jüri soruları ve cevapları](docs/jury-qa.md)
-- [Slayt iskeleti ve konuşmacılar](docs/slides-outline.md)
-- [Ölçüm verisi ve doğrulama](backend/eval/README.md)
-
-Kazanım eşleştirme doğruluğu, kalite kapısı yakalama oranı ve güven aralıkları
-`[ölçüm sonrası]` paylaşılacak. Bu sayıların kaynağı `backend/eval/results.json`
-olacak.
+[90 saniyelik sunum](docs/demo-script.md) · [Jüri soru ve cevapları](docs/jury-qa.md) ·
+[Slayt iskeleti](docs/slides-outline.md) · [Sentetik veri](backend/data/seed/README.md) ·
+[Veri kuralları](AGENTS.md#7-değişmez-kurallar) · [Render dağıtım rehberi](docs/render.md)

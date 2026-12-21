@@ -1,14 +1,17 @@
 import json
+import secrets
+from contextlib import closing
 from pathlib import Path
 from typing import TypeVar
 
 import pytest
 from fastapi.testclient import TestClient
-from pydantic import BaseModel
+from pydantic import BaseModel, SecretStr
 
 from app.db import get_conn
 from app.main import create_app
 from app.routers.packages import get_ai_provider
+from app.services.school_auth import provision_member
 from tests.school_client import teacher_client
 
 T = TypeVar("T", bound=BaseModel)
@@ -85,14 +88,14 @@ def test_generate_reuse_regenerate_and_missed_ref():
         assert pkg["id"] == "PKG-2026-12-14-MON-2-6A"
         assert pkg["status"] == "review"
         assert pkg["version"] == 1
-        assert pkg["quality"]["verdict"] == "REVIEW"
+        assert pkg["quality"]["verdict"] == "REJECT"
         assert len(pkg["content_link_ids"]) <= 2
 
         missed = client.get("/api/v1/missed", params={"class_id": "6A", "date": "2026-12-14"})
         assert missed.json()["slots"][0]["package"] == {
             "id": pkg["id"],
             "status": "review",
-            "verdict": "REVIEW",
+            "verdict": "REJECT",
         }
 
         calls_after_first = len(fake.calls)
@@ -124,12 +127,18 @@ def test_update_and_approve_flow_with_conflict_rules():
         ).json()
         pkg_id = created["id"]
 
-        # REVIEW paket uyarı onayı olmadan 409 döner
+        # Hatalı anahtar uyarı kabul edilse bile yayına çıkamaz.
         unack = client.post(
             f"/api/v1/packages/{pkg_id}/approve", json={"acknowledged_warnings": False}
         )
         assert unack.status_code == 409
         assert unack.json()["error"]["code"] == "CONFLICT"
+        assert (
+            client.post(
+                f"/api/v1/packages/{pkg_id}/approve", json={"acknowledged_warnings": True}
+            ).status_code
+            == 409
+        )
 
         # Tam Package gövdesiyle PUT yalnız summary ve questions alanlarını günceller
         payload = {**created, "summary": v2["summary"], "questions": v2["questions"]}
@@ -154,7 +163,9 @@ def test_update_and_approve_flow_with_conflict_rules():
 
 
 def test_review_approve_with_ack_succeeds():
-    fake = _FakeFlowProvider()
+    draft = _load_contract("package_review_v1.json")
+    draft["questions"][0]["answer_index"] = 1  # Yalnızca görsel uyarı kalsın.
+    fake = _FakeFlowProvider(generated_payload=draft)
     with _client_with(fake) as client:
         pkg_id = client.post(
             "/api/v1/packages/generate",
@@ -167,6 +178,60 @@ def test_review_approve_with_ack_succeeds():
         )
         assert approved.status_code == 200
         assert approved.json()["status"] == "approved"
+
+
+def test_ambiguous_choice_blocks_delivery_until_edited_rechecked_and_approved():
+    with (
+        _client_with(_FakeFlowProvider()) as teacher,
+        TestClient(teacher.app, base_url="https://school.test") as student,
+    ):
+        sid = "S6A-01"
+        pin = secrets.token_urlsafe()
+        provision_member("student", sid, SecretStr(pin))
+        student.post(
+            "/api/v1/auth/login", json={"role": "student", "student_id": sid, "pin": pin}
+        ).raise_for_status()
+        cards = f"/api/v1/students/{sid}/packages"
+        lesson = {"slot_id": "MON-2-6A", "date": "2026-12-14"}
+        created = teacher.post("/api/v1/packages/generate", json=lesson).json()
+        url = "/api/v1/packages/" + created["id"]
+        edit = _load_contract("package_pass_v2.json")
+        edit["questions"][0].update(
+            text="Aşağıdaki sayılardan hangisi 3 ile tam bölünebilir?",
+            choices=["231", "342", "122", "124"],
+            answer_index=1,
+        )
+        ambiguous = teacher.put(url, json=edit).json()
+        assert ambiguous["quality"]["verdict"] == "REJECT"
+        check = next(c for c in ambiguous["quality"]["checks"] if c["id"] == "ANSWER")
+        assert check["status"] == "FAIL"
+        # Persist exactly the legacy report shape where ambiguity counted as UNKNOWN.
+        ambiguous["quality"]["verdict"] = "REVIEW"
+        check["status"] = "UNKNOWN"
+        with closing(get_conn()) as db, db:
+            db.execute(
+                "UPDATE packages SET body=? WHERE id=?", (json.dumps(ambiguous), created["id"])
+            )
+        assert teacher.get(url).json()["quality"]["verdict"] == "REJECT"
+        for ack in (False, True):
+            assert (
+                teacher.post(url + "/approve", json={"acknowledged_warnings": ack}).status_code
+                == 409
+            )
+        assert student.get(cards).json() == []
+        edit["questions"][0]["choices"][0] = "232"
+        corrected = teacher.put(url, json=edit).json()
+        assert corrected["version"] == ambiguous["version"] + 1
+        assert corrected["quality"]["verdict"] == "PASS"
+        assert {c["id"]: c["status"] for c in corrected["quality"]["checks"]} == dict.fromkeys(
+            ("ANSWER", "OUTCOME", "LANGUAGE", "ACCESS", "VISUAL"), "PASS"
+        )
+        assert student.get(cards).json() == []
+        teacher.post(url + "/approve", json={"acknowledged_warnings": False}).raise_for_status()
+        assert [c["package_id"] for c in student.get(cards).json()] == [created["id"]]
+        delivered = student.get(url).json()
+        assert delivered["version"] == corrected["version"]
+        assert delivered["questions"][0]["choices"] == ["232", "342", "122", "124"]
 
 
 def test_reject_verdict_stays_review_and_cannot_be_approved():

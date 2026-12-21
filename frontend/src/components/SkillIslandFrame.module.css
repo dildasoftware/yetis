@@ -1,0 +1,113 @@
+.wrapper {
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--navy-border);
+  background: var(--navy);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  display: grid;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--navy);
+  color: #ffffff;
+  border-bottom: 1px solid var(--navy-border);
+}
+
+.meta {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.eyebrow {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background: var(--navy-surface);
+  border: 1px solid var(--navy-border);
+  color: #e4e2fa;
+  font-size: 0.72rem;
+  font-weight: 800;
+  margin-bottom: 2px;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-md);
+  line-height: 1.25;
+  color: #ffffff;
+}
+
+.summary {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--navy-muted);
+  line-height: 1.4;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.offlinePill,
+.controlsTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.65rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.offlinePill {
+  background: var(--done-soft);
+  color: var(--done-ink);
+}
+
+.controlsTag {
+  background: var(--navy-surface);
+  border: 1px solid var(--navy-border);
+  color: #e4e2fa;
+}
+
+.fullscreenLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--sun);
+  color: var(--on-sun);
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.fullscreenLink:hover {
+  background: #ffd666;
+}
+
+.viewport {
+  background: #0369a1;
+}
+
+.frame {
+  display: block;
+  width: 100%;
+  height: clamp(520px, 72vh, 760px);
+  border: 0;
+  background: #0369a1;
+}

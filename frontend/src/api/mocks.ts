@@ -6,6 +6,8 @@ import type { Method } from './client';
 import { ApiError } from './errors';
 import type {
   DashboardResponse,
+  FamilyMessageItem,
+  FamilyOverview,
   GenerateRequest,
   LessonNote,
   MissedResponse,
@@ -45,6 +47,8 @@ const wrongTries = new Map<string, number>();
 const solved = new Set<string>();
 // Gerçek sunucudaki kural: herhangi bir soruda ipucuna rağmen ikinci yanlış = stuck; stuck, done'dan önce gelir.
 const stuck = new Set<string>();
+let familyMessages: FamilyMessageItem[] = [];
+let nextFamilyMessageId = 1;
 
 export function resetMocks(): void {
   currentPackage = null;
@@ -52,6 +56,8 @@ export function resetMocks(): void {
   wrongTries.clear();
   solved.clear();
   stuck.clear();
+  familyMessages = [];
+  nextFamilyMessageId = 1;
 }
 
 async function load<T>(name: FixtureName): Promise<T> {
@@ -82,6 +88,39 @@ async function rejectPackage(): Promise<Package> {
   const pkg = await packageState();
   currentPackage = { ...pkg, status: 'rejected' };
   return currentPackage;
+}
+
+async function approvePackage(body: unknown): Promise<Package> {
+  const pkg = await packageState();
+  const verdict = pkg.quality?.verdict;
+  if (
+    verdict !== 'PASS' &&
+    !(
+      verdict === 'REVIEW' &&
+      (body as { acknowledged_warnings?: boolean })?.acknowledged_warnings === true
+    )
+  ) {
+    throw new ApiError('CONFLICT', 'Paket onaylanamadı.', 409);
+  }
+  currentPackage = { ...pkg, status: 'approved' };
+  return currentPackage;
+}
+
+async function editFixture(body: unknown): Promise<Package> {
+  const draft = body as Package;
+  const checked = await load<Package>('passV2');
+  const matchesFixture =
+    draft?.questions?.length === checked.questions.length &&
+    checked.questions.every((q, i) => {
+      const edit = draft.questions[i];
+      return (
+        q.text === edit.text &&
+        q.answer_index === edit.answer_index &&
+        JSON.stringify(q.choices) === JSON.stringify(edit.choices)
+      );
+    });
+  if (!matchesFixture) throw new ApiError('CONFLICT', 'Örnek paketin soruları doğrulanamadı.', 409);
+  return setPackage('passV2');
 }
 
 async function answer(req: ProgressRequest): Promise<ProgressResponse> {
@@ -206,8 +245,8 @@ const routes: Route[] = [
     },
   ],
   ['POST', /^\/packages\/generate/, generate],
-  ['PUT', /^\/packages\/[^/?]+$/, () => setPackage('passV2')],
-  ['POST', /^\/packages\/[^/]+\/approve$/, () => setPackage('approved')],
+  ['PUT', /^\/packages\/[^/?]+$/, editFixture],
+  ['POST', /^\/packages\/[^/]+\/approve$/, approvePackage],
   ['POST', /^\/packages\/[^/]+\/reject$/, () => rejectPackage()],
   ['GET', /^\/packages\/[^/]+\/parent-message\?/, () => load('parentMessage')],
   ['GET', /^\/packages\/[^/?]+$/, () => viewPackage()],
@@ -216,6 +255,43 @@ const routes: Route[] = [
   ['GET', /^\/dashboard\?/, dashboard],
   ['GET', /^\/content-links\?/, () => load('contentLinks')],
   ['GET', /^\/eval\/summary$/, () => load('evalSummary')],
+  [
+    'GET',
+    /^\/students\/[^/]+\/family-overview$/,
+    (_, path) => mockFamilyOverview(decodeURIComponent(path.split('/')[2])),
+  ],
+  [
+    'GET',
+    /^\/students\/[^/]+\/family-messages$/,
+    (_, path) => {
+      const sid = decodeURIComponent(path.split('/')[2]);
+      return familyMessages.filter((item) => item.student_id === sid);
+    },
+  ],
+  [
+    'POST',
+    /^\/students\/[^/]+\/family-messages$/,
+    (body, path) => {
+      const sid = decodeURIComponent(path.split('/')[2]);
+      const req = (body ?? {}) as { body?: string; package_id?: string };
+      const text = (req.body ?? '').trim();
+      if (text.length < 2 || text.length > 500) {
+        throw new ApiError('VALIDATION_ERROR', 'Mesaj 2 ile 500 karakter arasında olmalıdır.', 422);
+      }
+      const item: FamilyMessageItem = {
+        id: nextFamilyMessageId++,
+        student_id: sid,
+        student_name: sid === 'S6A-01' ? 'Zeynep K.' : sid,
+        package_id: req.package_id ?? null,
+        sender_role: 'parent',
+        body: text,
+        created: Math.floor(Date.now() / 1000),
+      };
+      familyMessages = [item, ...familyMessages];
+      return item;
+    },
+  ],
+  ['GET', /^\/family-messages$/, () => familyMessages],
   [
     'POST',
     /^\/chat\/science$/,
@@ -235,6 +311,74 @@ const routes: Route[] = [
     },
   ],
 ];
+
+async function mockFamilyOverview(studentId: string): Promise<FamilyOverview> {
+  const pkgCards = await studentCards(`/students/${studentId}/packages`);
+  const doneCount = pkgCards.filter((card) => card.state === 'done').length;
+  const total = pkgCards.length;
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const entries = pkgCards.map((card) => ({
+    date: card.date,
+    slot_id: card.slot_id,
+    period: Number(card.slot_id.split('-')[1]) || 1,
+    subject: card.subject,
+    topic: card.topic,
+    package_id: card.package_id,
+    state: card.state,
+    caught_up_at: card.state === 'done' ? todayIso : null,
+  }));
+  const absentDays = new Set(entries.map((entry) => entry.date)).size;
+  const caughtUpDates = entries
+    .map((entry) => entry.caught_up_at)
+    .filter((d): d is string => Boolean(d));
+  return {
+    student_id: studentId,
+    display_name: studentId === 'S6A-01' ? 'Zeynep K.' : studentId,
+    class_id: '6A',
+    grade: 6,
+    stats: {
+      absent_days: absentDays,
+      missed_lessons: total,
+      caught_up_lessons: doneCount,
+      caught_up_days: doneCount === total && total > 0 ? absentDays : 0,
+      pending_lessons: total - doneCount,
+      completion_percent: total ? Math.round((doneCount / total) * 100) : 100,
+      caught_up_dates: Array.from(new Set(caughtUpDates)),
+    },
+    attendance: entries,
+    curriculum: [
+      {
+        subject: 'MATH',
+        current_outcome_id: 'MAT.6.1.2',
+        current_theme: 'Sayılar ve Nicelikler (1)',
+        current_topic: 'Bölünebilme Kriterleri',
+        current_outcome_text:
+          'Bir doğal sayının 2, 3, 4, 5, 6, 9 ve 10 ile tam bölünebilme kriterlerine ilişkin çıkarım yapabilme',
+        latest_note: '3 ile bölünebilme, rakamları toplama yöntemi, market fişi örneği.',
+        latest_lesson_date: '2026-12-14',
+        completed_outcomes: 1,
+        total_outcomes: 4,
+        progress_percent: 25,
+        next_outcome_id: 'MAT.6.1.1',
+        next_outcome_text: 'Karşılaştığı problem durumlarında bir doğal sayının çarpan ve katlarına yönelik muhakeme yapabilme',
+      },
+      {
+        subject: 'SCI',
+        current_outcome_id: null,
+        current_theme: null,
+        current_topic: null,
+        current_outcome_text: null,
+        latest_note: null,
+        latest_lesson_date: null,
+        completed_outcomes: 0,
+        total_outcomes: 9,
+        progress_percent: 0,
+        next_outcome_id: 'FB.6.5.1',
+        next_outcome_text: 'Isı etkisiyle maddelerin genleşip büzüleceğine yönelik bilimsel gözleme dayalı tahmin edebilme',
+      },
+    ],
+  };
+}
 
 export async function mockRequest<T>(method: Method, path: string, body?: unknown): Promise<T> {
   await wait(MOCK_DELAY_MS);

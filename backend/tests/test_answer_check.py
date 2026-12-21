@@ -104,7 +104,12 @@ async def test_fraction_and_int_ops_solved_by_rule_without_ai():
     assert "3/8" in res.findings[0].message
 
 
-def test_rule_returns_unknown_when_multiple_correct_choices():
+def test_multiple_divisors_require_an_independent_solution():
+    question = _q("Q1", "Hangi sayı hem 2 hem de 3 ile tam bölünür?", ["6", "9", "8", "5"], 0)
+    assert solve_by_rule(question) == (False, None)
+
+
+def test_rule_detects_multiple_correct_choices():
     q = _q("Q1", "Hangi sayı 2 ile tam bölünür?", ["12", "14", "15", "17"], 0)
     matched, idx = solve_by_rule(q)
     assert matched is True
@@ -130,13 +135,13 @@ async def test_unmatched_question_goes_to_ai_without_answer_key():
     assert res_fail.status == "FAIL"
     assert res_fail.findings[0].evidence == "A"
 
-    # Model -1 -> UNKNOWN
+    # Model -1: no unique correct answer.
     unk_provider = _FakeProvider({"answer_index": -1, "reason": "Belirsiz."})
     res_unk, unavail_unk = await run_answer_check(
         _draft([q1, q2, q3]), CheckContext(subject="MATH"), provider=unk_provider
     )
     assert unavail_unk is False
-    assert res_unk.status == "UNKNOWN"
+    assert res_unk.status == "FAIL"
 
     # AIUnavailableError -> UNKNOWN + unavail=True
     down_provider = _FakeProvider(fail_unavailable=True)

@@ -72,7 +72,7 @@ async def _run_rules_only_statuses(
     answer_status = "PASS"
     for q in draft.questions:
         matched, rule_idx = solve_by_rule(q)
-        if not matched or rule_idx is None:
+        if not matched:
             if answer_status == "PASS":
                 answer_status = "UNKNOWN"
         elif rule_idx != q.answer_index:

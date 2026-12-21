@@ -11,7 +11,7 @@ from app.schemas.package import CheckResult, Finding, PackageDraft, Question
 from app.services.quality.base import CheckContext, lower_tr
 
 _DIVISIBILITY_RE = re.compile(
-    r"\b(\d+)\s*(?:ile|['’]?(?:e|a|ye|ya))\s*(?:tam\s+)?(bölünmez|bölünür)"
+    r"\b(\d+)\s*(?:ile|['’]?(?:e|a|ye|ya))\s*(?:tam\s+)?(bölünmez|bölünür|bölünebilir)\b"
 )
 _FRACTION_EXPR_RE = re.compile(r"(\d+)\s*/\s*(\d+)\s*([+\-−])\s*(\d+)\s*/\s*(\d+)")
 _INT_OP_RE = re.compile(r"(-?\d+)\s*([+\-−*×·/÷])\s*(-?\d+)")
@@ -82,7 +82,7 @@ def _solve_divisibility(question: Question) -> tuple[bool, int | None] | None:
     if "hangi" not in norm:
         return None
     match = _DIVISIBILITY_RE.search(norm)
-    if match is None:
+    if match is None or len(re.findall(r"\d+", norm)) != 1 or norm[match.end() :].strip(" ?!."):
         return None
     choices = _parse_int_choices(question.choices)
     if choices is None:
@@ -137,6 +137,9 @@ def _solve_int_op(question: Question) -> tuple[bool, int | None] | None:
 
 def solve_by_rule(question: Question) -> tuple[bool, int | None]:
     """Desteklenen matematik kalıplarını yapay zekâ kullanmadan çözer."""
+    choices = [" ".join(choice.split()) for choice in question.choices]
+    if choices.count(choices[question.answer_index]) > 1:
+        return True, None
     digit = _solve_missing_digit(question)
     if digit is not None:
         return digit
@@ -195,7 +198,7 @@ async def _solve_with_ai(
 
     if resp.answer_index == -1:
         return (
-            "UNKNOWN",
+            "FAIL",
             Finding(
                 message=f"{question.id} için tek bir doğru cevap belirlenemedi.",
                 evidence=question.text,
@@ -237,7 +240,7 @@ async def run_answer_check(
             unmatched.append(q)
             continue
         if rule_idx is None:
-            has_unknown = True
+            has_fail = True
             findings.append(
                 Finding(
                     message=f"{q.id} için kuralla tek bir doğru seçenek bulunamadı.",

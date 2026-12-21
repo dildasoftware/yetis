@@ -15,7 +15,7 @@ from app.services.quality.topic_check import run_topic_check
 
 def decide(checks: list[CheckResult], mode: QualityMode) -> Verdict:
     """Kalite kapısı karar kuralı: saf fonksiyon, yan etkisiz."""
-    if any(check.id == "OUTCOME" and check.status == "FAIL" for check in checks):
+    if any(check.id in ("OUTCOME", "ANSWER") and check.status == "FAIL" for check in checks):
         return "REJECT"
     if mode == "RULES":
         return "REVIEW"

@@ -58,16 +58,16 @@ function Credentials({
   const [error, setError] = useState('');
   const [enrolled, setEnrolled] = useState(false);
   const first = role === 'teacher' && setup && !enrolled;
-  async function submit(event: FormEvent) {
-    event.preventDefault();
+  async function signIn(studentCode: string, enteredPin: string, enroll: boolean) {
+    if (busy) return;
     setBusy(true);
     setError('');
     try {
-      if (first) {
-        await enrollTeacher(pin);
+      if (enroll) {
+        await enrollTeacher(enteredPin);
         setEnrolled(true);
       }
-      const session = await loginSchool(role, code.trim(), pin);
+      const session = await loginSchool(role, studentCode, enteredPin);
       navigate(schoolHome(session), { replace: true });
     } catch (err) {
       setError(entryError(err));
@@ -84,7 +84,30 @@ function Credentials({
       <RoleIcon role={role} />
       <h1>{copy[role]}</h1>
       <p>{copy.descriptions[role]}</p>
-      <form onSubmit={submit}>
+      {quickDemo && (
+        <aside className={styles.demoHelp}>
+          <strong>{copy.demoTitle}</strong>
+          <p>{copy.demoEnterHelp}</p>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void signIn(role === 'teacher' ? '' : '1', '1', false)}
+          >
+            {busy ? copy.busy : copy.demoEnter}
+          </button>
+        </aside>
+      )}
+      {error && (
+        <p role="alert" className={styles.error}>
+          {error}
+        </p>
+      )}
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          void signIn(code.trim(), pin, first);
+        }}
+      >
         {role !== 'teacher' && (
           <label>
             {role === 'parent' ? copy.familyCode : copy.code}
@@ -113,30 +136,10 @@ function Credentials({
             {visible ? copy.hide : copy.show}
           </button>
         </div>
-        {error && (
-          <p role="alert" className={styles.error}>
-            {error}
-          </p>
-        )}
         <button className={styles.submit} disabled={busy}>
           {busy ? copy.busy : copy.submit} <span aria-hidden="true">→</span>
         </button>
-        {quickDemo ? (
-          <aside className={styles.demoHelp}>
-            <strong>{copy.demoTitle}</strong>
-            <p>{copy.quickDemo[role]}</p>
-            <button
-              type="button"
-              onClick={() => {
-                setCode(role === 'teacher' ? '' : '1');
-                setPin('1');
-                setError('');
-              }}
-            >
-              {copy.demoFill}
-            </button>
-          </aside>
-        ) : (
+        {!quickDemo && (
           <small>
             {first ? copy.teacherSetup : role === 'teacher' ? copy.teacherHelp : copy.memberHelp}
           </small>

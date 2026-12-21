@@ -11,7 +11,15 @@ interface LogoProps {
 const BOX = 46;
 const TOP = 3;
 
-export function Logo({ fill = 0.5, size = 40, withName = false, name }: LogoProps) {
+export function Logo({ fill, size = 40, withName = false, name }: LogoProps) {
+  if (fill === undefined) {
+    return (
+      <span className={styles.logo}>
+        <img src="/favicon.svg?v=book" width={size} height={size} alt="" />
+        {withName && name ? <span className={styles.name}>{name}</span> : null}
+      </span>
+    );
+  }
   const ratio = Math.min(1, Math.max(0, fill));
   const fillHeight = BOX * ratio;
   return (

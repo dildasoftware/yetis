@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
 import { getClass, getMissed } from '../api/client';
 import type { MissedSlot, ProgressState, StudentPackageCard } from '../api/types';
 import { IconLab, IconMath, IconScience, IconVideo } from '../components/Icons';
 import { studentCards } from '../lib/studentCards';
-import { Mascot } from '../components/Mascot';
+import { ChatLauncherSlot } from '../components/ChatLauncherSlot';
 import { ReturnPlan } from '../components/ReturnPlan';
+import { SkillIslandFrame } from '../components/SkillIslandFrame';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
 import { StateMark } from '../components/StateMark';
 import { StatusBadge } from '../components/StatusBadge';
@@ -207,6 +208,7 @@ function LessonBoxes({ cards }: { cards: StudentPackageCard[] }) {
 }
 
 export default function StudentPackages() {
+  const chatSlotRef = useContext(ChatLauncherSlot);
   const flags = useOutletContext<Record<string, boolean>>();
   const { id = '' } = useParams();
   const [filter, setFilter] = useState<FilterKey>('all');
@@ -243,9 +245,7 @@ export default function StudentPackages() {
               : s.lead}
           </p>
         </div>
-        <div className={styles.mascotWrap}>
-          <Mascot size={92} variant="lid" />
-        </div>
+        <div ref={chatSlotRef} className={styles.mascotWrap} />
       </header>
 
       {state.status === 'ready' && totalMissed > 0 ? (
@@ -319,18 +319,20 @@ export default function StudentPackages() {
               )}
             </>
           ) : null}
-        </div>
-
-        <aside className={styles.sideCol}>
-          {state.status === 'ready' && cards.length > 0 && <LessonBoxes cards={cards} />}
 
           <section className={styles.coursesCard}>
-            <h2 className={styles.coursesTitle}>{s.coursesCtaTitle}</h2>
-            <p className={styles.coursesDesc}>{s.coursesCtaDesc}</p>
+            <div className={styles.coursesCopy}>
+              <h2 className={styles.coursesTitle}>{s.coursesCtaTitle}</h2>
+              <p className={styles.coursesDesc}>{s.coursesCtaDesc}</p>
+            </div>
             <Link className={styles.coursesBtn} to={`/student/${encodeURIComponent(id)}/lessons`}>
               {s.coursesCtaBtn} →
             </Link>
           </section>
+        </div>
+
+        <aside className={styles.sideCol}>
+          {state.status === 'ready' && cards.length > 0 && <LessonBoxes cards={cards} />}
 
           <section className={styles.fenlabCard}>
             <h2 className={styles.fenlabTitle}>{s.fenlabCtaTitle}</h2>
@@ -350,6 +352,8 @@ export default function StudentPackages() {
           ) : null}
         </aside>
       </div>
+
+      <SkillIslandFrame />
     </div>
   );
 }
