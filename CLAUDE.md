@@ -3,7 +3,7 @@
 @AGENTS.md
 
 ## Claude Code'a özel notlar
-- Görev başında plan modunda başla; planı kullanıcı onaylamadan dosya değiştirme.
+- Görev başında kapsamı ve doğrulama adımlarını belirle. Dilara'nın verdiği yetkiyle ilerle.
 - Bu repoda üç proje skill'i var (`.claude/skills/`):
   - `yetis-gorev`: issue'dan PR'a görev akışı (her görevde kullan)
   - `yetis-istem`: `backend/app/ai/prompts/` altındaki istemleri değiştirirken

@@ -5,11 +5,10 @@ description: Yetiş reposunda bir GitHub issue'sunu (T-xx) alıp dal açma, plan
 
 # Yetiş görev akışı
 
-1. **Kimlik ve görev:** Kullanıcının adını ve görev ID'sini (T-xx) netleştir. AGENTS.md'deki sahiplik
-   tablosuna bak; görev bu kişiye ait değilse söyle.
+1. **Görev:** Görev ID'sini (T-xx) ve hedefi netleştir. Güncel bakım sorumlusu Dilara'dır.
 2. **Issue'yu oku:** `gh issue view <no> --comments` (gh yoksa kullanıcıdan yapıştırmasını iste).
    Kabul kriterlerini madde madde yaz. Belgenin issue'da adı geçen bölümünü oku.
-3. **Plan:** En fazla 5 madde; dokunulacak dosyaların tam yolu; yazılacak testler. Onay bekle.
+3. **Plan:** En fazla 5 maddeyle dosyaları ve testleri belirt. Dilara iş için yetki verdiyse ilerle.
 4. **Dal:**
    ```bash
    git checkout main && git pull --rebase origin main
@@ -19,9 +18,8 @@ description: Yetiş reposunda bir GitHub issue'sunu (T-xx) alıp dal açma, plan
 6. **Doğrula:** Backend: `pytest -q && ruff check . && ruff format --check .`
    Frontend: `npm run lint && npm test && npm run build`. Çıktıyı göster; kırmızıysa düzelt.
 7. **Commit ve push:** Conventional Commits; `git push -u origin <dal>`.
-8. **PR:** `gh pr create --fill` ya da web; şablonu doldur, `Closes #<no>`, ekran görüntüsü / örnek
-   çıktı, inceleyen = dosya sahibi. PR'ı birleştirme.
-9. **Pano:** Issue'yu "İncelemede" sütununa taşı; issue'ya PR bağlantısıyla kısa yorum yaz.
+8. **PR:** Şablonu doldur, test sonuçlarını ve varsa ekran görüntüsünü ekle. Görev tamamlanıyorsa
+   `Closes #<no>` yaz. Ekip üyelerine inceleme isteği gönderme.
+9. **Birleştirme:** Ana dalla güncelliği ve her iki CI işini doğrula. Kararı Dilara verir.
 
-Takılırsan: 20 dakikadan fazla ilerleyemiyorsan kullanıcıya "ekip grubuna yaz" de; tahmine dayalı
-komut ya da `--force` önerme.
+Takılırsan engeli ve doğruladığın bulguları Dilara'ya bildir.
