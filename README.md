@@ -25,7 +25,7 @@ Bir ortaokul öğrencisi hastalık, sert kış koşulları veya ailesinin mevsim
 
 ## Demoda ne deneyebilirim?
 
-[Canlı demoyu](https://yetis-juri.vercel.app/) açıp bir rol seç ve **Demo bilgilerini doldur** düğmesini kullan. İçerik örnek bir sınıf üzerinden çalışır.
+[Canlı demoyu](https://yetis-juri.vercel.app/) aç, bir rol seç ve giriş ekranındaki demo seçeneğini kullan. İçerik örnek bir sınıf üzerinden çalışır.
 
 | Rol | Deneyebileceğin akış |
 | --- | --- |
