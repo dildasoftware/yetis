@@ -7,7 +7,7 @@ import type { Package } from '../api/types';
 import { strings } from '../lib/strings';
 import PackageReview from './PackageReview';
 
-// Ekran sahte API ile uçtan uca sınanır: üret → REVIEW, PUT → PASS v2, onay → approved.
+// Örnek akış: üret → REJECT, düzelt → PASS v2, onay → approved.
 // Bir testte paketin denetim biçimini değiştirmek için.
 const override = vi.hoisted(() => ({ mode: null as string | null }));
 
@@ -73,12 +73,12 @@ describe('PackageReview', () => {
     expect(screen.getByText(r.checkedMode.RULES)).toBeVisible();
   });
 
-  it('keeps approve disabled until the warnings are acknowledged', async () => {
+  it('explains the answer block and offers no warning override', async () => {
     await renderReview();
-    const approve = screen.getByRole('button', { name: r.approveWithWarnings });
-    expect(approve).toBeDisabled();
-    await userEvent.click(screen.getByRole('checkbox', { name: r.acknowledge }));
-    expect(approve).toBeEnabled();
+    expect(screen.getByText(r.answerBlocked)).toBeVisible();
+    expect(screen.queryByRole('checkbox', { name: r.acknowledge })).toBeNull();
+    expect(screen.queryByRole('button', { name: r.approveWithWarnings })).toBeNull();
+    expect(screen.queryByRole('button', { name: r.approve })).toBeNull();
   });
 
   it('moves focus from a finding to its place in the text', async () => {

@@ -392,6 +392,7 @@ export const strings = {
       gateNote: '5 kontrol, öğrenciye gitmeden önce. Kural ile yapılabilen kural ile yapılır.',
       fixToApprove: 'Onay için bulguları düzelt. Paket her düzeltmede yeniden denetlenir.',
       keyWrong: 'anahtar · hatalı',
+      keyUnconfirmed: 'anahtar · doğrulanamadı',
       noFindings: 'bulgu yok',
       regenerate: 'Yeniden üret',
       regenerating: 'Yeniden üretiliyor…',
@@ -437,6 +438,8 @@ export const strings = {
       approveWithWarnings: 'Uyarıları gördüm, onayla',
       acknowledge: 'Kalite kapısının uyarılarını okudum.',
       approveBlocked: 'Paket reddedildi. Ders notunu düzeltip yeni paket hazırlayın.',
+      answerBlocked:
+        'Onay için her sorunun tek bir doğru seçeneği olmalı ve anahtar onu göstermeli. Soruyu, seçenekleri veya anahtarı düzeltip kaydet. Paket yeniden denetlenir.',
       approved: 'Paket onaylandı ve öğrenciye açıldı.',
       rejected: 'Paket reddedildi.',
       rejectLabel: 'Paketin reddedilme nedeni',
