@@ -13,6 +13,7 @@ import { ReturnPlan } from '../components/ReturnPlan';
 import { StateMark } from '../components/StateMark';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
 import { StatusBadge } from '../components/StatusBadge';
+import { TeacherFamilyMessages } from '../components/TeacherFamilyMessages';
 import { useApi } from '../hooks/useApi';
 import { DEMO_CLASS_ID, formatLongDate, lessonDateFromQuery } from '../lib/demo';
 import { strings } from '../lib/strings';
@@ -351,6 +352,7 @@ function Board({ data, students }: { data: DashboardResponse; students: Student[
         </div>
         <aside className={styles.side}>
           {data.rows[0] && <FamilyPreview row={data.rows[0]} />}
+          <TeacherFamilyMessages students={students} />
           <LadderCard />
           <TopStuck rows={data.rows} />
         </aside>

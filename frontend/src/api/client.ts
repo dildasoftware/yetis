@@ -20,6 +20,8 @@ import type {
   DashboardResponse,
   ErrorEnvelope,
   EvalSummary,
+  FamilyMessageItem,
+  FamilyOverview,
   GenerateRequest,
   HealthResponse,
   LessonNote,
@@ -230,7 +232,27 @@ export const logoutTeacher = async () => {
   storeLivePin('');
   window.dispatchEvent(new Event('yetis-session-change'));
 };
+export const acknowledgeParentMessage = (packageId: string) =>
+  request<{ acknowledged_at: number }>(
+    'POST',
+    '/packages/' + q(packageId) + '/parent-message/acknowledge',
+  );
+
 export const recordSms = (packageId: string, studentId: string) =>
   request<Delivery & { duplicate: boolean }>('POST', '/packages/' + q(packageId) + '/sms', {
     student_id: studentId,
   });
+
+export const getFamilyOverview = (studentId: string) =>
+  request<FamilyOverview>('GET', `/students/${q(studentId)}/family-overview`);
+
+export const getFamilyMessages = (studentId: string) =>
+  request<FamilyMessageItem[]>('GET', `/students/${q(studentId)}/family-messages`);
+
+export const sendFamilyMessage = (studentId: string, body: string, packageId?: string) =>
+  request<FamilyMessageItem>('POST', `/students/${q(studentId)}/family-messages`, {
+    body,
+    ...(packageId ? { package_id: packageId } : {}),
+  });
+
+export const getAllFamilyMessages = () => request<FamilyMessageItem[]>('GET', '/family-messages');

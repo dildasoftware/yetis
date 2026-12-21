@@ -1,0 +1,2650 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Beceri Adası: Keşif</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0369a1;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      touch-action: none;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* Minimal ve Şık Oyun HUD */
+    .hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-panel {
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.24);
+      border-radius: 16px;
+      color: #f8fafc;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .hud-left {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 230px;
+    }
+
+    .hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .xp-val {
+      color: #fde047;
+      transition: transform 0.2s ease;
+    }
+
+    .xp-val.bump {
+      transform: scale(1.26);
+    }
+
+    .mini-rw {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .rw-ok { color: #4ade80; }
+    .rw-bad { color: #fb7185; }
+
+    .bar-bg {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #34d399, #2dd4bf, #38bdf8);
+      border-radius: 99px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hud-right {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .hud-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      pointer-events: auto;
+      cursor: pointer;
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.26);
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+      transition: transform 0.12s ease, background 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(30, 41, 59, 0.94);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn.active {
+      background: rgba(16, 185, 129, 0.88);
+      border-color: #a7f3d0;
+    }
+
+    #minimapCanvas {
+      width: 150px;
+      height: 102px;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.38);
+      background: rgba(3, 105, 161, 0.78);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+      pointer-events: none;
+    }
+
+    /* Üst Köprü / Görev Bildirim Banner'ı */
+    .banner {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-120px);
+      z-index: 38;
+      background: linear-gradient(90deg, #0f766e, #059669);
+      color: #fff;
+      border: 2px solid #fde047;
+      border-radius: 16px;
+      padding: 12px 22px;
+      font-size: 14px;
+      font-weight: 900;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.36);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      text-align: center;
+      max-width: 90vw;
+      pointer-events: none;
+    }
+
+    .banner.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Kaplamalar (Başlangıç, Soru, Sonuç) */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.46);
+      backdrop-filter: blur(4px);
+      transition: opacity 0.25s ease;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+      display: none;
+    }
+
+    .title-card {
+      background: linear-gradient(180deg, rgba(255, 251, 235, 0.98), rgba(254, 243, 199, 0.96));
+      border: 4px solid #b45309;
+      border-radius: 28px;
+      padding: 30px 26px;
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.42), inset 0 2px 0 rgba(255, 255, 255, 0.9);
+      color: #451a03;
+    }
+
+    .game-subtitle {
+      font-size: 12px;
+      font-weight: 900;
+      color: #b45309;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .game-logo {
+      font-size: 36px;
+      font-weight: 900;
+      line-height: 1.08;
+      color: #0f766e;
+      text-shadow: 0 3px 0 #fef3c7, 0 5px 0 rgba(15, 118, 110, 0.2);
+      margin-bottom: 12px;
+    }
+
+    .game-desc {
+      font-size: 14px;
+      line-height: 1.55;
+      color: #78350f;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .play-btn {
+      cursor: pointer;
+      width: 100%;
+      padding: 15px 22px;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      color: #fff;
+      background: linear-gradient(180deg, #10b981, #059669);
+      border: 3px solid #047857;
+      border-radius: 18px;
+      box-shadow: 0 6px 0 #065f46, 0 12px 24px rgba(5, 150, 105, 0.35);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .play-btn:hover { filter: brightness(1.06); }
+    .play-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #065f46;
+    }
+
+    .controls-hint {
+      margin-top: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #92400e;
+    }
+
+    /* Soru Modalı */
+    .quest-modal {
+      background: #fffbeb;
+      border: 4px solid #92400e;
+      border-radius: 24px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
+      color: #1e293b;
+      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .quest-header {
+      background: linear-gradient(90deg, #0f766e, #0d9488);
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .quest-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .quest-icon {
+      font-size: 26px;
+      background: rgba(255, 255, 255, 0.22);
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .quest-header h3 {
+      font-size: 17px;
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .quest-header p {
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    .xp-badge {
+      background: #fde047;
+      color: #78350f;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 5px 10px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    .quest-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .scenario-box {
+      background: #fef3c7;
+      border: 2px solid #fcd34d;
+      border-radius: 14px;
+      padding: 13px 15px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #451a03;
+      line-height: 1.5;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .option-btn {
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e293b;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: all 0.14s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: #0d9488;
+      background: #f0fdfa;
+      transform: translateX(3px);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+      opacity: 0.94;
+    }
+
+    .option-key {
+      background: #e2e8f0;
+      color: #334155;
+      font-weight: 900;
+      font-size: 12px;
+      min-width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .option-btn.correct {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #14532d;
+    }
+
+    .option-btn.correct .option-key {
+      background: #22c55e;
+      color: #fff;
+    }
+
+    .option-btn.wrong {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #7f1d1d;
+    }
+
+    .option-btn.wrong .option-key {
+      background: #ef4444;
+      color: #fff;
+    }
+
+    .feedback-box {
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.45;
+      display: none;
+    }
+
+    .feedback-box.success {
+      display: block;
+      background: #dcfce7;
+      border: 2px solid #4ade80;
+      color: #14532d;
+    }
+
+    .feedback-box.error {
+      display: block;
+      background: #fff1f2;
+      border: 2px solid #fb7185;
+      color: #881337;
+    }
+
+    .action-btn {
+      cursor: pointer;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(180deg, #0d9488, #0f766e);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 900;
+      box-shadow: 0 4px 0 #115e59;
+      transition: transform 0.1s ease;
+    }
+
+    .action-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #115e59;
+    }
+
+    .action-btn.amber {
+      background: linear-gradient(180deg, #f59e0b, #d97706);
+      box-shadow: 0 4px 0 #b45309;
+    }
+
+    /* Sonuç & Hata Analizi Modalı */
+    .result-modal {
+      background: #fffbeb;
+      border: 4px solid #b45309;
+      border-radius: 26px;
+      max-width: 650px;
+      width: 100%;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.5);
+      color: #1e293b;
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .result-header {
+      background: linear-gradient(90deg, #0f766e, #0284c7);
+      color: #fff;
+      padding: 18px 22px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .result-header h2 {
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .result-header p {
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0.92;
+      margin-top: 3px;
+    }
+
+    .result-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .badge-banner {
+      background: linear-gradient(135deg, #fef9c3, #fde68a);
+      border: 2px solid #f59e0b;
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-weight: 900;
+      color: #78350f;
+      font-size: 15px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .summary-card {
+      background: #fff;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .summary-card .val {
+      font-size: 18px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .summary-card .lbl {
+      font-size: 11px;
+      font-weight: 800;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .analysis-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: #78350f;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mistake-card {
+      background: #fff;
+      border: 2px solid #fecdd3;
+      border-left: 6px solid #ef4444;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .mistake-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mistake-subject {
+      font-weight: 900;
+      color: #0f766e;
+    }
+
+    .mistake-topic {
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 99px;
+    }
+
+    .mistake-q {
+      font-weight: 700;
+      color: #334155;
+      line-height: 1.4;
+    }
+
+    .ans-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-weight: 700;
+    }
+
+    .ans-wrong { color: #dc2626; }
+    .ans-right { color: #16a34a; }
+
+    .mistake-tip {
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 8px 10px;
+      color: #475569;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .perfect-box {
+      background: linear-gradient(135deg, #dcfce7, #fef9c3);
+      border: 2px solid #22c55e;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      color: #14532d;
+    }
+
+    .perfect-box h3 {
+      font-size: 18px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .result-actions {
+      padding: 14px 20px 18px;
+      background: #fef3c7;
+      border-top: 2px solid #fde68a;
+      display: flex;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Mobil Dokunmatik Kontroller */
+    .touch-controls {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .joystick-zone {
+      position: fixed;
+      left: 18px;
+      bottom: 20px;
+      width: 114px;
+      height: 114px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.36);
+      border: 3px solid rgba(255, 255, 255, 0.38);
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    .joystick-knob {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      border: 3px solid #0f766e;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+      transition: transform 0.05s linear;
+    }
+
+    .interact-touch-btn {
+      position: fixed;
+      right: 22px;
+      bottom: 32px;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 3px solid #fde68a;
+      background: rgba(245, 158, 11, 0.95);
+      color: #451a03;
+      font-weight: 900;
+      font-size: 12px;
+      pointer-events: auto;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+      animation: pulseBtn 1.2s ease-in-out infinite;
+    }
+
+    .interact-touch-btn.visible {
+      display: flex;
+    }
+
+    @keyframes pulseBtn {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+
+    /* Oyun İçi Kısa Bildirim (Toast) */
+    .toast {
+      position: fixed;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 35;
+      background: rgba(15, 23, 42, 0.92);
+      color: #f8fafc;
+      border: 2px solid #fde047;
+      border-radius: 99px;
+      padding: 10px 20px;
+      font-size: 13px;
+      font-weight: 800;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    @media (max-width: 640px) {
+      .hud-left { min-width: 185px; padding: 8px 10px; }
+      .hud-row { font-size: 12px; }
+      #minimapCanvas { width: 112px; height: 78px; }
+      .icon-btn { font-size: 11px; padding: 6px 8px; }
+      .summary-grid { grid-template-columns: repeat(2, 1fr); }
+      .result-actions { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Tam Ekran 2D RPG Oyun Canvas'ı -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Minimal Oyun HUD -->
+  <div class="hud" id="hud" style="display: none;">
+    <div class="hud-panel hud-left">
+      <div class="hud-row">
+        <div class="stat-pill">
+          <span>🏆</span>
+          <span class="xp-val" id="xpDisplay">0 Puan</span>
+        </div>
+        <div class="stat-pill">
+          <span>💎</span>
+          <span id="solvedDisplay">0/6</span>
+        </div>
+      </div>
+      <div class="hud-row">
+        <div class="mini-rw">
+          <span class="rw-ok">✔ <span id="correctDisplay">0</span></span>
+          <span class="rw-bad">✖ <span id="wrongDisplay">0</span></span>
+        </div>
+        <span style="font-size: 11px; color: #cbd5e1;" id="bridgeStatusHud">🔒 Köprü Kapalı</span>
+      </div>
+      <div class="bar-bg">
+        <div class="bar-fill" id="progressBar"></div>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <div class="hud-buttons">
+        <button class="icon-btn" id="lowDataBtn" onclick="toggleLowData()" title="Düşük donanım / sade mod">
+          <span>⚡</span>
+          <span id="lowDataLabel">Sade Mod</span>
+        </button>
+        <button class="icon-btn" id="soundBtn" onclick="toggleSound()" title="Ses aç / kapat">
+          <span id="soundIcon">🔊</span>
+        </button>
+      </div>
+      <canvas id="minimapCanvas" width="150" height="102"></canvas>
+    </div>
+  </div>
+
+  <!-- Üst Bildirim Banner'ı -->
+  <div class="banner" id="banner"></div>
+
+  <!-- Mobil Dokunmatik Kontroller -->
+  <div class="touch-controls" id="touchControls" style="display: none;">
+    <div class="joystick-zone" id="joystickZone">
+      <div class="joystick-knob" id="joystickKnob"></div>
+    </div>
+    <button class="interact-touch-btn" id="interactBtn" onclick="triggerInteraction()">
+      <span style="font-size: 22px;">💎</span>
+      <span>E - İNCELE</span>
+    </button>
+  </div>
+
+  <!-- Başlangıç Ekranı -->
+  <div class="overlay" id="startOverlay">
+    <div class="title-card">
+      <div class="game-subtitle">Maarif Modeli • 2D RPG Ada Macerası</div>
+      <div class="game-logo">🏝️ Beceri Adası</div>
+      <div class="game-desc">
+        Batı Adası'ndaki <strong>3 Ders Kristali</strong>'ni çözerek halatlı ahşap köprüyü onar, Doğu Adası'ndaki antik harabelere geç ve tüm <strong>6 ortaokul sorusunu</strong> tamamlayarak puanını topla!
+      </div>
+      <button class="play-btn" onclick="startGame()">▶ OYNA</button>
+      <div class="controls-hint">
+        Klavye: <strong>WASD / Ok Tuşları</strong> + <strong>E</strong> &nbsp;|&nbsp; Mobil: <strong>Joystick + E</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ders Sorusu Modalı -->
+  <div class="overlay hidden" id="questOverlay">
+    <div class="quest-modal">
+      <div class="quest-header">
+        <div class="quest-title-wrap">
+          <div class="quest-icon" id="questIcon">🔬</div>
+          <div>
+            <h3 id="questSubject">Fen Bilimleri</h3>
+            <p id="questTopic">Kuvvet, Hareket ve Sürtünme</p>
+          </div>
+        </div>
+        <div class="xp-badge">+100 Puan</div>
+      </div>
+      <div class="quest-body" id="questBody"></div>
+    </div>
+  </div>
+
+  <!-- Görev Tamamlandı & Hata Analizi Bildirimi -->
+  <div class="overlay hidden" id="resultOverlay">
+    <div class="result-modal">
+      <div class="result-header">
+        <h2>🎉 Görev Tamamlandı! Sonuç Bildirimi</h2>
+        <p>Tüm Ders Kristalleri incelendi — işte performans özetin</p>
+      </div>
+      <div class="result-body" id="resultBody"></div>
+      <div class="result-actions">
+        <button class="action-btn amber" id="remedialBtn" onclick="startRemedialMode()">
+          🔁 Telafi Modu (Kayıp Halka)
+        </button>
+        <button class="action-btn" onclick="restartGame()">
+          🔄 Yeniden Oyna
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kısa Oyun İçi Bildirim -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ============================================================
+       1. GELİŞMİŞ WEB AUDIO API SES MOTORU (SAF SENTEZ)
+    ============================================================ */
+    let audioCtx = null;
+    let noiseBuffer = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) {
+          audioCtx = new AudioContext();
+          // Adım ve doku sesleri için beyaz gürültü tamponu oluştur
+          const bufferSize = audioCtx.sampleRate * 0.4;
+          noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, duration = 0.14, type = 'sine', gainVal = 0.08, slideTo = null, delay = 0) {
+      if (!soundEnabled || !audioCtx) return;
+      try {
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(gainVal, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function playNoise(duration, filterType, freq, gainVal, q = 1.2) {
+      if (!soundEnabled || !audioCtx || !noiseBuffer) return;
+      try {
+        const now = audioCtx.currentTime;
+        const src = audioCtx.createBufferSource();
+        src.buffer = noiseBuffer;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = filterType;
+        filter.frequency.setValueAtTime(freq, now);
+        filter.Q.setValueAtTime(q, now);
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        src.start(now);
+        src.stop(now + duration + 0.01);
+      } catch (e) {}
+    }
+
+    // UI Tıklama Sesi
+    function sfxClick() {
+      playTone(640, 0.045, 'triangle', 0.055, 420);
+    }
+
+    // Zemine Göre Değişen Adım Sesleri (grass | sand | wood)
+    function sfxFootstep(surface) {
+      if (!soundEnabled || !audioCtx) return;
+      const jitter = 0.9 + Math.random() * 0.2;
+      if (surface === 'wood') {
+        // Tok ahşap köprü sesi
+        playTone(135 * jitter, 0.07, 'triangle', 0.09, 72);
+        playNoise(0.04, 'bandpass', 480 * jitter, 0.035, 2.0);
+      } else if (surface === 'sand') {
+        // Kumda hafif çıtırtı
+        playNoise(0.065, 'highpass', 1800 * jitter, 0.03, 0.8);
+      } else {
+        // Çimende yumuşak hışırtı
+        playNoise(0.06, 'bandpass', 950 * jitter, 0.028, 1.4);
+      }
+    }
+
+    // Kristal Çınlaması (E ile etkileşim)
+    function sfxCrystalChime() {
+      playTone(880, 0.22, 'sine', 0.075, null, 0);
+      playTone(1318, 0.26, 'sine', 0.065, null, 0.06);
+      playTone(1760, 0.3, 'triangle', 0.045, null, 0.12);
+    }
+
+    // Doğru Cevap: Neşeli yükselen arpej/fanfar
+    function sfxCorrect() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((f, i) => {
+        playTone(f, 0.22, 'triangle', 0.09, null, i * 0.07);
+      });
+    }
+
+    // Yanlış Cevap: Sert olmayan, yumuşak düşük tonlu uyarı
+    function sfxWrong() {
+      playTone(310, 0.16, 'sine', 0.075, 260, 0);
+      playTone(245, 0.24, 'triangle', 0.065, 210, 0.12);
+    }
+
+    // Köprü Onarım & Açılış: Ahşap yerleştirme + büyülü açılış
+    function sfxBridgeOpen() {
+      playTone(120, 0.08, 'triangle', 0.1, 70, 0);
+      playTone(140, 0.08, 'triangle', 0.1, 80, 0.1);
+      playTone(160, 0.08, 'triangle', 0.1, 90, 0.2);
+      const magic = [392, 493.88, 587.33, 783.99, 987.77];
+      magic.forEach((f, i) => {
+        playTone(f, 0.28, 'sine', 0.08, null, 0.28 + i * 0.075);
+      });
+    }
+
+    // Görev Tamamlandı (Zafer Fanfarı)
+    function sfxVictory() {
+      const melody = [
+        { f: 523.25, d: 0.16, t: 0.0 },
+        { f: 659.25, d: 0.16, t: 0.12 },
+        { f: 783.99, d: 0.16, t: 0.24 },
+        { f: 1046.5, d: 0.32, t: 0.38 },
+        { f: 783.99, d: 0.15, t: 0.56 },
+        { f: 1046.5, d: 0.45, t: 0.70 }
+      ];
+      melody.forEach(n => playTone(n.f, n.d, 'triangle', 0.095, null, n.t));
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) {
+        initAudio();
+        sfxClick();
+      }
+    }
+
+    /* ============================================================
+       2. DÜNYA, HARİTA VE OYUN DURUMU
+    ============================================================ */
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const miniCanvas = document.getElementById('minimapCanvas');
+    const miniCtx = miniCanvas.getContext('2d');
+
+    const WORLD_W = 2400;
+    const WORLD_H = 1480;
+
+    // İki Ana Ada (Organik katmanlı kıyı hatları) ve Ahşap Köprü
+    const WEST_ISLAND = { x: 180, y: 200, w: 860, h: 1060, r: 210 };
+    const EAST_ISLAND = { x: 1340, y: 200, w: 860, h: 1060, r: 210 };
+    const BRIDGE = { x: 1020, y: 660, w: 340, h: 118 };
+
+    let gameStarted = false;
+    let lowDataMode = false;
+    let time = 0;
+    let activeCrystal = null;
+    let nearbyCrystal = null;
+    let bridgeUnlocked = false;
+    let totalXP = 0;
+    let endScreenTimer = null;
+
+    // Oyuncu (4 yönlü animasyonlu RPG kaşifi)
+    const player = {
+      x: 560,
+      y: 720,
+      r: 17,
+      speed: 255,
+      facing: 'down', // 'down' | 'up' | 'left' | 'right'
+      isMoving: false,
+      walkAnim: 0,
+      stepTimer: 0,
+      blinkTimer: 2.5,
+      isBlinking: false
+    };
+
+    const camera = { x: player.x, y: player.y };
+    const keys = {};
+    const joystick = { active: false, dx: 0, dy: 0, originX: 0, originY: 0 };
+    let particles = [];
+    let fireflies = [];
+
+    // Atmosfer polen / ateş böcekleri
+    for (let i = 0; i < 36; i++) {
+      fireflies.push({
+        x: 200 + Math.random() * (WORLD_W - 400),
+        y: 200 + Math.random() * (WORLD_H - 400),
+        phase: Math.random() * Math.PI * 2,
+        speed: 14 + Math.random() * 18
+      });
+    }
+
+    // Çam ve Meşe Ağaçları (tip: 'oak' | 'pine')
+    const trees = [
+      { x: 300, y: 310, r: 34, type: 'pine', s: 1.05 },
+      { x: 410, y: 270, r: 30, type: 'oak', s: 0.95 },
+      { x: 890, y: 295, r: 35, type: 'oak', s: 1.05 },
+      { x: 275, y: 600, r: 32, type: 'pine', s: 1.0 },
+      { x: 290, y: 980, r: 36, type: 'oak', s: 1.08 },
+      { x: 470, y: 1130, r: 32, type: 'pine', s: 0.95 },
+      { x: 880, y: 1090, r: 34, type: 'oak', s: 1.0 },
+      { x: 1450, y: 290, r: 35, type: 'pine', s: 1.05 },
+      { x: 1580, y: 265, r: 30, type: 'oak', s: 0.92 },
+      { x: 2040, y: 340, r: 36, type: 'pine', s: 1.08 },
+      { x: 2080, y: 690, r: 32, type: 'oak', s: 0.98 },
+      { x: 2020, y: 1060, r: 36, type: 'pine', s: 1.05 },
+      { x: 1840, y: 1140, r: 30, type: 'oak', s: 0.94 },
+      { x: 1460, y: 1110, r: 34, type: 'pine', s: 1.0 }
+    ];
+
+    // Kayalıklar (çarpışma engeli)
+    const rocks = [
+      { x: 430, y: 540, r: 20 },
+      { x: 810, y: 490, r: 22 },
+      { x: 820, y: 920, r: 20 },
+      { x: 1540, y: 530, r: 22 },
+      { x: 1550, y: 910, r: 21 },
+      { x: 1940, y: 570, r: 22 }
+    ];
+
+    // Meyveli Çalılar (Doğu Adası)
+    const berryBushes = [
+      { x: 1480, y: 800, r: 16 },
+      { x: 1740, y: 510, r: 17 },
+      { x: 1900, y: 940, r: 16 },
+      { x: 1620, y: 1060, r: 15 }
+    ];
+
+    // Landmark'lar (Çarpışmalı)
+    const CAMP = { tentX: 355, tentY: 750, fireX: 435, fireY: 790 };
+    const SIGNPOST = { x: 935, y: 645 };
+    const DOCK = { x: 225, y: 1230, w: 72, h: 120 };
+    const RUINS = [
+      { x: 1690, y: 315, w: 120, h: 28 },
+      { x: 1695, y: 343, w: 22, h: 48 },
+      { x: 1785, y: 343, w: 22, h: 48 }
+    ];
+    const LANTERNS = [
+      { x: 1385, y: 635 },
+      { x: 1385, y: 805 },
+      { x: 1685, y: 715 }
+    ];
+
+    // Dekoratif Çimen Tutamları, Çiçekler ve Kumsal Kabukları
+    const grassTufts = [];
+    const flowers = [];
+    const shells = [];
+
+    for (let i = 0; i < 60; i++) {
+      const isl = i < 30 ? WEST_ISLAND : EAST_ISLAND;
+      grassTufts.push({
+        x: isl.x + 85 + ((i * 197) % (isl.w - 170)),
+        y: isl.y + 85 + ((i * 283) % (isl.h - 170))
+      });
+    }
+
+    for (let i = 0; i < 48; i++) {
+      const isl = i < 24 ? WEST_ISLAND : EAST_ISLAND;
+      flowers.push({
+        x: isl.x + 95 + ((i * 173) % (isl.w - 190)),
+        y: isl.y + 95 + ((i * 251) % (isl.h - 190)),
+        color: ['#f472b6', '#fbbf24', '#c084fc', '#fb7185', '#fef08a'][i % 5]
+      });
+    }
+
+    // Kumsal detayları (deniz kabuğu / denizyıldızı / çakıl)
+    for (let i = 0; i < 26; i++) {
+      const isl = i < 13 ? WEST_ISLAND : EAST_ISLAND;
+      const side = i % 4;
+      let sx, sy;
+      if (side === 0) { sx = isl.x + 120 + (i * 53) % (isl.w - 240); sy = isl.y - 6; }
+      else if (side === 1) { sx = isl.x + 120 + (i * 61) % (isl.w - 240); sy = isl.y + isl.h + 6; }
+      else if (side === 2) { sx = isl.x - 6; sy = isl.y + 160 + (i * 71) % (isl.h - 320); }
+      else { sx = isl.x + isl.w + 6; sy = isl.y + 160 + (i * 67) % (isl.h - 320); }
+      shells.push({ x: sx, y: sy, kind: i % 3 });
+    }
+
+    // 6 Ortaokul Dersi Kristali (Maarif Modeli Becerileri)
+    const CRYSTAL_DATA = [
+      {
+        id: 'fen',
+        island: 'west',
+        subject: 'Fen Bilimleri',
+        topic: 'Kuvvet, Hareket ve Sürtünme',
+        icon: '🔬',
+        color: '#38bdf8',
+        x: 590,
+        y: 380,
+        question: 'Kışın karlı ve buzlu yollarda araçların kaymasını önlemek için lastiklere zincir takılır. Bu uygulamanın temel fiziksel gerekçesi nedir?',
+        options: [
+          'Aracın kütlesini azaltarak daha hızlı gitmesini sağlamak',
+          'Yüzeyler arasındaki sürtünme kuvvetini artırarak yol tutuşunu güçlendirmek',
+          'Hava direncini tamamen ortadan kaldırmak',
+          'Lastiklerin buz üzerinde daha rahat kaymasını sağlamak'
+        ],
+        correctIndex: 1,
+        explanation: 'Kar ve buzlu yüzeylerde sürtünme çok azalır. Zincir takmak yüzeyi pürüzlü hale getirerek sürtünme kuvvetini artırır ve güvenli frenleme sağlar.'
+      },
+      {
+        id: 'mat',
+        island: 'west',
+        subject: 'Matematik',
+        topic: 'Oran-Orantı ve Yüzde Hesabı',
+        icon: '📐',
+        color: '#a855f7',
+        x: 410,
+        y: 960,
+        question: 'Okul kütüphanesine alınacak 200 TL etiket fiyatlı bir bilim setinde %25 öğrenci indirimi yapılıyor. İndirimli satış fiyatı kaç TL olur?',
+        options: [
+          '175 TL',
+          '160 TL',
+          '150 TL',
+          '125 TL'
+        ],
+        correctIndex: 2,
+        explanation: '200 TL’nin %25’i (çeyreği) 50 TL’dir. 200 - 50 = 150 TL indirimli satış fiyatı bulunur.'
+      },
+      {
+        id: 'tur',
+        island: 'west',
+        subject: 'Türkçe',
+        topic: 'Ana Düşünce ve Gerekçelendirme',
+        icon: '📖',
+        color: '#ec4899',
+        x: 840,
+        y: 720,
+        question: '"Bilgiyi yalnızca ezberleyen kişi, farklı bir problemle karşılaştığında çaresiz kalır; oysa öğrendiklerini günlük yaşamla ilişkilendiren öğrenci her yeni duruma çözüm üretebilir." Bu parçanın ana düşüncesi nedir?',
+        options: [
+          'Ezber yapmak sınavlarda her zaman en hızlı yöntemdir.',
+          'Günlük yaşam problemleri okul derslerinden tamamen bağımsızdır.',
+          'Kalıcı ve işe yarar öğrenme, bilgiyi gerçek yaşamda kullanabilmektir.',
+          'Farklı problemlerle karşılaşmamak için sadece tek kaynak okunmalıdır.'
+        ],
+        correctIndex: 2,
+        explanation: 'Parçada ezber yerine bilgiyi günlük yaşamla ilişkilendirip yeni durumlara çözüm üretmenin (beceri temelli öğrenmenin) önemi vurgulanmaktadır.'
+      },
+      {
+        id: 'sos',
+        island: 'east',
+        subject: 'Sosyal Bilgiler',
+        topic: 'İklim, Su ve Sürdürülebilirlik',
+        icon: '🌍',
+        color: '#10b981',
+        x: 1580,
+        y: 410,
+        question: 'Kuraklık riskinin arttığı bir tarım bölgesinde su kaynaklarını gelecek nesillere aktarmak için hangi sulama yaklaşımı en sürdürülebilirdir?',
+        options: [
+          'Tarlaları günün en sıcak saatinde vahşi (salma) sulama ile sulamak',
+          'Damlama sulama sistemi kullanarak ve yağmur suyunu depolayarak su israfını önlemek',
+          'Yeraltı sularını sınırsızca çekerek tarım alanlarını genişletmek',
+          'Bölgenin iklimine uymayan çok su tüketen ürünleri tercih etmek'
+        ],
+        correctIndex: 1,
+        explanation: 'Damlama sulama ve yağmur suyu hasadı, buharlaşmayı ve su kaybını en aza indirerek sürdürülebilir tarımı destekler.'
+      },
+      {
+        id: 'ing',
+        island: 'east',
+        subject: 'İngilizce',
+        topic: 'Günlük Yaşam ve Çevre Bilinci',
+        icon: '🗣️',
+        color: '#f59e0b',
+        x: 1910,
+        y: 730,
+        question: 'Aşağıdaki cümleyi anlamca en doğru tamamlayan seçenek hangisidir?\n"To protect nature and save energy at home, we should always ____."',
+        options: [
+          'leave all the lights on when we leave a room',
+          'throw plastic bottles into the sea',
+          'turn off electronic devices and recycle waste',
+          'waste clean water while brushing our teeth'
+        ],
+        correctIndex: 2,
+        explanation: '"turn off electronic devices and recycle waste" (elektronik cihazları kapatmak ve atıkları geri dönüştürmek) doğayı korumak ve enerji tasarrufu için doğru davranıştır.'
+      },
+      {
+        id: 'bil',
+        island: 'east',
+        subject: 'Bilişim ve Değerler',
+        topic: 'Dijital Vatandaşlık ve Güvenlik',
+        icon: '💻',
+        color: '#6366f1',
+        x: 1660,
+        y: 980,
+        question: 'Çevrimiçi bir eğitim forumunda tanımadığın bir kullanıcı senden ev adresini ve hesap şifreni isterse en doğru ve güvenli davranış hangisidir?',
+        options: [
+          'Kişisel bilgileri ve şifreyi kesinlikle paylaşmamak, durumu bir yetişkine veya öğretmene bildirmek',
+          'Sadece şifreyi verip ev adresini saklamak',
+          'Yardımsever olmak adına istenen tüm bilgileri hemen göndermek',
+          'Kendi şifreni başka bir arkadaşının hesabıyla değiştirmek'
+        ],
+        correctIndex: 0,
+        explanation: 'Dijital vatandaşlık ve siber güvenlik gereği kişisel veriler ve şifreler asla başkalarıyla paylaşılmamalı, şüpheli durumlar güvendiğimiz yetişkinlere bildirilmelidir.'
+      }
+    ];
+
+    let crystals = [];
+    function initCrystals() {
+      crystals = CRYSTAL_DATA.map((item, idx) => ({
+        ...item,
+        status: 'unsolved', // 'unsolved' | 'correct' | 'wrong'
+        selectedIndex: null,
+        phase: idx * 0.9
+      }));
+    }
+    initCrystals();
+
+    /* ============================================================
+       BOYUTLANDIRMA
+    ============================================================ */
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    /* ============================================================
+       KLAVYE VE MOBİL JOYSTICK GİRDİLERİ
+    ============================================================ */
+    window.addEventListener('keydown', (e) => {
+      initAudio();
+      const k = e.key.toLowerCase();
+      if (activeCrystal || !document.getElementById('resultOverlay').classList.contains('hidden')) {
+        return;
+      }
+      if (gameStarted && ['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) {
+        e.preventDefault();
+      }
+      keys[k] = true;
+      if ((k === 'e' || k === ' ' || k === 'enter') && gameStarted && nearbyCrystal) {
+        e.preventDefault();
+        triggerInteraction();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      keys[e.key.toLowerCase()] = false;
+    });
+
+    function clearMovementKeys() {
+      Object.keys(keys).forEach(k => keys[k] = false);
+      handleJoyEnd();
+    }
+
+    const joyZone = document.getElementById('joystickZone');
+    const joyKnob = document.getElementById('joystickKnob');
+
+    function handleJoyStart(clientX, clientY) {
+      if (activeCrystal) return;
+      const rect = joyZone.getBoundingClientRect();
+      joystick.active = true;
+      joystick.originX = rect.left + rect.width / 2;
+      joystick.originY = rect.top + rect.height / 2;
+      handleJoyMove(clientX, clientY);
+    }
+
+    function handleJoyMove(clientX, clientY) {
+      if (!joystick.active || activeCrystal) return;
+      const maxDist = 36;
+      let dx = clientX - joystick.originX;
+      let dy = clientY - joystick.originY;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxDist) {
+        dx = (dx / dist) * maxDist;
+        dy = (dy / dist) * maxDist;
+      }
+      joystick.dx = dx / maxDist;
+      joystick.dy = dy / maxDist;
+      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+    }
+
+    function handleJoyEnd() {
+      joystick.active = false;
+      joystick.dx = 0;
+      joystick.dy = 0;
+      joyKnob.style.transform = `translate(0px, 0px)`;
+    }
+
+    joyZone.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      initAudio();
+      const t = e.touches[0];
+      handleJoyStart(t.clientX, t.clientY);
+    }, { passive: false });
+
+    joyZone.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      const t = e.touches[0];
+      handleJoyMove(t.clientX, t.clientY);
+    }, { passive: false });
+
+    joyZone.addEventListener('touchend', handleJoyEnd);
+    joyZone.addEventListener('touchcancel', handleJoyEnd);
+
+    joyZone.addEventListener('mousedown', (e) => {
+      initAudio();
+      handleJoyStart(e.clientX, e.clientY);
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (joystick.active) handleJoyMove(e.clientX, e.clientY);
+    });
+    window.addEventListener('mouseup', () => {
+      if (joystick.active) handleJoyEnd();
+    });
+
+    /* ============================================================
+       OYUN AKIŞI, HUD VE BİLDİRİMLER
+    ============================================================ */
+    function startGame() {
+      initAudio();
+      sfxClick();
+      gameStarted = true;
+      document.getElementById('startOverlay').classList.add('hidden');
+      document.getElementById('hud').style.display = 'block';
+      document.getElementById('touchControls').style.display = 'block';
+      updateHUD();
+      showToast('🧭 Batı Adası’ndaki 3 Ders Kristali’ni çöz ve ahşap köprüyü onar!');
+    }
+
+    function restartGame() {
+      initAudio();
+      sfxClick();
+      clearTimeout(endScreenTimer);
+      initCrystals();
+      particles = [];
+      totalXP = 0;
+      bridgeUnlocked = false;
+      activeCrystal = null;
+      player.x = 560;
+      player.y = 720;
+      player.facing = 'down';
+      document.getElementById('resultOverlay').classList.add('hidden');
+      document.getElementById('questOverlay').classList.add('hidden');
+      updateHUD();
+      showToast('🔄 Yeni keşif başladı! Tüm kristaller sıfırlandı.');
+    }
+
+    function startRemedialMode() {
+      initAudio();
+      sfxClick();
+      clearTimeout(endScreenTimer);
+      const wrongOnes = crystals.filter(c => c.status === 'wrong');
+      if (wrongOnes.length === 0) return;
+
+      wrongOnes.forEach(c => {
+        c.status = 'unsolved';
+        c.selectedIndex = null;
+      });
+
+      document.getElementById('resultOverlay').classList.add('hidden');
+      updateHUD();
+      showBanner(`🔁 Telafi Modu (Kayıp Halka): ${wrongOnes.length} kristal haritada yeniden açıldı!`);
+    }
+
+    function toggleLowData() {
+      initAudio();
+      sfxClick();
+      lowDataMode = !lowDataMode;
+      const btn = document.getElementById('lowDataBtn');
+      btn.classList.toggle('active', lowDataMode);
+      document.getElementById('lowDataLabel').textContent = lowDataMode ? 'Sade: Açık' : 'Sade Mod';
+      showToast(lowDataMode ? '⚡ Sade Mod (Az Veri) açıldı.' : '✨ Zengin görsel efektler açıldı.');
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    let bannerTimeout = null;
+    function showBanner(msg) {
+      const el = document.getElementById('banner');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(bannerTimeout);
+      bannerTimeout = setTimeout(() => el.classList.remove('show'), 3800);
+    }
+
+    function updateHUD(bumpXP = false) {
+      const solved = crystals.filter(c => c.status !== 'unsolved').length;
+      const correct = crystals.filter(c => c.status === 'correct').length;
+      const wrong = crystals.filter(c => c.status === 'wrong').length;
+
+      const xpEl = document.getElementById('xpDisplay');
+      xpEl.textContent = `${totalXP} Puan`;
+      if (bumpXP) {
+        xpEl.classList.add('bump');
+        setTimeout(() => xpEl.classList.remove('bump'), 250);
+      }
+
+      document.getElementById('solvedDisplay').textContent = `${solved}/${crystals.length}`;
+      document.getElementById('correctDisplay').textContent = correct;
+      document.getElementById('wrongDisplay').textContent = wrong;
+      document.getElementById('bridgeStatusHud').textContent = bridgeUnlocked ? '🌉 Köprü Açık' : '🔒 Köprü Kapalı';
+      document.getElementById('progressBar').style.width = `${Math.round((solved / crystals.length) * 100)}%`;
+    }
+
+    function spawnParticles(x, y, colors, count = 16, speed = 150, life = 0.75) {
+      if (lowDataMode) count = Math.min(4, count);
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const sp = speed * (0.4 + Math.random() * 0.8);
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * sp,
+          vy: Math.sin(ang) * sp,
+          size: 3 + Math.random() * 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life,
+          maxLife: life
+        });
+      }
+    }
+
+    /* ============================================================
+       ETKİLEŞİM (E TUŞU) VE SORU MODALI
+    ============================================================ */
+    function triggerInteraction() {
+      if (!nearbyCrystal || activeCrystal) return;
+      if (nearbyCrystal.status !== 'unsolved') {
+        sfxClick();
+        showToast(nearbyCrystal.status === 'correct'
+          ? '✅ Bu ders kristalini doğru tamamladın!'
+          : '⚠️ Bu kristal hatalı tamamlandı. Tüm sorular bitince Telafi Modu ile düzeltebilirsin.');
+        return;
+      }
+
+      initAudio();
+      sfxCrystalChime();
+      clearMovementKeys();
+      activeCrystal = nearbyCrystal;
+      openQuestionModal(activeCrystal);
+    }
+
+    function openQuestionModal(c) {
+      document.getElementById('questIcon').textContent = c.icon;
+      document.getElementById('questSubject').textContent = c.subject;
+      document.getElementById('questTopic').textContent = c.topic;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const optionsHtml = c.options.map((opt, idx) => `
+        <button class="option-btn" id="optBtn_${idx}" onclick="selectAnswer(${idx})">
+          <span class="option-key">${letters[idx]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('questBody').innerHTML = `
+        <div class="scenario-box">${c.question.replace(/\n/g, '<br>')}</div>
+        <div class="options-list">${optionsHtml}</div>
+        <div class="feedback-box" id="questFeedback"></div>
+        <button class="action-btn" id="continueBtn" style="display:none;" onclick="closeQuestionModal()">Devam Et</button>
+      `;
+
+      document.getElementById('questOverlay').classList.remove('hidden');
+    }
+
+    function selectAnswer(selectedIdx) {
+      if (!activeCrystal || activeCrystal.status !== 'unsolved') return;
+
+      const c = activeCrystal;
+      c.selectedIndex = selectedIdx;
+      const isCorrect = selectedIdx === c.correctIndex;
+
+      c.options.forEach((_, idx) => {
+        const btn = document.getElementById(`optBtn_${idx}`);
+        btn.disabled = true;
+        if (idx === c.correctIndex) btn.classList.add('correct');
+        else if (idx === selectedIdx && !isCorrect) btn.classList.add('wrong');
+      });
+
+      const fb = document.getElementById('questFeedback');
+      const letters = ['A', 'B', 'C', 'D'];
+
+      if (isCorrect) {
+        c.status = 'correct';
+        totalXP += 100;
+        sfxCorrect();
+        spawnParticles(c.x, c.y, ['#4ade80', '#fde047', '#38bdf8'], 24, 170, 0.9);
+        fb.className = 'feedback-box success';
+        fb.innerHTML = `🎉 <strong>Tebrikler! +100 Puan kazandın!</strong><br>${c.explanation}`;
+        updateHUD(true);
+      } else {
+        c.status = 'wrong';
+        sfxWrong();
+        spawnParticles(c.x, c.y, ['#fb7185', '#fb923c'], 16, 130, 0.7);
+        fb.className = 'feedback-box error';
+        fb.innerHTML = `💡 <strong>Yanlış cevap (Puanın düşmedi).</strong><br>Doğru şık: <strong>${letters[c.correctIndex]}) ${c.options[c.correctIndex]}</strong><br>${c.explanation}`;
+        updateHUD(false);
+      }
+
+      document.getElementById('continueBtn').style.display = 'block';
+    }
+
+    function closeQuestionModal() {
+      sfxClick();
+      document.getElementById('questOverlay').classList.add('hidden');
+      activeCrystal = null;
+
+      // Batı Adası'ndaki 3 kristal tamamlandıysa köprüyü onar
+      const westDone = crystals.filter(c => c.island === 'west').every(c => c.status !== 'unsolved');
+      if (westDone && !bridgeUnlocked) {
+        bridgeUnlocked = true;
+        sfxBridgeOpen();
+        spawnParticles(BRIDGE.x + BRIDGE.w / 2, BRIDGE.y + BRIDGE.h / 2, ['#fde047', '#34d399', '#fff'], 36, 200, 1.15);
+        updateHUD();
+        showBanner('🌉 Halatlı Ahşap Köprü Onarıldı! Doğu Adası’na geçebilirsin!');
+      }
+
+      // 6 soru bittiyse Sonuç ve Hata Analizi ekranını aç
+      const allDone = crystals.every(c => c.status !== 'unsolved');
+      if (allDone) {
+        clearTimeout(endScreenTimer);
+        endScreenTimer = setTimeout(() => {
+          showResultNotification();
+        }, 900);
+      }
+    }
+
+    function showResultNotification() {
+      clearMovementKeys();
+      sfxVictory();
+
+      const total = crystals.length;
+      const correctCount = crystals.filter(c => c.status === 'correct').length;
+      const wrongList = crystals.filter(c => c.status === 'wrong');
+      const pct = Math.round((correctCount / total) * 100);
+      const maxScore = total * 100;
+      const letters = ['A', 'B', 'C', 'D'];
+
+      let badgeText = '🌱 Azimli Kaşif Rozeti';
+      if (pct === 100) badgeText = '🏆 Altın Beceri Ustası Rozeti';
+      else if (pct >= 67) badgeText = '⭐ Gümüş Ada Kaşifi Rozeti';
+
+      let analysisHtml = '';
+      if (wrongList.length === 0) {
+        analysisHtml = `
+          <div class="perfect-box">
+            <div style="font-size: 38px; margin-bottom: 6px;">🏅</div>
+            <h3>Tebrikler! Tüm kristalleri tamamladın!</h3>
+            <p style="font-size: 13px; font-weight: 700;">
+              Fen Bilimleri, Matematik, Türkçe, Sosyal Bilgiler, İngilizce ve Bilişim kristallerinin tamamından tam puan aldın.
+            </p>
+          </div>
+        `;
+      } else {
+        const cards = wrongList.map(item => `
+          <div class="mistake-card">
+            <div class="mistake-top">
+              <span class="mistake-subject">${item.icon} ${item.subject}</span>
+              <span class="mistake-topic">${item.topic}</span>
+            </div>
+            <div class="mistake-q">${item.question.replace(/\n/g, ' ')}</div>
+            <div class="ans-row">
+              <span class="ans-wrong">✖ Senin Cevabın: ${letters[item.selectedIndex]}) ${item.options[item.selectedIndex]}</span>
+              <span class="ans-right">✔ Doğru Cevap: ${letters[item.correctIndex]}) ${item.options[item.correctIndex]}</span>
+            </div>
+            <div class="mistake-tip">💡 <strong>Açıklama:</strong> ${item.explanation}</div>
+          </div>
+        `).join('');
+
+        analysisHtml = `
+          <div class="analysis-title">🔍 Nerelerde Yanlış Yaptın? (${wrongList.length} Soru)</div>
+          ${cards}
+        `;
+      }
+
+      document.getElementById('resultBody').innerHTML = `
+        <div class="badge-banner">${badgeText}</div>
+        <div class="summary-grid">
+          <div class="summary-card">
+            <div class="val" style="color:#d97706;">${totalXP} / ${maxScore}</div>
+            <div class="lbl">Toplam Puan</div>
+          </div>
+          <div class="summary-card">
+            <div class="val" style="color:#16a34a;">${correctCount}</div>
+            <div class="lbl">Doğru Sayısı</div>
+          </div>
+          <div class="summary-card">
+            <div class="val" style="color:#dc2626;">${wrongList.length}</div>
+            <div class="lbl">Yanlış Sayısı</div>
+          </div>
+          <div class="summary-card">
+            <div class="val" style="color:#0284c7;">%${pct}</div>
+            <div class="lbl">Başarı Yüzdesi</div>
+          </div>
+        </div>
+        ${analysisHtml}
+      `;
+
+      const remedialBtn = document.getElementById('remedialBtn');
+      remedialBtn.style.display = wrongList.length > 0 ? 'block' : 'none';
+      document.getElementById('resultOverlay').classList.remove('hidden');
+    }
+
+    /* ============================================================
+       ÇARPIŞMA, ZEMİN TESPİTİ VE GÜNCELLEME
+    ============================================================ */
+    function inRect(x, y, rect, pad = 24) {
+      return (
+        x > rect.x + pad &&
+        x < rect.x + rect.w - pad &&
+        y > rect.y + pad &&
+        y < rect.y + rect.h - pad
+      );
+    }
+
+    function getSurfaceType(x, y) {
+      if (x >= BRIDGE.x - 10 && x <= BRIDGE.x + BRIDGE.w + 10 && y >= BRIDGE.y && y <= BRIDGE.y + BRIDGE.h) {
+        return 'wood';
+      }
+      if (x >= DOCK.x && x <= DOCK.x + DOCK.w && y >= DOCK.y - 20 && y <= DOCK.y + DOCK.h) {
+        return 'wood';
+      }
+      const onWestGrass = inRect(x, y, WEST_ISLAND, 24);
+      const onEastGrass = inRect(x, y, EAST_ISLAND, 24);
+      if (!onWestGrass && !onEastGrass) return 'sand';
+      return 'grass';
+    }
+
+    function isWalkable(x, y) {
+      // Kumsal kenarlarına kadar yürünebilir
+      const onWest = inRect(x, y, WEST_ISLAND, 4);
+      const onEast = inRect(x, y, EAST_ISLAND, 4);
+      const onBridge =
+        bridgeUnlocked &&
+        x >= BRIDGE.x - 14 &&
+        x <= BRIDGE.x + BRIDGE.w + 14 &&
+        y >= BRIDGE.y + 18 &&
+        y <= BRIDGE.y + BRIDGE.h - 18;
+      const onDock =
+        x >= DOCK.x + 12 &&
+        x <= DOCK.x + DOCK.w - 12 &&
+        y >= DOCK.y - 10 &&
+        y <= DOCK.y + DOCK.h - 18;
+
+      if (!onWest && !onEast && !onBridge && !onDock) return false;
+
+      // Ağaç gövdeleri
+      for (const t of trees) {
+        if (Math.hypot(x - t.x, y - (t.y + 10)) < 20) return false;
+      }
+      // Kayalar
+      for (const r of rocks) {
+        if (Math.hypot(x - r.x, y - r.y) < r.r + 12) return false;
+      }
+      // Meyveli çalılar
+      for (const b of berryBushes) {
+        if (Math.hypot(x - b.x, y - b.y) < b.r + 10) return false;
+      }
+      // Kamp çadırı ve ateşi
+      if (Math.hypot(x - CAMP.tentX, y - CAMP.tentY) < 42) return false;
+      if (Math.hypot(x - CAMP.fireX, y - CAMP.fireY) < 22) return false;
+      // Yön tabelası
+      if (Math.hypot(x - SIGNPOST.x, y - SIGNPOST.y) < 18) return false;
+      // Antik harabe duvarları
+      for (const ru of RUINS) {
+        if (x > ru.x - 12 && x < ru.x + ru.w + 12 && y > ru.y - 12 && y < ru.y + ru.h + 12) return false;
+      }
+      // Taş fenerler
+      for (const l of LANTERNS) {
+        if (Math.hypot(x - l.x, y - l.y) < 18) return false;
+      }
+
+      return true;
+    }
+
+    function update(dt) {
+      time += dt;
+
+      // Göz kırpma animasyonu
+      player.blinkTimer -= dt;
+      if (player.blinkTimer <= 0) {
+        player.isBlinking = !player.isBlinking;
+        player.blinkTimer = player.isBlinking ? 0.13 : (2.2 + Math.random() * 2.4);
+      }
+
+      const modalOpen = Boolean(activeCrystal) || !document.getElementById('resultOverlay').classList.contains('hidden');
+
+      if (gameStarted && !modalOpen) {
+        let mx = 0;
+        let my = 0;
+
+        if (keys['arrowup'] || keys['w']) my -= 1;
+        if (keys['arrowdown'] || keys['s']) my += 1;
+        if (keys['arrowleft'] || keys['a']) mx -= 1;
+        if (keys['arrowright'] || keys['d']) mx += 1;
+
+        if (joystick.active) {
+          mx = joystick.dx;
+          my = joystick.dy;
+        }
+
+        const mag = Math.hypot(mx, my);
+        if (mag > 0.05) {
+          player.isMoving = true;
+          const nx = mx / Math.max(1, mag);
+          const ny = my / Math.max(1, mag);
+
+          // 4 yön belirleme
+          if (Math.abs(nx) > Math.abs(ny)) {
+            player.facing = nx > 0 ? 'right' : 'left';
+          } else {
+            player.facing = ny > 0 ? 'down' : 'up';
+          }
+
+          const nextX = player.x + nx * player.speed * dt;
+          const nextY = player.y + ny * player.speed * dt;
+
+          if (isWalkable(nextX, player.y)) player.x = nextX;
+          if (isWalkable(player.x, nextY)) player.y = nextY;
+
+          player.walkAnim += dt * 11.5;
+          player.stepTimer += dt;
+          if (player.stepTimer > 0.28) {
+            player.stepTimer = 0;
+            const surf = getSurfaceType(player.x, player.y);
+            sfxFootstep(surf);
+            if (!lowDataMode) {
+              particles.push({
+                x: player.x,
+                y: player.y + 15,
+                vx: -nx * 18 + (Math.random() - 0.5) * 16,
+                vy: -ny * 18 + (Math.random() - 0.5) * 10,
+                size: 3.5,
+                color: surf === 'sand' ? 'rgba(253, 230, 138, 0.85)' : 'rgba(217, 198, 152, 0.72)',
+                life: 0.34,
+                maxLife: 0.34
+              });
+            }
+          }
+        } else {
+          player.isMoving = false;
+          player.walkAnim = 0;
+        }
+
+        // Yakın ders kristali kontrolü
+        nearbyCrystal = null;
+        for (const c of crystals) {
+          if (Math.hypot(player.x - c.x, player.y - c.y) < 82) {
+            nearbyCrystal = c;
+            break;
+          }
+        }
+
+        const iBtn = document.getElementById('interactBtn');
+        if (nearbyCrystal && nearbyCrystal.status === 'unsolved') {
+          iBtn.classList.add('visible');
+        } else {
+          iBtn.classList.remove('visible');
+        }
+      }
+
+      // Yumuşak kamera takibi (lerp)
+      const targetX = gameStarted ? player.x : 1180 + Math.sin(time * 0.22) * 320;
+      const targetY = gameStarted ? player.y : 720 + Math.cos(time * 0.18) * 100;
+      camera.x += (targetX - camera.x) * Math.min(1, dt * 6.5);
+      camera.y += (targetY - camera.y) * Math.min(1, dt * 6.5);
+
+      // Kamp ateşi kıvılcımları
+      if (!lowDataMode && Math.random() < 0.22) {
+        particles.push({
+          x: CAMP.fireX + (Math.random() - 0.5) * 10,
+          y: CAMP.fireY - 6,
+          vx: (Math.random() - 0.5) * 16,
+          vy: -26 - Math.random() * 24,
+          size: 2.2 + Math.random() * 2,
+          color: Math.random() > 0.5 ? '#fde047' : '#fb923c',
+          life: 0.65,
+          maxLife: 0.65
+        });
+      }
+
+      // Partiküller
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+    }
+
+    /* ============================================================
+       3. ZENGİN 2D RPG HARİTA VE KARAKTER ÇİZİMİ
+    ============================================================ */
+    function roundRectPath(c, x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.lineTo(x + w - r, y);
+      c.quadraticCurveTo(x + w, y, x + w, y + r);
+      c.lineTo(x + w, y + h - r);
+      c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      c.lineTo(x + r, y + h);
+      c.quadraticCurveTo(x, y + h, x, y + h - r);
+      c.lineTo(x, y + r);
+      c.quadraticCurveTo(x, y, x + r, y);
+      c.closePath();
+    }
+
+    function drawIslandShape(isl) {
+      // Turkuaz sığ su katmanı
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.45)';
+      roundRectPath(ctx, isl.x - 42, isl.y - 42, isl.w + 84, isl.h + 84, isl.r + 42);
+      ctx.fill();
+
+      // Animasyonlu kıyı köpüğü
+      if (!lowDataMode) {
+        const foam = Math.sin(time * 2.2) * 7;
+        ctx.fillStyle = 'rgba(224, 242, 254, 0.65)';
+        roundRectPath(ctx, isl.x - 22 - foam, isl.y - 22 - foam, isl.w + 44 + foam * 2, isl.h + 44 + foam * 2, isl.r + 22);
+        ctx.fill();
+      }
+
+      // Altın sarısı kumsal
+      ctx.fillStyle = '#fde68a';
+      roundRectPath(ctx, isl.x - 14, isl.y - 14, isl.w + 28, isl.h + 28, isl.r + 14);
+      ctx.fill();
+
+      // Kıyı gölgesi (çimen sınırı)
+      ctx.fillStyle = '#22c55e';
+      roundRectPath(ctx, isl.x + 12, isl.y + 12, isl.w - 24, isl.h - 24, isl.r - 10);
+      ctx.fill();
+
+      // Ana çimen katmanı
+      ctx.fillStyle = '#4ade80';
+      roundRectPath(ctx, isl.x + 20, isl.y + 20, isl.w - 40, isl.h - 40, isl.r - 16);
+      ctx.fill();
+
+      // İç parlak çayır tonu
+      ctx.fillStyle = '#86efac';
+      ctx.beginPath();
+      ctx.ellipse(isl.x + isl.w / 2, isl.y + isl.h / 2, isl.w * 0.34, isl.h * 0.32, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawBridge() {
+      // Köprü gölgesi
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+      ctx.fillRect(BRIDGE.x, BRIDGE.y + 14, BRIDGE.w, BRIDGE.h);
+
+      // Ana kirişler
+      ctx.fillStyle = '#5c2d0c';
+      ctx.fillRect(BRIDGE.x, BRIDGE.y + 8, BRIDGE.w, 12);
+      ctx.fillRect(BRIDGE.x, BRIDGE.y + BRIDGE.h - 20, BRIDGE.w, 12);
+
+      // Ahşap tahtalar
+      for (let bx = BRIDGE.x + 8; bx < BRIDGE.x + BRIDGE.w - 8; bx += 22) {
+        const isGap = !bridgeUnlocked && bx > BRIDGE.x + 110 && bx < BRIDGE.x + 220;
+        if (isGap) continue;
+        ctx.fillStyle = (Math.floor(bx / 22) % 2 === 0) ? '#b45309' : '#92400e';
+        ctx.fillRect(bx, BRIDGE.y + 14, 18, BRIDGE.h - 28);
+        ctx.fillStyle = 'rgba(255,255,255,0.12)';
+        ctx.fillRect(bx, BRIDGE.y + 14, 18, 4);
+      }
+
+      // Halat korkuluklar
+      ctx.strokeStyle = '#d6b27c';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(BRIDGE.x, BRIDGE.y + 10);
+      ctx.lineTo(BRIDGE.x + BRIDGE.w, BRIDGE.y + 10);
+      ctx.moveTo(BRIDGE.x, BRIDGE.y + BRIDGE.h - 10);
+      ctx.lineTo(BRIDGE.x + BRIDGE.w, BRIDGE.y + BRIDGE.h - 10);
+      ctx.stroke();
+
+      // Köprü direkleri ve meşaleler
+      const posts = [
+        [BRIDGE.x + 6, BRIDGE.y + 10],
+        [BRIDGE.x + 6, BRIDGE.y + BRIDGE.h - 10],
+        [BRIDGE.x + BRIDGE.w - 6, BRIDGE.y + 10],
+        [BRIDGE.x + BRIDGE.w - 6, BRIDGE.y + BRIDGE.h - 10]
+      ];
+      posts.forEach(([px, py]) => {
+        ctx.fillStyle = '#451a03';
+        ctx.beginPath();
+        ctx.arc(px, py, 8, 0, Math.PI * 2);
+        ctx.fill();
+        if (bridgeUnlocked) {
+          const fl = lowDataMode ? 0 : Math.sin(time * 12 + px) * 2;
+          ctx.fillStyle = 'rgba(251, 146, 60, 0.35)';
+          ctx.beginPath();
+          ctx.arc(px, py - 4, 16 + fl, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fb923c';
+          ctx.beginPath();
+          ctx.arc(px, py - 4, 6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.arc(px, py - 5, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      // Kilitli uyarı dubaları ve yazısı
+      if (!bridgeUnlocked) {
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(BRIDGE.x + 92, BRIDGE.y + 20, 10, BRIDGE.h - 40);
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(BRIDGE.x + 92, BRIDGE.y + 38, 10, 14);
+        ctx.fillRect(BRIDGE.x + 92, BRIDGE.y + 68, 10, 14);
+
+        ctx.fillStyle = '#fef08a';
+        ctx.font = 'bold 14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🔒 Batı’daki 3 Kristali Çöz', BRIDGE.x + BRIDGE.w / 2, BRIDGE.y - 14);
+      }
+    }
+
+    function drawDockAndBoat() {
+      // İskele
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(DOCK.x, DOCK.y, DOCK.w, DOCK.h);
+      for (let dy = DOCK.y + 6; dy < DOCK.y + DOCK.h - 6; dy += 16) {
+        ctx.fillStyle = '#b45309';
+        ctx.fillRect(DOCK.x + 4, dy, DOCK.w - 8, 12);
+      }
+
+      // Kıyıya bağlı küçük ahşap sandal
+      const bob = lowDataMode ? 0 : Math.sin(time * 2.5) * 4;
+      ctx.save();
+      ctx.translate(DOCK.x + DOCK.w + 38, DOCK.y + 78 + bob);
+      ctx.fillStyle = 'rgba(0,0,0,0.2)';
+      ctx.beginPath();
+      ctx.ellipse(0, 10, 26, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#92400e';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 28, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#d97706';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 21, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(-3, -9, 6, 18);
+      ctx.restore();
+    }
+
+    function drawCamp() {
+      // Çadır gölgesi
+      ctx.fillStyle = 'rgba(0,0,0,0.18)';
+      ctx.beginPath();
+      ctx.ellipse(CAMP.tentX, CAMP.tentY + 18, 42, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Çadır gövdesi
+      ctx.fillStyle = '#ea580c';
+      ctx.beginPath();
+      ctx.moveTo(CAMP.tentX, CAMP.tentY - 36);
+      ctx.lineTo(CAMP.tentX + 38, CAMP.tentY + 18);
+      ctx.lineTo(CAMP.tentX - 38, CAMP.tentY + 18);
+      ctx.closePath();
+      ctx.fill();
+
+      // Çadır kapısı
+      ctx.fillStyle = '#451a03';
+      ctx.beginPath();
+      ctx.moveTo(CAMP.tentX, CAMP.tentY - 12);
+      ctx.lineTo(CAMP.tentX + 14, CAMP.tentY + 18);
+      ctx.lineTo(CAMP.tentX - 14, CAMP.tentY + 18);
+      ctx.closePath();
+      ctx.fill();
+
+      // Kamp ateşi taş çemberi
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        ctx.fillStyle = '#64748b';
+        ctx.beginPath();
+        ctx.arc(CAMP.fireX + Math.cos(a) * 14, CAMP.fireY + Math.sin(a) * 10, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Odunlar
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(CAMP.fireX - 9, CAMP.fireY - 4);
+      ctx.lineTo(CAMP.fireX + 9, CAMP.fireY + 4);
+      ctx.moveTo(CAMP.fireX + 9, CAMP.fireY - 4);
+      ctx.lineTo(CAMP.fireX - 9, CAMP.fireY + 4);
+      ctx.stroke();
+
+      // Alev
+      const fl = lowDataMode ? 0 : Math.sin(time * 14) * 3;
+      ctx.fillStyle = 'rgba(251, 146, 60, 0.3)';
+      ctx.beginPath();
+      ctx.arc(CAMP.fireX, CAMP.fireY - 4, 24 + fl, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath();
+      ctx.moveTo(CAMP.fireX, CAMP.fireY - 18 - fl);
+      ctx.quadraticCurveTo(CAMP.fireX + 10, CAMP.fireY - 2, CAMP.fireX, CAMP.fireY + 2);
+      ctx.quadraticCurveTo(CAMP.fireX - 10, CAMP.fireY - 2, CAMP.fireX, CAMP.fireY - 18 - fl);
+      ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(CAMP.fireX, CAMP.fireY - 4, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawSignpost() {
+      ctx.fillStyle = 'rgba(0,0,0,0.18)';
+      ctx.beginPath();
+      ctx.ellipse(SIGNPOST.x, SIGNPOST.y + 12, 12, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(SIGNPOST.x - 4, SIGNPOST.y - 18, 8, 30);
+      ctx.fillStyle = '#d97706';
+      roundRectPath(ctx, SIGNPOST.x - 22, SIGNPOST.y - 26, 44, 16, 4);
+      ctx.fill();
+      ctx.fillStyle = '#fffbeb';
+      ctx.font = 'bold 9px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('KÖPRÜ →', SIGNPOST.x, SIGNPOST.y - 15);
+    }
+
+    function drawRuinsAndLanterns() {
+      // Antik taş harabeler
+      RUINS.forEach(ru => {
+        ctx.fillStyle = 'rgba(0,0,0,0.18)';
+        ctx.fillRect(ru.x + 4, ru.y + 6, ru.w, ru.h);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(ru.x, ru.y, ru.w, ru.h);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(ru.x + 3, ru.y + 3, ru.w - 6, ru.h * 0.45);
+      });
+
+      // Taş fenerler
+      LANTERNS.forEach(l => {
+        ctx.fillStyle = 'rgba(0,0,0,0.18)';
+        ctx.beginPath();
+        ctx.ellipse(l.x, l.y + 12, 12, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(l.x - 6, l.y - 14, 12, 24);
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(l.x - 4, l.y - 10, 8, 8);
+        ctx.fillStyle = '#475569';
+        ctx.beginPath();
+        ctx.moveTo(l.x - 10, l.y - 12);
+        ctx.lineTo(l.x + 10, l.y - 12);
+        ctx.lineTo(l.x, l.y - 22);
+        ctx.closePath();
+        ctx.fill();
+      });
+    }
+
+    function drawCrystal(c) {
+      const bob = lowDataMode ? 0 : Math.sin(time * 3.2 + c.phase) * 5;
+      const rot = time * 1.4;
+
+      let ringColor = c.color;
+      let gemFill = c.color;
+      let badgeBg = '#1e293b';
+      let prefix = '';
+
+      if (c.status === 'correct') {
+        ringColor = '#22c55e';
+        gemFill = '#22c55e';
+        badgeBg = '#15803d';
+        prefix = '✓ ';
+      } else if (c.status === 'wrong') {
+        ringColor = '#f97316';
+        gemFill = '#ef4444';
+        badgeBg = '#b91c1c';
+        prefix = '✖ ';
+      }
+
+      // Antik taş kaide
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y + 18, 30, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y + 12, 26, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y + 9, 20, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Dönen ışık halkası
+      ctx.save();
+      ctx.translate(c.x, c.y + 8);
+      ctx.strokeStyle = ringColor;
+      ctx.lineWidth = 3;
+      ctx.setLineDash([12, 8]);
+      ctx.rotate(rot);
+      ctx.beginPath();
+      ctx.arc(0, 0, 36, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // Parlayan Kristal Elması
+      ctx.save();
+      ctx.translate(c.x, c.y - 8 + bob);
+      ctx.fillStyle = gemFill;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(0, -24);
+      ctx.lineTo(18, -2);
+      ctx.lineTo(0, 20);
+      ctx.lineTo(-18, -2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Ders İkonu
+      ctx.font = '18px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(c.icon, 0, -2);
+      ctx.restore();
+
+      // Ders Adı Etiketi
+      ctx.fillStyle = badgeBg;
+      roundRectPath(ctx, c.x - 66, c.y + 28, 132, 22, 8);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(prefix + c.subject, c.x, c.y + 39);
+    }
+
+    function drawTree(t) {
+      const sway = lowDataMode ? 0 : Math.sin(time * 1.8 + t.x) * 3;
+      ctx.fillStyle = 'rgba(0,0,0,0.18)';
+      ctx.beginPath();
+      ctx.ellipse(t.x, t.y + 22, 26 * t.s, 11 * t.s, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Gövde
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(t.x - 7 * t.s, t.y - 6, 14 * t.s, 28 * t.s);
+
+      if (t.type === 'pine') {
+        // Çam ağacı (katmanlı üçgen)
+        ctx.fillStyle = '#14532d';
+        ctx.beginPath();
+        ctx.moveTo(t.x + sway, t.y - 46 * t.s);
+        ctx.lineTo(t.x + 28 * t.s + sway * 0.4, t.y + 4);
+        ctx.lineTo(t.x - 28 * t.s + sway * 0.4, t.y + 4);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#166534';
+        ctx.beginPath();
+        ctx.moveTo(t.x + sway, t.y - 54 * t.s);
+        ctx.lineTo(t.x + 22 * t.s + sway * 0.6, t.y - 12 * t.s);
+        ctx.lineTo(t.x - 22 * t.s + sway * 0.6, t.y - 12 * t.s);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        // Meşe ağacı (gölgeli yuvarlak taç)
+        ctx.fillStyle = '#15803d';
+        ctx.beginPath();
+        ctx.arc(t.x + sway, t.y - 12, t.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.arc(t.x - 6 + sway, t.y - 20, t.r * 0.72, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 4 Yönlü Detaylı Animasyonlu RPG Kaşif Karakteri
+    function drawPlayer() {
+      const x = player.x;
+      const y = player.y;
+      const swing = player.isMoving ? Math.sin(player.walkAnim) : 0;
+      const bob = player.isMoving ? Math.abs(Math.sin(player.walkAnim)) * 4 : Math.sin(time * 3.2) * 1.3;
+      const f = player.facing;
+
+      // Yumuşak elips gölge
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
+      ctx.beginPath();
+      ctx.ellipse(x, y + 18, 15, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(x, y - bob);
+
+      // Bacaklar & Ayakkabılar
+      ctx.fillStyle = '#1e3a8a'; // Pantolon
+      ctx.fillRect(-7, 6 + swing * 3.5, 5, 9);
+      ctx.fillRect(2, 6 - swing * 3.5, 5, 9);
+      ctx.fillStyle = '#451a03'; // Ayakkabılar
+      ctx.fillRect(-8, 13 + swing * 3.5, 7, 4);
+      ctx.fillRect(1, 13 - swing * 3.5, 7, 4);
+
+      // Arkaya veya yana bakarken sırt çantası
+      if (f === 'up') {
+        ctx.fillStyle = '#d97706';
+        roundRectPath(ctx, -11, -7, 22, 16, 5);
+        ctx.fill();
+        ctx.fillStyle = '#f59e0b';
+        roundRectPath(ctx, -8, -4, 16, 8, 3);
+        ctx.fill();
+      } else if (f === 'left' || f === 'right') {
+        const bx = f === 'right' ? -13 : 5;
+        ctx.fillStyle = '#d97706';
+        roundRectPath(ctx, bx, -6, 8, 15, 4);
+        ctx.fill();
+      }
+
+      // Gövde (Tişört / Kaşif Ceketi)
+      ctx.fillStyle = '#0d9488';
+      roundRectPath(ctx, -11, -8, 22, 18, 6);
+      ctx.fill();
+      // Ceket fermuarı / detay
+      if (f === 'down') {
+        ctx.fillStyle = '#99f6e4';
+        ctx.fillRect(-2, -6, 4, 15);
+      }
+
+      // Sallanan Kollar
+      ctx.fillStyle = '#0f766e';
+      ctx.fillRect(-15, -5 - swing * 4, 5, 12);
+      ctx.fillRect(10, -5 + swing * 4, 5, 12);
+      // Eller
+      ctx.fillStyle = '#fed7aa';
+      ctx.beginPath();
+      ctx.arc(-12.5, 7 - swing * 4, 2.8, 0, Math.PI * 2);
+      ctx.arc(12.5, 7 + swing * 4, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Kırmızı/Turuncu Kaşif Fuları
+      ctx.fillStyle = '#ef4444';
+      roundRectPath(ctx, -11, -10, 22, 5, 3);
+      ctx.fill();
+      ctx.fillStyle = '#f97316';
+      ctx.fillRect(3, -8, 5, 8);
+
+      // Baş
+      ctx.fillStyle = '#fed7aa';
+      ctx.beginPath();
+      ctx.arc(0, -19, 12.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Saç Stili
+      ctx.fillStyle = '#451a03';
+      ctx.beginPath();
+      ctx.arc(0, -21, 13, Math.PI, 0);
+      ctx.fill();
+      if (f === 'up') {
+        ctx.beginPath();
+        ctx.arc(0, -19, 12.6, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Ön perçem
+        ctx.beginPath();
+        ctx.arc(-6, -24, 5, 0, Math.PI * 2);
+        ctx.arc(4, -25, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Yüz ve Göz Kırpma (blinking)
+      if (f === 'down') {
+        ctx.fillStyle = '#0f172a';
+        if (player.isBlinking) {
+          ctx.fillRect(-6, -18, 4, 1.5);
+          ctx.fillRect(2, -18, 4, 1.5);
+        } else {
+          ctx.beginPath();
+          ctx.arc(-4.2, -18, 2.1, 0, Math.PI * 2);
+          ctx.arc(4.2, -18, 2.1, 0, Math.PI * 2);
+          ctx.fill();
+          // Göz parıltısı
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(-5, -19.5, 1.3, 1.3);
+          ctx.fillRect(3.4, -19.5, 1.3, 1.3);
+        }
+        // Gülümseme
+        ctx.strokeStyle = '#9a3412';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(0, -15, 3, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+      } else if (f === 'left' || f === 'right') {
+        const ex = f === 'right' ? 5.5 : -5.5;
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(ex, -18, 2.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function drawWorld() {
+      // Derin mavi okyanus
+      ctx.fillStyle = '#0369a1';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Hareketli dalga çizgileri
+      if (!lowDataMode) {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+        ctx.lineWidth = 3;
+        const ox = Math.sin(time * 1.4) * 16;
+        for (let y = -40; y < canvas.height + 60; y += 64) {
+          ctx.beginPath();
+          for (let x = -40; x < canvas.width + 60; x += 92) {
+            ctx.moveTo(x + ox, y);
+            ctx.quadraticCurveTo(x + 23 + ox, y - 8, x + 46 + ox, y);
+          }
+          ctx.stroke();
+        }
+      }
+
+      ctx.save();
+      ctx.translate(canvas.width / 2 - camera.x, canvas.height / 2 - camera.y);
+
+      // İki Ada
+      drawIslandShape(WEST_ISLAND);
+      drawIslandShape(EAST_ISLAND);
+
+      // Kumsal kabukları / denizyıldızları
+      shells.forEach(s => {
+        if (s.kind === 0) {
+          ctx.fillStyle = '#fb7185';
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, 4, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (s.kind === 1) {
+          ctx.fillStyle = '#fffbeb';
+          ctx.beginPath();
+          ctx.ellipse(s.x, s.y, 4.5, 3, 0.4, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = '#94a3b8';
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      // Ada İsimleri
+      ctx.fillStyle = 'rgba(20, 83, 45, 0.24)';
+      ctx.font = '900 28px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('BATI ADASI', WEST_ISLAND.x + WEST_ISLAND.w / 2, WEST_ISLAND.y + 78);
+      ctx.fillText('DOĞU ADASI', EAST_ISLAND.x + EAST_ISLAND.w / 2, EAST_ISLAND.y + 78);
+
+      // Kıvrımlı Taş / Toprak Patikalar
+      ctx.strokeStyle = '#d6b27c';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 44;
+      ctx.beginPath();
+      // Batı patikası
+      ctx.moveTo(590, 380);
+      ctx.quadraticCurveTo(560, 540, 560, 720);
+      ctx.quadraticCurveTo(470, 840, 410, 960);
+      ctx.moveTo(560, 720);
+      ctx.lineTo(1020, 720);
+      // Doğu patikası
+      ctx.moveTo(1360, 720);
+      ctx.lineTo(1660, 720);
+      ctx.quadraticCurveTo(1620, 560, 1580, 410);
+      ctx.moveTo(1660, 720);
+      ctx.lineTo(1910, 730);
+      ctx.moveTo(1660, 720);
+      ctx.lineTo(1660, 980);
+      ctx.stroke();
+
+      // Çimen tutamları
+      ctx.strokeStyle = '#16a34a';
+      ctx.lineWidth = 2;
+      grassTufts.forEach(g => {
+        ctx.beginPath();
+        ctx.moveTo(g.x, g.y);
+        ctx.lineTo(g.x - 4, g.y - 7);
+        ctx.moveTo(g.x, g.y);
+        ctx.lineTo(g.x + 4, g.y - 6);
+        ctx.stroke();
+      });
+
+      // Çiçekler
+      flowers.forEach(f => {
+        ctx.fillStyle = f.color;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Köprü, İskele, Kamp, Tabela, Harabeler
+      drawBridge();
+      drawDockAndBoat();
+      drawCamp();
+      drawSignpost();
+      drawRuinsAndLanterns();
+
+      // Meyveli çalılar
+      berryBushes.forEach(b => {
+        ctx.fillStyle = 'rgba(0,0,0,0.16)';
+        ctx.beginPath();
+        ctx.ellipse(b.x, b.y + 8, b.r + 2, b.r * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#15803d';
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(b.x - 5, b.y - 3, 2.5, 0, Math.PI * 2);
+        ctx.arc(b.x + 4, b.y - 5, 2.5, 0, Math.PI * 2);
+        ctx.arc(b.x + 2, b.y + 4, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Kayalar
+      rocks.forEach(r => {
+        ctx.fillStyle = 'rgba(0,0,0,0.18)';
+        ctx.beginPath();
+        ctx.ellipse(r.x, r.y + 10, r.r + 2, r.r * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#64748b';
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.arc(r.x - 5, r.y - 5, r.r * 0.55, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 6 Bilgi Kristali
+      crystals.forEach(c => drawCrystal(c));
+
+      // Oyuncu
+      drawPlayer();
+
+      // Ağaçlar
+      trees.forEach(t => drawTree(t));
+
+      // Uçuşan polen / ateş böcekleri
+      if (!lowDataMode) {
+        fireflies.forEach(ff => {
+          const fx = ff.x + Math.sin(time * 0.8 + ff.phase) * 28;
+          const fy = ff.y + Math.cos(time * 0.6 + ff.phase) * 22;
+          const alpha = 0.3 + 0.5 * Math.sin(time * 2.5 + ff.phase);
+          ctx.fillStyle = `rgba(254, 249, 195, ${Math.max(0.1, alpha)})`;
+          ctx.beginPath();
+          ctx.arc(fx, fy, 2.6, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // Partiküller
+      particles.forEach(p => {
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // Yakın kristalin üzerinde "E - İncele" balonu
+      if (gameStarted && nearbyCrystal && !activeCrystal) {
+        const bx = nearbyCrystal.x;
+        const by = nearbyCrystal.y - 62 + (lowDataMode ? 0 : Math.sin(time * 6) * 3);
+        const label = nearbyCrystal.status === 'unsolved'
+          ? 'E - İncele'
+          : (nearbyCrystal.status === 'correct' ? '✓ Tamamlandı' : '✖ Tamamlandı (Hatalı)');
+        const w = nearbyCrystal.status === 'unsolved' ? 106 : 148;
+
+        ctx.fillStyle = '#0f172a';
+        roundRectPath(ctx, bx - w / 2, by - 16, w, 28, 12);
+        ctx.fill();
+        ctx.strokeStyle = nearbyCrystal.status === 'unsolved' ? '#fde047' : (nearbyCrystal.status === 'correct' ? '#4ade80' : '#fb7185');
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, bx, by - 2);
+      }
+
+      ctx.restore();
+    }
+
+    function drawMinimap() {
+      if (!gameStarted) return;
+      const mw = miniCanvas.width;
+      const mh = miniCanvas.height;
+      const sx = mw / WORLD_W;
+      const sy = mh / WORLD_H;
+
+      miniCtx.clearRect(0, 0, mw, mh);
+      miniCtx.fillStyle = '#0369a1';
+      miniCtx.fillRect(0, 0, mw, mh);
+
+      // Adalar
+      miniCtx.fillStyle = '#4ade80';
+      miniCtx.fillRect(WEST_ISLAND.x * sx, WEST_ISLAND.y * sy, WEST_ISLAND.w * sx, WEST_ISLAND.h * sy);
+      miniCtx.fillRect(EAST_ISLAND.x * sx, EAST_ISLAND.y * sy, EAST_ISLAND.w * sx, EAST_ISLAND.h * sy);
+
+      // Patika çizgisi
+      miniCtx.strokeStyle = '#d6b27c';
+      miniCtx.lineWidth = 2;
+      miniCtx.beginPath();
+      miniCtx.moveTo(560 * sx, 720 * sy);
+      miniCtx.lineTo(1020 * sx, 720 * sy);
+      miniCtx.moveTo(1360 * sx, 720 * sy);
+      miniCtx.lineTo(1910 * sx, 730 * sy);
+      miniCtx.stroke();
+
+      // Köprü
+      miniCtx.fillStyle = bridgeUnlocked ? '#b45309' : 'rgba(180,83,9,0.35)';
+      miniCtx.fillRect(BRIDGE.x * sx, BRIDGE.y * sy, BRIDGE.w * sx, BRIDGE.h * sy);
+
+      // Kristaller
+      crystals.forEach(c => {
+        miniCtx.fillStyle = c.status === 'correct' ? '#22c55e' : (c.status === 'wrong' ? '#ef4444' : '#fde047');
+        miniCtx.beginPath();
+        miniCtx.arc(c.x * sx, c.y * sy, 3.8, 0, Math.PI * 2);
+        miniCtx.fill();
+      });
+
+      // Oyuncu
+      miniCtx.fillStyle = '#ffffff';
+      miniCtx.strokeStyle = '#ef4444';
+      miniCtx.lineWidth = 2;
+      miniCtx.beginPath();
+      miniCtx.arc(player.x * sx, player.y * sy, 4, 0, Math.PI * 2);
+      miniCtx.fill();
+      miniCtx.stroke();
+    }
+
+    /* ============================================================
+       ANA OYUN DÖNGÜSÜ
+    ============================================================ */
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      update(dt);
+      drawWorld();
+      drawMinimap();
+
+      requestAnimationFrame(loop);
+    }
+
+    window.onload = function () {
+      requestAnimationFrame(loop);
+    };
+  </script>
+</body>
+</html>

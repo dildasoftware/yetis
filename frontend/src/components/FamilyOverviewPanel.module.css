@@ -1,0 +1,327 @@
+.wrapper {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.statCard {
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+  display: grid;
+  gap: 6px;
+}
+
+.statCard[data-tone='done'] {
+  background: var(--done-mint);
+  border-color: var(--done-soft);
+}
+
+.statCard[data-tone='pending'] {
+  background: var(--sun-soft);
+  border-color: var(--sun-soft);
+}
+
+.statCard[data-tone='rate'] {
+  background: var(--primary-soft);
+  border-color: var(--primary-soft);
+}
+
+.statLabel {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.statValue {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.6vw, 1.85rem);
+  line-height: 1.05;
+  color: var(--ink);
+}
+
+.statCard[data-tone='done'] .statValue {
+  color: var(--done-ink);
+}
+
+.statCard[data-tone='rate'] .statValue {
+  color: var(--primary-strong);
+}
+
+.statSub {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.statProgress {
+  width: 100%;
+  height: 0.55rem;
+  accent-color: var(--primary);
+}
+
+.noReasonNote {
+  margin: calc(var(--space-2) * -1) 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.panelCard {
+  padding: clamp(1.1rem, 2.6vw, 1.7rem);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.sectionHead {
+  display: grid;
+  gap: 4px;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--text-lg);
+  color: var(--ink);
+}
+
+.sectionLead {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.tableHead {
+  display: grid;
+  grid-template-columns: minmax(9rem, 1fr) minmax(12rem, 1.5fr) minmax(7rem, 0.8fr) minmax(
+      9rem,
+      1fr
+    );
+  gap: var(--space-3);
+  padding: 0 var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--line);
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.attendanceList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.attendanceRow {
+  display: grid;
+  grid-template-columns: minmax(9rem, 1fr) minmax(12rem, 1.5fr) minmax(7rem, 0.8fr) minmax(
+      9rem,
+      1fr
+    );
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.rowDate,
+.rowLesson {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.subjectChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--primary-strong);
+}
+
+.subjectChip[data-subject='SCI'] {
+  color: var(--subject-sci-ink);
+}
+
+.topicText {
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--ink);
+}
+
+.preparingChip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px dashed var(--line-strong);
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.caughtUpDate {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--done-ink);
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.curriculumGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.curriculumCard {
+  --accent: var(--subject-math);
+  --accent-soft: var(--subject-math-soft);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--accent);
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+
+.curriculumCard[data-subject='SCI'] {
+  --accent: var(--subject-sci);
+  --accent-soft: var(--subject-sci-soft);
+}
+
+.curriculumHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.subjectBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.percentPill {
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 0.8rem;
+}
+
+.progressBlock {
+  display: grid;
+  gap: 6px;
+}
+
+.progressMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.outcomeCode {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.progressBar {
+  width: 100%;
+  height: 0.65rem;
+  accent-color: var(--accent);
+}
+
+.topicBlock {
+  display: grid;
+  gap: 4px;
+}
+
+.label {
+  margin: 0;
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+
+.currentTopic {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.outcomeText {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.noteBox {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 4px;
+}
+
+.noteText {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.nextTopic {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+@media (max-width: 900px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .curriculumGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tableHead {
+    display: none;
+  }
+  .attendanceRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+}

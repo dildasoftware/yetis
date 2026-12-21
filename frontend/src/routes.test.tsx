@@ -70,7 +70,12 @@ describe('routes', () => {
     const router = createMemoryRouter(routes, { initialEntries: ['/student/S6A-01'] });
     render(<RouterProvider router={router} />);
     await screen.findByRole('heading', { name: pages.studentPackages.title });
-    expect(screen.getByRole('button', { name: strings.chatbot.openLabel })).toBeInTheDocument();
+    const banner = screen
+      .getByRole('heading', { name: pages.studentPackages.title })
+      .closest('header');
+    const launcher = screen.getByRole('button', { name: new RegExp(strings.chatbot.askBilge) });
+    expect(banner).toContainElement(launcher);
+    expect(screen.queryByRole('button', { name: strings.chatbot.bubblePrompt })).toBeNull();
   });
 
   it('hides the science chatbot launcher from a parent session', async () => {
