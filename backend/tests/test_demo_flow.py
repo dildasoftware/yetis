@@ -4,7 +4,7 @@ from app.ai.provider import FIXTURES_DIR
 
 
 def test_demo_flow_end_to_end_offline(client):
-    """DEMO_MODE=1 ile internetsiz generate -> REVIEW -> düzelt -> PASS -> approve akışı."""
+    """DEMO_MODE=1 ile internetsiz generate -> REJECT -> düzelt -> PASS -> approve akışı."""
     started = time.monotonic()
     gen_res = client.post(
         "/api/v1/packages/generate",
@@ -20,7 +20,7 @@ def test_demo_flow_end_to_end_offline(client):
     assert v1["status"] == "review"
     assert v1["version"] == 1
     assert v1["quality"]["mode"] == "DEMO"
-    assert v1["quality"]["verdict"] == "REVIEW"
+    assert v1["quality"]["verdict"] == "REJECT"
 
     checks_v1 = {c["id"]: c for c in v1["quality"]["checks"]}
     assert checks_v1["ANSWER"]["status"] == "FAIL"
