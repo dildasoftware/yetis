@@ -47,6 +47,44 @@ def _gemini_envelope(payload: dict) -> dict:
     return {"candidates": [{"content": {"parts": [{"text": json.dumps(payload)}]}}]}
 
 
+def test_jury_only_selects_gemini_for_a_teacher_with_private_pin(monkeypatch):
+    from unittest.mock import AsyncMock
+
+    from app.routers import packages
+
+    _configure_live(monkeypatch)
+    monkeypatch.setenv("DEMO_MODE", "1")
+    monkeypatch.setenv("JURY_LIVE_PACKAGES", "1")
+    get_settings.cache_clear()
+    app = create_app()
+    app.state.public_demo = True
+    reserve = AsyncMock()
+    app.state.reserve_live_package = reserve
+    calls = []
+
+    def upstream(request):
+        calls.append(request.url.path)
+        return httpx.Response(503, json={})
+
+    monkeypatch.setattr(
+        packages,
+        "LiveAIProvider",
+        lambda settings: LiveAIProvider(settings, transport=httpx.MockTransport(upstream)),
+    )
+    with teacher_client(app) as client:
+        slot = {"slot_id": "MON-2-6A", "date": "2026-12-14"}
+        url = "/api/v1/packages/generate?regenerate=true"
+        assert client.get("/api/v1/health").json()["ai_ready"]
+        assert client.post(url, json=slot).json()["quality"]["mode"] == "DEMO"
+        assert client.post(url, json=slot, headers={"X-Live-Pin": "1"}).status_code == 403
+        assert not calls
+        reserve.assert_not_awaited()
+        response = client.post(url, json=slot, headers={"X-Live-Pin": SECRET_PIN})
+        assert response.status_code == 503
+        assert len(calls) == 1
+        reserve.assert_awaited_once_with(get_settings().LIVE_RATE_PER_MIN)
+
+
 def test_missing_pin_uses_demo_fixture_without_calling_live_api(monkeypatch):
     _configure_live(monkeypatch)
     http_calls = 0

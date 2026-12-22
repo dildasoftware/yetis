@@ -8,6 +8,7 @@ import httpx
 import pytest
 
 from app.config import get_settings
+from app.errors import AppError
 from app.main import create_app
 
 
@@ -54,3 +55,26 @@ async def test_two_function_instances_preserve_visits_and_simultaneous_answers(m
         await asyncio.gather(answer(first, "Q1", 1), answer(next_worker, "Q2", 2))
         assert set((await next_worker.get(cards)).json()[0]["solved_question_ids"]) == {"Q1", "Q2"}
         assert (await other.get(cards)).json()[0]["solved_question_ids"] == []
+
+
+@pytest.mark.skipif(not os.getenv("YETIS_TEST_POSTGRES"), reason="requires isolated PostgreSQL")
+async def test_jury_live_quota_is_shared_between_functions(monkeypatch):
+    from app.neon_jury import enable_neon_jury
+
+    monkeypatch.setenv("JURY_LIVE_PACKAGES", "1")
+    get_settings.cache_clear()
+    pin = secrets.token_urlsafe(32)
+    workers = [create_app(), create_app()]
+    for worker in workers:
+        enable_neon_jury(worker, os.environ["YETIS_TEST_POSTGRES"], pin)
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=worker), base_url="https://jury.test"
+        ) as client:
+            (await client.get("/api/v1/health")).raise_for_status()
+    results = await asyncio.gather(
+        *(worker.state.reserve_live_package(1) for worker in workers), return_exceptions=True
+    )
+    assert results.count(None) == 1
+    assert (
+        sum(isinstance(result, AppError) and result.http_status == 429 for result in results) == 1
+    )

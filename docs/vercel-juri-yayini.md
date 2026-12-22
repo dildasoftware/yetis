@@ -20,3 +20,9 @@ Ziyaret çerezi altı saat, rol oturumu bir saat geçerlidir. Süresi biten ziya
 - `pg_restore --exit-on-error` ile **ayrı, boş bir veritabanına** geri yükleyin. Önizlemeyi bu kopyaya bağlayın. İki sentetik ziyaretin ayrılığını ve saklanan cevapları doğrulayın.
 - Sorun çıkarsa önce üretim alan adını son doğrulanmış dağıtıma geri alın. Uyumlu şema ve aynı gizli PIN ile mevcut Neon verilerini kullanın. Veritabanı kurtarma gerekirse yeni kopyayı doğrulayın, canlı yazmaları durdurun, ardından bağlantıyı kontrollü olarak değiştirin. Yedek zamanından sonraki yazmaları kaybetmeden uzlaştırın.
 - Sunum sırasında 5xx oranını, ilk giriş süresini, PostgreSQL bağlantı hatalarını ve ücretsiz kullanım kotalarını izleyin. Loglarda çerez, PIN, bağlantı dizesi veya öğrenci içeriği bulunmamalıdır.
+
+## Öğretmen PIN’i ile isteğe bağlı Gemini kullanımı
+
+Production ortamında `AI_API_KEY` ve `LIVE_PIN` değerlerini Vercel Secret olarak saklayın. Özel öğretmen PIN’i en az sekiz karakter olmalıdır. `AI_PROVIDER=gemini`, erişilebilir `MODEL_GENERATE` ve `MODEL_CHECK` değerleri ile `JURY_LIVE_PACKAGES=1` ayarını verip yeniden dağıtın. Sağlık yanıtında `mode=DEMO` sentetik jüri okulunu, `ai_ready=true` ise PIN’li paket üretiminin yapılandırıldığını gösterir.
+
+Öğretmen, Bugün sayfasındaki canlı erişim alanına özel PIN’ini girer. Yeni ders notundan paket üretirken ve paketi düzenlerken kalite kontrolleri Gemini kullanabilir. Genel demo girişi ayrı kalır. Canlı paket istekleri tüm sunucu örneklerinde ortak bir dakika kotası kullanır. Özelliği kapatmak için `JURY_LIVE_PACKAGES=0` ile yeniden dağıtın.
