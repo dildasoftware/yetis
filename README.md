@@ -141,9 +141,9 @@ Yetiş, Fırat Üniversitesi BİLTAG Hackathon’da *Eğitim Eşitliğinde Yapay
 
 | Hackathon ekibi | Katkı |
 | --- | --- |
-| [Dilara Bilişik](https://github.com/dildasoftware) | Proje liderliği, arayüz, entegrasyon ve yayın |
+| [Dilara Bilişik](https://github.com/dildasoftware) | Proje liderliği, arayüz, ölçüm verisi, arayüz metinleri, entegrasyon ve yayın |
 | [İlayda Şenocak](https://github.com/ilydasnck) | Sunucu, yapay zekâ ve kalite denetimleri |
-| [Sümeyye Belinay Genç](https://github.com/sbelinaygenc) | Ölçüm verisi, arayüz metinleri ve demo sunumu |
+| [Sümeyye Belinay Genç](https://github.com/sbelinaygenc) | Sunumu hazırladı |
 | [Batuhan Ceylan](https://github.com/Batuhan-Ceylan) | Müfredat verisi, sentetik sınıf ve eğitim içerikleri |
 
 Projenin güncel geliştirme ve bakımını **Dilara Bilişik** yürütüyor. Hata bildirimlerini ve önerilerini [GitHub Issues](https://github.com/dildasoftware/yetis/issues) üzerinden paylaşabilirsin.
