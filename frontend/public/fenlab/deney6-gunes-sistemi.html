@@ -5,11 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Güneş Sistemi & Tutulmalar | FenLab Dijital İkiz</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        .space-bg .bench-svg-wrap {
+            background: linear-gradient(110deg, #070e21bb, #060e20a8), url('../journey/2k_stars_milky_way.jpg') center / cover;
+        }
+        .space-bg svg text { paint-order: stroke; stroke: #080f20; stroke-width: 2px; stroke-linejoin: round; }
+        @media (max-width: 640px) {
+            #benchSvgWrap svg[role="img"] text { font-size: 17px; }
+            #benchSvgWrap .scale-note { font-size: 14px; }
+            #portrait text, #benchSvgWrap [id^="lbl-"] { font-size: 14px; }
+        }
+    </style>
 </head>
 <body>
     <div class="app-shell" id="appShell"></div>
 
     <script src="common.js"></script>
+    <script src="planet-surfaces.js"></script>
     <script>
 
 const PLANETS = [
@@ -26,7 +38,7 @@ const PLANETS = [
 const solarState = {
     mode: 'system',
     selected: 'earth',
-    playing: true,
+    playing: !matchMedia('(prefers-reduced-motion: reduce)').matches,
     angle: 0,
     eclipseAlign: 50
 };
@@ -46,16 +58,13 @@ function buildSolarSystemSVG() {
         const isSel = solarState.selected === p.id;
         orbits += `<ellipse id="orbit-${p.id}" cx="${cx}" cy="${cy}" rx="${(p.orbitR*1.15).toFixed(1)}" ry="${(p.orbitR*0.82).toFixed(1)}" fill="none" stroke="${isSel ? '#22d3ee' : 'rgba(148,163,184,0.18)'}" stroke-width="${isSel ? 1.8 : 1}"/>`;
 
-        const ringSvg = p.ring ? `<ellipse cx="0" cy="0" rx="${(p.size*1.9).toFixed(1)}" ry="${(p.size*0.65).toFixed(1)}" fill="none" stroke="#fef08a" stroke-width="2" opacity="0.8"/>` : '';
         const selRing = `<circle id="sel-${p.id}" cx="0" cy="0" r="${p.size + 5}" fill="none" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="3 2" opacity="${isSel ? 1 : 0}"/>`;
 
         planetsSvg += `
             <g id="planet-${p.id}" style="cursor:pointer;" onclick="selectPlanet('${p.id}')">
                 <circle cx="0" cy="0" r="${p.size + 7}" fill="transparent"/>
                 <circle id="halo-${p.id}" cx="0" cy="0" r="${p.size + 10}" fill="url(#selGlow)" opacity="${isSel ? 1 : 0}"/>
-                ${ringSvg}
-                <circle cx="0" cy="0" r="${p.size}" fill="${p.color}"/>
-                <circle cx="${(-p.size * 0.3).toFixed(1)}" cy="${(-p.size * 0.32).toFixed(1)}" r="${(p.size * 0.42).toFixed(1)}" fill="#f8fafc" opacity="0.22"/>
+                ${globe(p.id, 0, 0, p.size, p.color)}
                 ${selRing}
                 <text id="lbl-${p.id}" x="0" y="${-(p.size + 6)}" text-anchor="middle" fill="${isSel ? '#22d3ee' : '#cbd5e1'}" font-size="${isSel ? 10 : 8.5}" font-weight="${isSel ? 800 : 600}">${p.name}</text>
             </g>
@@ -64,6 +73,7 @@ function buildSolarSystemSVG() {
 
     return `
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 360">
+        ${surfaceDefs()}
         <defs>
             <radialGradient id="sunGrad">
                 <stop offset="0%" stop-color="#fef08a"/>
@@ -86,10 +96,10 @@ function buildSolarSystemSVG() {
         ${belt}
         ${orbits}
         <circle cx="${cx}" cy="${cy}" r="28" fill="url(#sunGrad)" opacity="0.6"/>
-        <circle cx="${cx}" cy="${cy}" r="16" fill="#fbbf24" stroke="#fef08a" stroke-width="1.5"/>
-        <text x="${cx}" y="${cy + 30}" text-anchor="middle" fill="#fde047" font-size="9" font-weight="800">GÜNEŞ</text>
+        ${globe('sun', cx, cy, 16, 'url(#starSurface)')}
         ${planetsSvg}
-        <text x="250" y="348" text-anchor="middle" fill="#94a3b8" font-size="10">İç Gezegenler (Karasal): Merkür-Mars • Dış Gezegenler (Gazsal): Jüpiter-Neptün</text>
+        <g id="portrait" pointer-events="none"></g>
+        <text class="scale-note" x="16" y="352" fill="#b3c2d8" font-size="10">Boyutlar ve uzaklıklar ölçekli değildir.</text>
     </svg>`;
 }
 
@@ -102,10 +112,17 @@ function updatePlanetPositions() {
         const px = cx + Math.cos(a) * p.orbitR * 1.15;
         const py = cy + Math.sin(a) * p.orbitR * 0.82;
         g.setAttribute('transform', `translate(${px.toFixed(1)}, ${py.toFixed(1)})`);
+        g.querySelector('[data-shade]').setAttribute('transform', `rotate(${Math.atan2(py-cy, px-cx)*180/Math.PI})`);
     });
 }
 
 function updatePlanetSelectionHighlight() {
+    const planet = PLANETS.find(p => p.id === solarState.selected);
+    document.getElementById('portrait').innerHTML = `
+        <rect x="5" y="5" width="107" height="75" rx="12" fill="#091329" fill-opacity=".87" stroke="#394760"/>
+        ${globe(planet.id, 57, 34, 24, planet.color)}
+        <text x="57" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#e7f1ff">${planet.name}</text>`;
+    paintSurfaces();
     PLANETS.forEach(p => {
         const isSel = solarState.selected === p.id;
         const orb = document.getElementById(`orbit-${p.id}`);
@@ -126,62 +143,57 @@ function updatePlanetSelectionHighlight() {
     });
 }
 
+// Similar triangles project the central shadow and penumbra onto the receiving body.
+function eclipseGeometry() {
+    const solar = solarState.mode === 'solar_eclipse';
+    const offset = (solarState.eclipseAlign - 50) * 2.6;
+    const sourceX = 76, sourceRadius = 43, blockerX = 250, targetX = 411;
+    const blockerRadius = solar ? 23 : 32, targetRadius = solar ? 32 : 13;
+    const blockerY = 180 + (solar ? offset : 0), targetY = 180 + (solar ? 0 : offset);
+    const ratio = (targetX - blockerX) / (blockerX - sourceX);
+    const axis = blockerY + (blockerY - 180) * ratio;
+    const core = blockerRadius - (sourceRadius - blockerRadius) * ratio;
+    const outer = blockerRadius + (sourceRadius + blockerRadius) * ratio;
+    const distance = Math.abs(axis - targetY);
+    let phase = 'Tutulma yok';
+    if (solar && distance < targetRadius + core) phase = 'Dar bir bölgede tam tutulma';
+    else if (!solar && distance + targetRadius <= core) phase = 'Tam Ay tutulması';
+    else if (distance < targetRadius + (solar ? outer : core)) phase = 'Parçalı tutulma';
+    else if (!solar && distance < targetRadius + outer) phase = 'Yarı gölgeli tutulma';
+    return { solar, sourceX, sourceRadius, blockerX, targetX, blockerRadius, targetRadius,
+        blockerY, targetY, axis, core, outer, phase };
+}
+
 function getEclipseSVG() {
-    const isSolar = solarState.mode === 'solar_eclipse';
-    const offset = (solarState.eclipseAlign - 50) * 1.4;
-    const aligned = Math.abs(solarState.eclipseAlign - 50) <= 6;
-
-    const stars = [[40,35],[120,45],[390,30],[450,80],[60,300],[420,315],[220,310]]
-        .map(([sx, sy]) => `<circle cx="${sx}" cy="${sy}" r="1.2" fill="#e2e8f0" opacity="0.6"/>`).join('');
-
-    if (isSolar) {
-        const moonY = 180 + offset;
-        const shadowPoly = aligned ? `<polygon points="270,${moonY-11} 400,174 400,186 270,${moonY+11}" fill="rgba(2,6,23,0.85)"/>` : '';
-        const shadowSpot = aligned ? `<circle cx="395" cy="180" r="9" fill="#020617" opacity="0.9"/>` : '';
-        const statusTxt = aligned ? "🌑 TAM GÜNEŞ TUTULMASI! (Ay: Yeni Ay Evresi • Gündüz)" : "Ayı hizalamak için kaydırıcıyı %50 konumuna getirin";
-        const statusCol = aligned ? '#34d399' : '#fbbf24';
-
-        return `
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 360">
-            ${stars}
-            <rect x="65" y="18" width="370" height="28" rx="14" fill="#0f172a" stroke="${statusCol}" stroke-width="1.5"/>
-            <text x="250" y="36" text-anchor="middle" fill="${statusCol}" font-size="11" font-weight="800">${statusTxt}</text>
-            <line x1="95" y1="130" x2="410" y2="152" stroke="rgba(253,224,71,0.28)" stroke-width="1.5" stroke-dasharray="4 4"/>
-            <line x1="95" y1="230" x2="410" y2="208" stroke="rgba(253,224,71,0.28)" stroke-width="1.5" stroke-dasharray="4 4"/>
-            <circle cx="80" cy="180" r="52" fill="#f59e0b" opacity="0.22"/>
-            <circle cx="80" cy="180" r="38" fill="#fbbf24" stroke="#fef08a" stroke-width="2"/>
-            <text x="80" y="238" text-anchor="middle" fill="#fde047" font-size="11" font-weight="800">GÜNEŞ</text>
-            ${shadowPoly}
-            <circle cx="270" cy="${moonY.toFixed(1)}" r="12" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.5"/>
-            <text x="270" y="${(moonY + 26).toFixed(1)}" text-anchor="middle" fill="#cbd5e1" font-size="10.5" font-weight="700">AY</text>
-            <circle cx="410" cy="180" r="28" fill="#0284c7" stroke="#38bdf8" stroke-width="2"/>
-            <path d="M398 164 Q412 172 405 186 Q418 192 426 176" fill="#22c55e" opacity="0.7"/>
-            ${shadowSpot}
-            <text x="410" y="226" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="800">DÜNYA</text>
-            <text x="250" y="335" text-anchor="middle" fill="#94a3b8" font-size="10.5">Diziliş: GÜNEŞ → AY → DÜNYA (Ay'ın gölgesi Dünya'ya düşer)</text>
-        </svg>`;
-    } else {
-        const moonY = 180 + offset;
-        const statusTxt = aligned ? "🌕 TAM AY TUTULMASI! (Ay: Dolunay Evresi • Gece)" : "Ayı Dünya'nın gölgesine sokmak için %50 konumuna getirin";
-        const statusCol = aligned ? '#fb7185' : '#fbbf24';
-
-        return `
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 360">
-            ${stars}
-            <rect x="65" y="18" width="370" height="28" rx="14" fill="#0f172a" stroke="${statusCol}" stroke-width="1.5"/>
-            <text x="250" y="36" text-anchor="middle" fill="${statusCol}" font-size="11" font-weight="800">${statusTxt}</text>
-            <polygon points="260,152 440,164 440,196 260,208" fill="rgba(2,6,23,0.78)" stroke="rgba(148,163,184,0.2)" stroke-dasharray="4 3"/>
-            <circle cx="80" cy="180" r="52" fill="#f59e0b" opacity="0.22"/>
-            <circle cx="80" cy="180" r="38" fill="#fbbf24" stroke="#fef08a" stroke-width="2"/>
-            <text x="80" y="238" text-anchor="middle" fill="#fde047" font-size="11" font-weight="800">GÜNEŞ</text>
-            <circle cx="260" cy="180" r="28" fill="#0284c7" stroke="#38bdf8" stroke-width="2"/>
-            <path d="M248 164 Q262 172 255 186 Q268 192 276 176" fill="#22c55e" opacity="0.7"/>
-            <text x="260" y="226" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="800">DÜNYA</text>
-            <circle cx="415" cy="${moonY.toFixed(1)}" r="13" fill="${aligned ? '#991b1b' : '#cbd5e1'}" stroke="${aligned ? '#f87171' : '#f8fafc'}" stroke-width="1.5"/>
-            <text x="415" y="${(moonY + 27).toFixed(1)}" text-anchor="middle" fill="${aligned ? '#fda4af' : '#cbd5e1'}" font-size="10.5" font-weight="700">AY</text>
-            <text x="250" y="335" text-anchor="middle" fill="#94a3b8" font-size="10.5">Diziliş: GÜNEŞ → DÜNYA → AY (Dünya'nın gölgesi Ay'a düşer)</text>
-        </svg>`;
-    }
+    const g = eclipseGeometry();
+    const beam = radius => `${g.blockerX},${g.blockerY-g.blockerRadius} ${g.targetX},${g.axis-radius} ${g.targetX},${g.axis+radius} ${g.blockerX},${g.blockerY+g.blockerRadius}`;
+    const earth = (x,y,r) => globe('earth',x,y,r,'#2588b5');
+    const moon = (x,y,r) => globe('moon',x,y,r,'#c9c6bf');
+    const label = (x,y,text) => `<text x="${x}" y="${y}" text-anchor="middle" fill="#deebf5" font-size="12" font-weight="700">${text}</text>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 360" role="img" aria-label="${g.phase}">
+        ${surfaceDefs()}
+        <defs>
+            <clipPath id="receiver"><circle cx="${g.targetX}" cy="${g.targetY}" r="${g.targetRadius}"/></clipPath>
+            <radialGradient id="corona"><stop offset=".4" stop-color="#ffac3d" stop-opacity=".5"/><stop offset="1" stop-color="#ff913a" stop-opacity="0"/></radialGradient>
+        </defs>
+        <circle cx="${g.sourceX}" cy="180" r="74" fill="url(#corona)"/>
+        <path d="M119 180 H450" fill="none" stroke="#e7d6a8" stroke-opacity=".4" stroke-dasharray="3 6"/>
+        <polygon points="${beam(g.outer)}" fill="#8fa4c4" opacity=".17"/>
+        <polygon points="${beam(g.core)}" fill="#060a17" stroke="#73829a" stroke-opacity=".55" stroke-width=".8"/>
+        ${globe('sun', g.sourceX, 180, g.sourceRadius, 'url(#starSurface)')}
+        ${g.solar ? moon(g.blockerX,g.blockerY,g.blockerRadius) : earth(g.blockerX,g.blockerY,g.blockerRadius)}
+        ${g.solar ? earth(g.targetX,g.targetY,g.targetRadius) : moon(g.targetX,g.targetY,g.targetRadius)}
+        <g clip-path="url(#receiver)">
+            <rect x="${g.targetX-g.targetRadius}" y="${g.axis-g.outer}" width="${2*g.targetRadius}" height="${2*g.outer}" fill="#111826" opacity=".28"/>
+            ${g.solar ? `<ellipse cx="${g.targetX-9}" cy="${g.axis}" rx="10" ry="${g.core}" fill="#0b111e" opacity=".9"/>`
+                : `<rect x="${g.targetX-g.targetRadius}" y="${g.axis-g.core}" width="${2*g.targetRadius}" height="${2*g.core}" fill="#893726" opacity=".83"/>`}
+        </g>
+        ${label(g.sourceX,241,'Güneş')}
+        ${label(g.blockerX,Math.min(342,g.blockerY+g.blockerRadius+18),g.solar?'Ay':'Dünya')}
+        ${label(g.targetX,Math.min(342,g.targetY+g.targetRadius+18),g.solar?'Dünya':'Ay')}
+        <text x="16" y="24" font-weight="700" font-size="13" fill="#e8eff8">${g.phase}</text>
+        <text class="scale-note" x="16" y="351" fill="#b3c2d8" font-size="10">Boyutlar ve uzaklıklar ölçekli değildir.</text>
+    </svg>`;
 }
 
 function renderControls() {
@@ -191,15 +203,6 @@ function renderControls() {
             <div class="ctrl-group">
                 <span class="ctrl-label">Gezegen</span>
                 ${PLANETS.map(p => `<button class="ctrl-btn ctrl-btn-sm ${solarState.selected===p.id?'active':''}" type="button" aria-pressed="${solarState.selected===p.id}" onclick="selectPlanet('${p.id}')">${p.name}</button>`).join('')}
-            </div>
-            <div class="ctrl-group">
-                <button class="ctrl-btn ctrl-tile ${solarState.playing?'danger':'active'}" type="button" aria-pressed="${solarState.playing}" onclick="togglePlay()">
-                    ${icon(solarState.playing ? 'pause' : 'play', 16, solarState.playing ? '#fb7185' : '#3ae5c3')}
-                    <span class="ctrl-tile-text">
-                        <span class="ctrl-tile-name">${solarState.playing ? 'Duraklat' : 'Oynat'}</span>
-                        <span class="ctrl-tile-sub">Yörünge animasyonu</span>
-                    </span>
-                </button>
             </div>
         `;
     } else {
@@ -221,6 +224,15 @@ function renderControls() {
             <button class="ctrl-btn ${solarState.mode==='lunar_eclipse'?'active':''}" type="button" aria-pressed="${solarState.mode==='lunar_eclipse'}" onclick="setMode('lunar_eclipse')">${icon('moon', 15, '#fb7185')} Ay Tutulması</button>
         </div>
         ${extra}
+        <div class="ctrl-group">
+            <button id="motionButton" class="ctrl-btn ctrl-tile ${solarState.playing?'danger':'active'}" type="button" aria-pressed="${solarState.playing}" onclick="togglePlay()">
+                ${icon(solarState.playing ? 'pause' : 'play', 16, solarState.playing ? '#fb7185' : '#3ae5c3')}
+                <span class="ctrl-tile-text">
+                    <span class="ctrl-tile-name">${solarState.playing ? 'Duraklat' : 'Oynat'}</span>
+                    <span class="ctrl-tile-sub">${solarState.mode === 'system' ? 'Yörünge ve dönüş' : 'Yüzey hareketi'}</span>
+                </span>
+            </button>
+        </div>
     `;
 }
 
@@ -228,9 +240,11 @@ function renderStage() {
     const wrap = document.getElementById('benchSvgWrap');
     if (solarState.mode === 'system') {
         wrap.innerHTML = buildSolarSystemSVG();
+        updatePlanetSelectionHighlight();
         updatePlanetPositions();
     } else {
         wrap.innerHTML = getEclipseSVG();
+        paintSurfaces();
     }
 }
 
@@ -245,9 +259,9 @@ function updateSensors() {
         `;
     } else {
         const isSolar = solarState.mode === 'solar_eclipse';
-        const aligned = Math.abs(solarState.eclipseAlign - 50) <= 6;
+        const phase = eclipseGeometry().phase;
         document.getElementById('sensorGrid').innerHTML = `
-            <div class="sensor-card wide"><div class="sensor-name">Tutulma Durumu</div><div class="sensor-val ${aligned ? 'emerald' : 'amber'}" style="font-size:14px;">${aligned ? (isSolar ? 'Tam Güneş Tutulması!' : 'Tam Ay Tutulması!') : 'Hizalanma Bekleniyor'}</div></div>
+            <div class="sensor-card wide"><div class="sensor-name">Tutulma Durumu</div><div class="sensor-val ${phase === 'Tutulma yok' ? 'amber' : 'emerald'}" style="font-size:14px;">${phase}</div></div>
             <div class="sensor-card"><div class="sensor-name">Ay'ın Evresi</div><div class="sensor-val cyan" style="font-size:13.5px;">${isSolar ? 'Yeni Ay' : 'Dolunay'}</div></div>
             <div class="sensor-card"><div class="sensor-name">Gözlem Zamanı</div><div class="sensor-val" style="font-size:13.5px;">${isSolar ? 'Gündüz (Dar Alan)' : 'Gece (Geniş Alan)'}</div></div>
         `;
@@ -276,12 +290,12 @@ function drawChart() {
         ctx.fillStyle = '#1e293b'; drawRoundRect(ctx, 8, 72, w - 16, 18, 6);
         ctx.fillStyle = p.color; drawRoundRect(ctx, 8, 72, Math.max(14, (w - 16) * (p.speed / 4.2)), 18, 6);
     } else {
-        const aligned = Math.abs(solarState.eclipseAlign - 50) <= 6;
+        const phase = eclipseGeometry().phase;
         const pct = Math.max(0, 1 - Math.abs(solarState.eclipseAlign - 50) / 50);
         ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 10px sans-serif';
         ctx.fillText('GÖK CİSİMLERİ HİZALANMA ORANI', 8, 22);
         ctx.fillStyle = '#1e293b'; drawRoundRect(ctx, 8, 36, w - 16, 24, 8);
-        ctx.fillStyle = aligned ? '#34d399' : '#fbbf24';
+        ctx.fillStyle = phase === 'Tutulma yok' ? '#fbbf24' : '#34d399';
         drawRoundRect(ctx, 8, 36, Math.max(8, (w - 16) * pct), 24, 8);
         ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 13px monospace';
         ctx.fillText(`Hizalanma: %${Math.round(pct * 100)}`, 10, 86);
@@ -304,27 +318,39 @@ function selectPlanet(id) {
     updatePlanetSelectionHighlight();
     updateSensors();
 }
-function togglePlay() { solarState.playing = !solarState.playing; markInteracted(); renderControls(); }
+function togglePlay() {
+    solarState.playing = !solarState.playing;
+    markInteracted();
+    renderControls();
+    document.getElementById('motionButton').focus({preventScroll: true});
+}
 function setAlign(v) {
+    const previousPhase = eclipseGeometry().phase;
     solarState.eclipseAlign = parseInt(v, 10); markInteracted();
     const lbl = document.getElementById('alignLbl');
     if (lbl) lbl.textContent = `%${solarState.eclipseAlign}`;
-    if (Math.abs(solarState.eclipseAlign - 50) <= 2) {
-        addLog(solarState.mode === 'solar_eclipse' ? 'Tam Güneş Tutulması gözlemlendi!' : 'Tam Ay Tutulması gözlemlendi!', 'ok');
-    }
+    const phase = eclipseGeometry().phase;
+    if (phase !== previousPhase) addLog(phase, 'info');
     renderStage();
     updateSensors();
 }
 function resetExperiment() {
-    solarState.mode = 'system'; solarState.selected = 'earth'; solarState.playing = true; solarState.eclipseAlign = 50;
+    solarState.mode = 'system'; solarState.selected = 'earth'; solarState.angle = 0;
+    solarState.playing = !matchMedia('(prefers-reduced-motion: reduce)').matches; solarState.eclipseAlign = 50;
     renderControls(); renderStage(); updateSensors();
     addLog('Güneş Sistemi & Tutulmalar deneyi sıfırlandı.', 'warn');
 }
 
-function animateSolar() {
-    if (solarState.mode === 'system' && solarState.playing) {
-        solarState.angle += 0.35;
-        updatePlanetPositions();
+let lastFrame = 0;
+function animateSolar(now) {
+    const elapsed = Math.min(now - lastFrame, 80);
+    if (now - lastFrame >= 32) {
+        lastFrame = now;
+        if (solarState.playing && !document.hidden) {
+            solarState.angle += elapsed * 0.009;
+            if (solarState.mode === 'system') updatePlanetPositions();
+            paintSurfaces();
+        }
     }
     requestAnimationFrame(animateSolar);
 }
@@ -332,6 +358,7 @@ function animateSolar() {
 window.addEventListener('resize', drawChart);
 document.addEventListener('DOMContentLoaded', () => {
     initCommonLayout('solar');
+    loadSurfaceMaps();
     renderControls();
     renderStage();
     updateSensors();
