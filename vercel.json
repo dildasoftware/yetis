@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "git": { "deploymentEnabled": false },
+  "installCommand": "npm ci --prefix frontend",
+  "buildCommand": "VITE_USE_MOCKS=0 VITE_API_BASE=/api/v1 npm run build --prefix frontend",
+  "outputDirectory": "frontend/dist",
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "{backend/app/**,backend/data/{seed,fixtures}/**,backend/eval/results.json,fenbilimleri_chatbot_db/chroma.sqlite3,docs/contracts/package_pass_v2.json}",
+      "excludeFiles": "{frontend/**,backend/tests/**,backend/data/sources/**,docs/*.pdf}"
+    }
+  },
+  "routes": [
+    { "src": "/api/v1(/.*)?", "dest": "/api/index" },
+    { "handle": "filesystem" },
+    { "src": "/(.*)", "dest": "/index.html" }
+  ]
+}

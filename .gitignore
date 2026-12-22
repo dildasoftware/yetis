@@ -1,4 +1,7 @@
 .env
+.env.*
+!.env.example
+.vercel/
 backend/.env
 *.sqlite3
 !fenbilimleri_chatbot_db/chroma.sqlite3
