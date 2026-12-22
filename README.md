@@ -1,179 +1,149 @@
-<p align="center">
-  <img src="frontend/public/favicon.svg" width="68" height="68" alt="Yetiş logosu">
-</p>
+<p align="center"><img src="frontend/public/favicon.svg" width="72" height="72" alt="Yetiş logosu"></p>
 
 <h1 align="center">Yetiş</h1>
 
-<p align="center"><strong>Kaçırılan dersten, nereden devam edeceğini bilen öğrenciye.</strong></p>
+<p align="center"><strong>Ortaokul öğrencileri için öğretmen onaylı ders telafisi</strong></p>
 
 <p align="center">
-  <a href="https://yetis-juri.vercel.app/"><strong>Canlı demoyu aç ↗</strong></a>
-  · <a href="#üründen-kareler">Ekranlar</a>
-  · <a href="#teknik-tasarım">Teknik tasarım</a>
-  · <a href="#yerelde-çalıştır">Kurulum</a>
+  <a href="https://yetis-juri.vercel.app/"><strong>Canlı demoyu aç ↗</strong></a> ·
+  <a href="#kurulum">Kurulum</a> ·
+  <a href="#testler">Testler</a> ·
+  <a href="docs/PROJE.md">Teknik dokümantasyon</a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/dildasoftware/yetis/actions/workflows/ci.yml"><img src="https://github.com/dildasoftware/yetis/actions/workflows/ci.yml/badge.svg?branch=main" alt="Ana dal CI durumu"></a>
-</p>
+<p align="center"><a href="https://github.com/dildasoftware/yetis/actions/workflows/ci.yml"><img src="https://github.com/dildasoftware/yetis/actions/workflows/ci.yml/badge.svg?branch=main" alt="main dalında backend ve frontend CI durumu"></a></p>
 
-## Öğrenci derse döndüğünde nereden başlayacak?
+Bir öğrenci hastalık, ağır kış koşulları ya da ailesinin mevsimlik tarım işi nedeniyle okula ara verdiğinde, hangi konudan devam edeceğini bulmakta zorlanabilir. Yetiş, yoklamayı sınıfın ders programıyla eşleştirerek kaçırılan ders saatini bulur. Öğretmen o derste ne işlediğini kısaca yazar. Öğrenci, öğretmeninin kontrol edip onayladığı bir özet, üç soru, ipuçları ve adım adım çözümlerle derse geri döner.
 
-Bir ortaokul öğrencisi hastalık, sert kış koşulları veya ailesinin mevsimlik iş için yer değiştirmesi nedeniyle ders kaçırabiliyor. Sınıfa döndüğünde önce neyi kaçırdığını, sonra nasıl telafi edeceğini öğrenmesi gerekiyor. **Yetiş**, Fırat Üniversitesi BİLTAG Hackathon’da *Eğitim Eşitliğinde Yapay Zekâ* temasıyla bu problem için geliştirdiğimiz, 6. sınıf matematik ve fen akışlarını gösteren bir demo.
+![Öğretmenin Bugün ekranında haftalık ders programı ve telafi bekleyen dersler](docs/ekran/portfolio/teacher-dashboard.png)
 
-![Yetiş Bugün ekranında öğretmenin haftalık ders programı, kaçırılan dersler ve telafi durumu](docs/ekran/portfolio/teacher-dashboard.png)
+## Demoyu dene
 
-## Demoda ne deneyebilirim?
+Demo, örnek bir 6/A sınıfının matematik ve fen bilimleri derslerini içerir. İlk ziyaret için **öğretmen** görünümü iyi bir başlangıçtır.
 
-[Canlı demoyu](https://yetis-juri.vercel.app/) aç, bir rol seç ve giriş ekranındaki demo seçeneğini kullan. İçerik örnek bir sınıf üzerinden çalışır.
-
-| Rol | Deneyebileceğin akış |
+| Rol | İlk bakılacak yer |
 | --- | --- |
-| [Öğretmen](https://yetis-juri.vercel.app/giris/ogretmen) | **Bugün** ekranından kaçırılan dersleri gör. Paket incelemesini ve **Kim yetişti?** panosunu aç. |
-| [Öğrenci](https://yetis-juri.vercel.app/giris/ogrenci) | **Telafilerim** bölümünde onaylı paketi aç. Konuyu oku, soruları çöz ve takıldığında ipucu al. |
-| [Veli](https://yetis-juri.vercel.app/giris/veli) | Örnek öğrencinin telafi ilerlemesini ve okul mesajlarını aile panosunda gör. |
+| [Öğretmen](https://yetis-juri.vercel.app/giris/ogretmen) | **Bugün** ekranında kaçırılan dersi bul. Paketin kazanımını ve cevap anahtarını incele. **Kim yetişti?** panosunda öğrencilerin ilerlemesini gör. |
+| [Öğrenci](https://yetis-juri.vercel.app/giris/ogrenci) | **Telafilerim** ekranında onaylı paketi aç, bir soru çöz ve ipucunu dene. |
+| [Veli](https://yetis-juri.vercel.app/giris/veli) | Aile panosunda çocuğun hangi telafiyi tamamladığını ve okuldan gelen mesajları gör. |
 
-## Üründen kareler
+> Herkese açık demo sentetik öğrenci kayıtları ve önceden kaydedilmiş yapay zekâ yanıtları kullanır. Veli mesajları önizleme olarak gösterilir. Devamsızlığın nedeni sorulmaz ve kaydedilmez.
+
+## Nasıl çalışır?
+
+- **Sınıfın dijital ikizi** yoklama, ders programı, haftalık plan ve öğrenci ilerlemesini aynı ders saatiyle ilişkilendirir. Böylece öğretmen, belirli bir günde kaçırılan konudan öğrencinin çözdüğü sorulara kadar telafiyi takip edebilir.
+- **Kazanım eşleştirme ve kalite kontrolü** öğretmenin ders notunu ilgili MEB kazanımıyla eşleştirir. Paket öğretmene sunulmadan önce dil, erişilebilirlik, görsele bağımlılık, cevap anahtarı ve konu uyumu denetlenir. Onaylanan paketin yazdırılabilir sürümü de vardır. [Örnek A4 paket](docs/ekran/T-19/yetis-paket-A4.pdf)
+- **Bilge Kaplumbağa** fen sorusuyla ilgili bölümleri ders kitabı dizininden getirir ve yanıtın dayandığı sayfayı gösterir. Öğrenci, bu kaynak destekli soru-cevap akışından (RAG) FenLab ve MatLab etkinliklerine geçebilir.
+- **Eğitim kaynakları** MEB programındaki kazanımlara göre seçilir. EBA ve MEBİ içerikleri bağlantıyla açılır. Uygun fen etkinliklerinde PhET simülasyonları kullanılır. e-Okul entegrasyonu yol haritasındadır. [Kaynak envanteri](backend/data/sources/README.md)
+
+<details>
+<summary><strong>Ürün görselleri · Öğrenci ekranı, Beceri Adası ve Bilge Kaplumbağa</strong></summary>
 
 <table>
+  <tr><th>Telafilerim ve dönüş planı</th><th>Beceri Adası</th></tr>
   <tr>
-    <th>Telafilerim ve dönüş planı</th>
-    <th>Beceri Adası</th>
-  </tr>
-  <tr>
-    <td><img src="docs/ekran/portfolio/student-mobile.png" width="280" alt="Mobil öğrenci ekranında bekleyen dersler ve tarih aralığıyla dönüş planı"></td>
-    <td><img src="docs/ekran/portfolio/skill-island-mobile.png" width="280" alt="Beceri Adası oyununda öğrenci bir ders kristaline yaklaşırken"></td>
+    <td align="center"><img src="docs/ekran/portfolio/student-mobile.png" width="260" alt="Öğrenci ekranında bekleyen telafiler ve dönüş planı"></td>
+    <td align="center"><img src="docs/ekran/portfolio/skill-island-mobile.png" width="260" alt="Beceri Adası oyununda bir ders kristaline yaklaşan öğrenci"></td>
   </tr>
 </table>
 
-**FenLab, MatLab ve Bilge Kaplumbağa.** Öğrenci etkileşimli etkinliklerle konuyu çalışabilir ve Bilge’ye fen sorusu sorabilir. Görselde Bilge, bileşke kuvvet yanıtının hangi ders kitabı sayfasına dayandığını gösteriyor.
+![MatLab etkinliğinin yanında Bilge Kaplumbağa’nın kaynak sayfasını gösteren yanıtı](docs/ekran/portfolio/lab-and-bilge.png)
 
-![MatLab etkinliği yanında Bilge Kaplumbağa’nın kaynak sayfası gösteren cevabı](docs/ekran/portfolio/lab-and-bilge.png)
+</details>
 
-## Teknik tasarım
+## Proje yapısı
 
-**Sınıfın dijital ikizi.** Örnek okulun yoklaması, ders programı, haftalık planı, paketleri ve soru ilerlemesi birbirine bağlı. Sistem eksik ders saatini bulur ve öğrencinin dönüş planını bu kayıtlardan çıkarır.
-
-**Öğretmen onaylı üretim.** Öğretmenin kısa notu MEB kazanımıyla eşleştirilir. Üretilen özet, alıştırmalar, ipuçları ve çözümler erişim, görsel bağımlılık, dil, cevap anahtarı ve konu uyumu açısından incelenir. Onaydan sonra paket öğrenciye açılır. [Paket inceleme ekranı](docs/ekran/T-17/inceleme-1440.png) · [A4 paket örneği](docs/ekran/T-19/yetis-paket-A4.pdf)
-
-**Kaynaklı yanıt ve entegrasyonlar.** Bilge, RAG yaklaşımıyla yerel fen ders kitabı dizininde ilgili parçaları bulur ve kaynak sayfasını gösterir. Kazanım kataloğu MEB programına dayanır. EBA ve MEBİ için katalog bağlantıları, uygun etkinliklerde PhET için simülasyonlar kullanılır. e-Okul entegrasyonu, gerekli kurum izinleriyle değerlendirilecek bir yol haritası maddesidir. [Kaynak envanteri](backend/data/sources/README.md) · [Yol haritası](docs/PROJE.md#23-ileride-yapılacaklar-yol-haritası)
-
-| Katman | Teknoloji |
+| Dizin | İçerik |
 | --- | --- |
-| Arayüz | React, TypeScript, Vite, Vitest |
-| Sunucu | Python 3.12, FastAPI, Pydantic, SQLite, pytest |
-| Jüri yayını | Vercel, Neon/PostgreSQL üzerinde örnek okul oturumları |
-| Yerel dağıtım | Tek servis Docker kurulumu |
+| [frontend/](frontend/) | React, TypeScript ve Vite ile öğretmen, öğrenci ve veli arayüzleri |
+| [backend/app/](backend/app/) | FastAPI uç noktaları, Pydantic şemaları, SQLite veri katmanı ve telafi servisleri |
+| [backend/data/](backend/data/) | Sentetik sınıf verisi, müfredat ve içerik katalogları |
+| [backend/eval/](backend/eval/) | Kazanım eşleştirme ve paket kalitesini değerlendirmek için veri ve ölçüm araçları |
+| [docs/](docs/) | Mimari, API sözleşmeleri, ekran görüntüleri ve demo senaryosu |
 
-[Mimari şeması ve API tasarımı](docs/PROJE.md) · [Veri akışı görseli](docs/mimari.png) · [Ölçüm yöntemi](backend/eval/README.md)
+## Kurulum
 
-> Herkese açık demo sentetik okul ve öğrenci kayıtları kullanır. Yapay zekâ akışı kayıtlı demo yanıtlarıyla gösterilir. Veli SMS’i simüle edilir. Yazdırılabilir A4 desteği vardır. Çevrimdışı paket özelliği kodda bulunur ve bu yayında kapalıdır.
+### Docker ile hızlı başlangıç
 
-## Ekip
+Git ve Docker kurulu bir ortamda aşağıdaki komutları çalıştır. Demo modu için yapay zekâ API anahtarı gerekmez.
 
-| Ekip üyesi | Katkı |
-| --- | --- |
-| [Dilara Bilişik](https://github.com/dildasoftware) | Proje liderliği, ürün akışı, arayüz, entegrasyon ve jüri yayını |
-| [İlayda Şenocak](https://github.com/ilydasnck) | Sunucu, yapay zekâ ve kalite denetimleri |
-| [Sümeyye Belinay Genç](https://github.com/sbelinaygenc) | Ölçüm verisi, arayüz metinleri ve demo sunumu |
-| [Batuhan Ceylan](https://github.com/Batuhan-Ceylan) | Müfredat verisi, sentetik sınıf ve eğitim içerikleri |
-
-## Yerelde çalıştır
-
-<details>
-<summary>Windows, macOS ve Linux kurulum adımları</summary>
-
-
-Git, Python **3.12** ve Node.js **20.19 veya üstü** gerekir. Sürüm dayanakları
-[backend teknoloji yığını](AGENTS.md#4-teknoloji) ve [frontend motor gereksinimi](frontend/package.json)
-dosyalarındadır. Her iki terminali de `yetis` klasörünün oluşturulacağı dizinde
-aç. Arayüzü yerel örneklerle başlatmak için klon adımı ve ikinci terminal yeterlidir.
-Sunucu uç noktalarını da denemek için iki terminali birlikte kullan.
-
-### Windows (PowerShell)
-
-Birinci terminalde depoyu klonla ve demo ayarlarıyla sunucuyu başlat.
-
-```powershell
-git clone https://github.com/dildasoftware/yetis.git
-Set-Location yetis
-Copy-Item .env.example backend/.env
-Set-Location backend
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
-
-İkinci terminalde, ilk terminalin klonladığı deponun arayüzünü aç.
-
-```powershell
-Set-Location yetis/frontend
-npm.cmd ci
-$env:VITE_USE_MOCKS = '1'
-npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort
-```
-
-### macOS ve Linux
-
-Birinci terminalde depoyu klonla ve demo ayarlarıyla sunucuyu başlat.
-
-```bash
+```sh
 git clone https://github.com/dildasoftware/yetis.git
 cd yetis
+docker build -t yetis .
+docker run --rm -p 127.0.0.1:8000:8000 yetis
+```
+
+[Uygulamayı aç](http://127.0.0.1:8000) · [Etkileşimli API belgesi](http://127.0.0.1:8000/docs) · [Servis durumu](http://127.0.0.1:8000/api/v1/health)
+
+<details>
+<summary><strong>Geliştirme ortamı · Python ve Node.js ile çalıştırma</strong></summary>
+
+Python **3.12** ve Node.js **20.19+** gerekir. Depoyu klonladıktan sonra iki terminali de `yetis/` dizininde aç.
+
+**1. Sunucuyu başlat.** PowerShell için aşağıdaki komutları kullan.
+
+```powershell
+Copy-Item .env.example backend/.env
+cd backend
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
+```
+
+macOS veya Linux için aynı adımlar aşağıdadır.
+
+```sh
 cp .env.example backend/.env
 cd backend
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+.venv/bin/python -m uvicorn app.main:app --reload --port 8000
 ```
 
-İkinci terminalde, ilk terminalin klonladığı deponun arayüzünü aç.
+**2. Arayüzü başlat.** İkinci terminalde aşağıdaki komutları çalıştır.
 
-```bash
-cd yetis/frontend
+```sh
+cd frontend
 npm ci
-VITE_USE_MOCKS=1 npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
+npm run dev
 ```
 
-[Yetiş arayüzünü](http://127.0.0.1:5173) aç ve **Demo modu** rozetini kontrol et.
-Sunucu çalışıyorsa [sağlık yanıtı](http://127.0.0.1:8000/api/v1/health) ve
-[OpenAPI belgesi](http://127.0.0.1:8000/docs) üzerinden uç noktaları inceleyebilirsin.
+[Arayüzü aç](http://localhost:5173). Vite, `/api` isteklerini yerel sunucunun 8000 numaralı portuna iletir. Yalnız arayüz üzerinde çalışmak için `frontend/.env.local` dosyasına `VITE_USE_MOCKS=1` yazıp Vite’ı yeniden başlatabilirsin. Bu modda arayüz [sözleşme örneklerini](docs/contracts/README.md) okur.
 
-### Demo modları
-
-- **Arayüz demosu.** `VITE_USE_MOCKS` açıkken arayüz
-  [sözleşme örneklerini](docs/contracts/README.md) kullanır. [Jüri demosu](docs/demo-script.md)
-  öğretmen, öğrenci, veli, A4 ve pano akışını bu yerel oturumda gösterir.
-- **Sunucu demosu.** `DEMO_MODE` açıkken FastAPI kayıtlı yapay zekâ yanıtlarını
-  kullanır. Arayüzden sunucu uç noktalarını denemek için `VITE_USE_MOCKS` ayarını
-  kapatıp Vite'ı yeniden başlat. Jüri karşısında çekirdek akışı göstermek için
-  hazır arayüz demosunu kullan.
-
-### Ortam değişkenleri
-
-Sunucu ayarları [kök örnek ortam dosyasında](.env.example), arayüz ayarları
-[frontend örnek ortam dosyasında](frontend/.env.example) listelenir.
-
-| Değişken | İşlev |
-| --- | --- |
-| `DEMO_MODE` | Sunucuda kayıtlı yapay zekâ yanıtlarıyla çalışma |
-| `AI_PROVIDER`, `AI_API_KEY` | Canlı yapay zekâ sağlayıcısı ve sunucu kimlik bilgisi |
-| `MODEL_GENERATE`, `MODEL_CHECK`, `AI_TIMEOUT_S` | Üretim ve denetim modelleri, çağrı süresi sınırı |
-| `GUIDANCE_THRESHOLD_DAYS` | Rehberlik uyarısı eşiği |
-| `LADDER_NOT_STARTED_DAYS`, `RETURN_PLAN_PACKAGES` | Telafi merdiveni ve dönüş planı sınırları |
-| `FEATURE_TTS`, `FEATURE_CONTENT_LINKS`, `FEATURE_OFFLINE` | Sesli okuma, ek içerik ve çevrimdışı kullanım bayrakları |
-| `FEATURE_LADDER`, `FEATURE_PARENT_ABSENCE_COUNT`, `FEATURE_MANUAL_ATTENDANCE` | Telafi merdiveni, veli özeti ve yoklama girişi bayrakları |
-| `FEATURE_WARMUP`, `FEATURE_RETURN_PLAN` | Isınma ve dönüş planı bayrakları |
-| `LIVE_PIN`, `LIVE_RATE_PER_MIN` | Canlı yayın için PIN ve çağrı sınırı ayarları |
-| `VITE_USE_MOCKS`, `VITE_API_BASE` | Arayüzün veri kaynağı ve API taban yolu |
-
-Canlı sağlayıcı kimlik bilgilerini sunucu ortamında tut. Yerel `.env` dosyalarını
-depoya ekleme.
+Diğer ayarlar için [sunucu ortam örneğine](.env.example) ve [arayüz ortam örneğine](frontend/.env.example) bakabilirsin.
 
 </details>
 
-## Proje belgeleri
+## Testler
 
-[90 saniyelik sunum](docs/demo-script.md) · [Jüri soru ve cevapları](docs/jury-qa.md) ·
-[Slayt iskeleti](docs/slides-outline.md) · [Sentetik veri](backend/data/seed/README.md) ·
-[Veri kuralları](AGENTS.md#7-değişmez-kurallar) · [Render dağıtım rehberi](docs/render.md)
+**Sunucu** · `backend/` dizininde sanal ortamı etkinleştirip aşağıdaki kontrolleri çalıştır.
+
+```sh
+ruff check .
+ruff format --check .
+pytest -q
+```
+
+**Arayüz** · `frontend/` dizininde bağımlılıklar kurulduktan sonra aşağıdaki komutları çalıştır.
+
+```sh
+npm run lint
+npm test -- --run
+npm run build
+```
+
+Bu kontroller her pull request’te GitHub Actions üzerinde de çalışır. [CI iş akışı](.github/workflows/ci.yml) · [Ölçüm yöntemi ve veri setleri](backend/eval/README.md)
+
+## Ekip ve bakım
+
+Yetiş, Fırat Üniversitesi BİLTAG Hackathon’da *Eğitim Eşitliğinde Yapay Zekâ* teması için geliştirildi.
+
+| Hackathon ekibi | Katkı |
+| --- | --- |
+| [Dilara Bilişik](https://github.com/dildasoftware) | Proje liderliği, arayüz, entegrasyon ve yayın |
+| [İlayda Şenocak](https://github.com/ilydasnck) | Sunucu, yapay zekâ ve kalite denetimleri |
+| [Sümeyye Belinay Genç](https://github.com/sbelinaygenc) | Ölçüm verisi, arayüz metinleri ve demo sunumu |
+| [Batuhan Ceylan](https://github.com/Batuhan-Ceylan) | Müfredat verisi, sentetik sınıf ve eğitim içerikleri |
+
+Projenin güncel geliştirme ve bakımını **Dilara Bilişik** yürütüyor. Hata bildirimlerini ve önerilerini [GitHub Issues](https://github.com/dildasoftware/yetis/issues) üzerinden paylaşabilirsin.
